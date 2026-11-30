@@ -139,15 +139,15 @@ next - by dates...
 - --27 Implemented inline control: `if`, `for`, `while` `/:` . Now as exception in indent-based blocks. Works from start of line only.   
 - --29 Implemented **lambda functions** : `arg -> res`  
     Implemented back-slash as a beginning lexem of `lambda`: `\x, y -> x + y`   
--  --30 Implemented `composition` of function:  
+-  --30 Implemented **composition** of function:  
     1) Composition by builtin func: `composedFunc = compose(func1, func2)`  
     2) Composition by operator: `composedFunc = func1 * func2`  
 - 2006.10.01 Implement apply function `$` operator: `foo $ arg`  
-- --02 Implemented `carry` as a builit function `f = carry(funcABC); f(a)(b)(c)`  
+- --02 Implemented **carry** as a builit function `f = carry(funcABC); f(a)(b)(c)`  
     Carry limits:  
         1) Applicable to function with ordered args only (no named, default val or variadic args).  
         2) Need preload builtin function by new function: `BuiltFuncCounted(...)`.  
-    Implemented carry operator `~>` : `foo ~> (a)(b)`   
+    Implemented `carry` operator `~>` : `foo ~> (a)(b)`   
 - --03 Added builtin methods of `maybe` type: `isNone`, `isSome`, `map`, `fold`, `maybe`, `filter`  
     Added methods of string: upper, lower, lcut(length):#cut left indents in multiline string  
     Fixed `string.replace(arg)` with `dict` arg: `str.replace({'one':'two', re'[0-9]':'($1)'})`  
@@ -205,12 +205,22 @@ next - by dates...
 - --25 Implemented `grup` in `grup` with several levels.  
 
 
-#### next TODO:
+#### next TODO:  
 - CLI runner: lp file.et  
-- func overload  
-- user-defined constructor of struct is a regular function: postpone after func overloading  
-- module
-- import
+    - simple runner  
+    - run line `lp -c "code"`   
+- func overload    
+    - overload by number of args   
+    - overload by types  
+    - overload method  
+- user-defined constructor of struct is a regular function: postpone after func overloading    
+- module  
+- import  
+- code runner with pre-imported files  
+- command of parallel execution **run** and **channels** `x <- ch`   
+    
+
+#### postponed:  
 - regexp operators [ split: `/~`-  thinking]  ??   
 - glif by x-code, u-code: `g'x41'`, `g'u03b3'` ??   
 - f-string  // skip for now.   
@@ -247,6 +257,8 @@ BUGS:
         '=(:-' >> '=' '(:' '-'
     2) add intermid operator-sequences, then split on real operators:  
         '(::' >> '(' '::' /// `:::` >> ':', '::' 
+    3) remove `(:`, make `(:` from sequence `(`, `:` 
+
 
 Naming fun )))    
 dev names:   

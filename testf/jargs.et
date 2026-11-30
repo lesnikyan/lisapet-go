@@ -1,0 +1,7 @@
+# take args defined in -s
+# a, b, c, d, e
+# -j "{\"a\":1, \"b\":2, \"c\":3, \"d\":4, \"e\":\"Jargs.\"}"
+x1 = a + b 
+x2 = c * d
+s = ~[ '<%c>' << t ; t <- e]
+print(x1, x2, s)

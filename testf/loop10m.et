@@ -1,0 +1,6 @@
+
+n = 10 ** 7
+t = -1
+for i <- iter(n)
+    t = i
+print(t)
