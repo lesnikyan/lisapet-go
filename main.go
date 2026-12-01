@@ -6,6 +6,7 @@ import (
 
 	"github.com/lesnikyan/lisapet-go/base"
 	"github.com/lesnikyan/lisapet-go/cases"
+	"github.com/lesnikyan/lisapet-go/nodes"
 
 	// "github.com/lesnikyan/lisapet-go/base"
 	// "github.com/lesnikyan/lisapet-go/nodes"
@@ -51,7 +52,7 @@ func main() {
 	clines := par.SplitCode(code)
 	block, err := cases.TreeBlock(clines)
 	if err != nil {
-		println("error parse:", err.Error())
+		println("parsing error:", err.Error())
 	}
 	ctx := obb.NewContext(nil)
 	cases.PreloadContext(ctx)
@@ -61,8 +62,25 @@ func main() {
 	}
 	terr := block.Do(ctx)
 	if terr != nil {
-		println("error exec:", terr.Error())
+		println("run error:", terr.Error())
 	}
+	if options.Result != "" {
+		// show result
+		rname := options.Result
+		rv := ctx.GetVar(rname)
+		if rv == nil {
+			fmt.Printf("result error: cant find variable %s \n", rname)
+			return
+		}
+		pdata := []any{">>", rv.Val}
+		nodes.PrintData(pdata)
+		// print(">>", rv.Val)
+	}
+}
+
+func CliRun() error {
+
+	return nil
 }
 
 func VarToContext(cx base.Context, data map[string]any) {

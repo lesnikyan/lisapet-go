@@ -108,7 +108,7 @@ func RunOptions(opts map[string]string, order []string) *Options {
 	// if v, ok := readOption(opts, "", ""); ok {
 
 	// }
-	if res, ok := readOption(opts, "", ""); ok {
+	if res, ok := readOption(opts, "r", "result"); ok {
 		op.Result = res
 	}
 
@@ -232,8 +232,9 @@ func DataFromCode(op *Options) (map[string]any, error) {
 
 func DataFromJsonFile(jfile string) (map[string]any, error) {
 	// var data map[string]any
-	jsrc := `{"d": 123}`
+	// jsrc := `{"d": 123}`
 	jsrc, err := FileContent(jfile)
+	println("#1", jsrc)
 	if err != nil {
 		return nil, err
 	}

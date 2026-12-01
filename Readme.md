@@ -203,12 +203,22 @@ next - by dates...
 - --24 Fixed and tested features of `grup`: set values of: var, struct fields, list and dict elements  
     Fixed negative index for `list - [index]` expression.  
 - --25 Implemented `grup` in `grup` with several levels.  
+- --30 Added CLI runner for console usage, now as `go run . filename`  
+    Implemented options: `-c` inline code,  `-j` json-data, `-f` json-file  
+- 2026.11.02 CLI: Implement `-r` Result option.   
+    Test `-f` json-file option  
+    -- Add func `prep(val)` as a string representation of standard types: int, float, string, byte, bool, glif, maybe, list, tuple, dict, struct.  
 
 
 #### next TODO:  
 - CLI runner: lp file.et  
-    - simple runner  
-    - run line `lp -c "code"`   
+    - --multirun
+    - --data-source
+    - --result
+    - error handling
+    - -e --error
+
+
 - func overload    
     - overload by number of args   
     - overload by types  
