@@ -8,6 +8,7 @@ func PreloadFuncs(cx base.Context) {
 	BuiltFunc(cx, "split", Split_blin, nil)
 	BuiltFunc(cx, "replace", Replace_blin, nil)
 	BuiltFunc(cx, "print", Print_blin, nil)
+	BuiltFunc(cx, "repr", Repr_blin, nil)
 	BuiltFunc(cx, "iter", Iter_blin, nil)
 	BuiltFunc(cx, "some", constr_some, nil)
 	// dev funcs

@@ -31,6 +31,63 @@ bytes([]int, string, glif, []glif)
 
 // """ .. \n .. \n """.lines()
 
+func TestRepr(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		// representation of base types
+		{`
+		r = repr('abc')
+		`, "r", "\"abc\""},
+		{`
+		r = repr(123)
+		`, "r", "123"},
+		{`
+		r = repr(12.5)
+		`, "r", "12.5"},
+		{`
+		r = repr(00xf5)
+		`, "r", "0xf5"},
+		{`
+		r = repr(true)
+		`, "r", "true"},
+		{`
+		r = repr(g'R')
+		`, "r", "g'R'"},
+		{`
+		r = repr([1,2,3])
+		`, "r", "[1,2,3]"},
+		{`
+		r = repr(['a', 'b', g'c'])
+		`, "r", "[\"a\",\"b\",g'c']"},
+		{`
+		r = repr([1, [2,3], [4,5]])
+		`, "r", "[1,[2,3],[4,5]]"},
+		{`
+		r = repr((1,2,3,'Tup'))
+		`, "r", "(1,2,3,\"Tup\")"},
+		{`
+		r = repr({1:11, 2:22})
+		`, "r", "{1:11,2:22}"},
+		{`
+		r = repr({'aa':'s-val', 'bb':[1,2,'S']})
+		`, "r", "{\"aa\":\"s-val\",\"bb\":[1,2,\"S\"]}"},
+		{`
+		struct A a:int, b:float, c:string
+		r = repr(A{a:11, b:12.12345, c:'A-struct1'})
+		`, "r", "st@A{a:11,b:12.12345,c:\"A-struct1\"}"},
+		{`
+		struct A a:list, b:dict, c:maybe
+		r = repr(A{a:[1,2,3], b:{1:111}, c:some(33)})
+		`, "r", "st@A{a:[1,2,3],b:{1:111},c:some(33)}"},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func TestStringMethods2(t *testing.T) {
 	tdata := []struct {
 		src   string

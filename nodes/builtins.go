@@ -3,6 +3,8 @@ package nodes
 import (
 	"errors"
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/lesnikyan/lisapet-go/base"
@@ -135,19 +137,103 @@ func Replace_blin(cx base.Context, args []any) (any, error) {
 
 // === Other ===
 
+func PrepVal(val any) string {
+	switch v := val.(type) {
+	case string:
+		// prepare quotes, \n
+		return fmt.Sprintf("\"%s\"", v)
+	case objects.Glif:
+		return fmt.Sprintf("g'%c'", v)
+	case int64:
+		return fmt.Sprintf("%d", v)
+	case float64:
+		return strconv.FormatFloat(v, 'f', -1, 64)
+	case byte:
+		return fmt.Sprintf("0x%x", v)
+	case *objects.ListVal:
+		return PrepareList(v.Elems)
+	case *objects.TupleVal:
+		return PrepareTuple(v.Elems)
+	case *objects.Maybe:
+		if v.IsNone() {
+			return "none"
+		}
+		return PrepareSome(v)
+	case *objects.DictVal:
+		return PrepareDict(v.Vmap)
+	case *objects.StructInst:
+		return PrepareStruct(v)
+	}
+	return fmt.Sprintf("%v", val)
+}
+
+func PrepareStruct(src *objects.StructInst) string {
+	fields := src.Def.FNames
+	pp := make([]string, len(fields))
+	slices.Sort(fields)
+	// for i, t := range fields {
+	// i := 0
+	for i, f := range fields {
+		v := src.Vals[f]
+		vs := PrepVal(v)
+		pp[i] = fmt.Sprintf("%s:%s", f, vs)
+		// i++
+	}
+	sname := src.Def.Name
+	return fmt.Sprintf("st@%s{%s}", sname, strings.Join(pp, ","))
+}
+
+func PrepareSeq(src []any, pattern string) string {
+	pp := make([]string, len(src))
+	for i, t := range src {
+		p := PrepVal(t)
+		pp[i] = p
+	}
+	return fmt.Sprintf(pattern, strings.Join(pp, ","))
+}
+
+func PrepareList(src []any) string {
+	return PrepareSeq(src, "[%s]")
+}
+
+func PrepareTuple(src []any) string {
+	return PrepareSeq(src, "(%s)")
+}
+
+func PrepareSome(src *objects.Maybe) string {
+	if src.None {
+		return "none"
+	}
+	cont := PrepVal(src.Val)
+	return fmt.Sprintf("some(%s)", cont)
+}
+
+func PrepareDict(src map[any]any) string {
+	pp := make([]string, len(src))
+	i := 0
+	for k, v := range src {
+		ks := PrepVal(k)
+		vs := PrepVal(v)
+		pp[i] = fmt.Sprintf("%s:%s", ks, vs)
+		i++
+	}
+	slices.Sort(pp)
+	return fmt.Sprintf("{%s}", strings.Join(pp, ","))
+}
+
 func PreparePrint(args []any) []any {
 	pp := make([]any, len(args))
 	for i, n := range args {
 		var t any = n
 		switch v := n.(type) {
 		case *objects.ListVal:
-			t = v.Elems
+			t = PrepVal(v)
 		case *objects.TupleVal:
 			t = v.Elems
 		case *objects.DictVal:
 			t = v.Vmap
 		default:
-			t = n
+			t = PrepVal(n)
 		}
 		pp[i] = t
 	}
@@ -155,6 +241,20 @@ func PreparePrint(args []any) []any {
 }
 
 func Print_blin(cx base.Context, args []any) (any, error) {
+	pp := PreparePrint(args)
+	fmt.Println(pp...)
+	return nil, nil
+}
+
+func Repr_blin(cx base.Context, args []any) (any, error) {
+	if len(args) != 1 {
+		return nil, fmt.Errorf("repr need only 1 argument, %d given", len(args))
+	}
+	p := PrepVal(args[0])
+	return p, nil
+}
+
+func PrintData(args []any) (any, error) {
 	pp := PreparePrint(args)
 	fmt.Println(pp...)
 	return nil, nil
