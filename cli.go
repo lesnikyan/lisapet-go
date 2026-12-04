@@ -96,10 +96,11 @@ type Options struct {
 	PathRoot   string // -p ; --pathroot
 	Import     string // -i --import
 	ShowError  bool   // -e ; --show-error
+	Prefix     string // --pref ">>>"
 }
 
 func RunOptions(opts map[string]string, order []string) *Options {
-	op := &Options{}
+	op := &Options{Prefix: "\n"}
 	if code, ok := opts["c"]; ok {
 		op.CodeLine = true
 		op.Code = code
@@ -107,13 +108,7 @@ func RunOptions(opts map[string]string, order []string) *Options {
 		op.CodeLine = true
 		op.Code = code
 	}
-	// if val, ok := opts[""]; ok {
-	// } else if val, ok := opts[""]; ok {
-	// }
 
-	// if v, ok := readOption(opts, "", ""); ok {
-
-	// }
 	if res, ok := readOption(opts, "r", "result"); ok {
 		op.Result = res
 	}
@@ -139,6 +134,9 @@ func RunOptions(opts map[string]string, order []string) *Options {
 	if _, ok := readOption(opts, "e", "show-error"); ok {
 		op.ShowError = true
 	}
+	if pref, ok := readOption(opts, "", "pref"); ok {
+		op.Prefix = pref
+	}
 
 	if !op.CodeLine {
 		// no code line, use 1-st value as a source file
@@ -153,8 +151,10 @@ func RunOptions(opts map[string]string, order []string) *Options {
 }
 
 func readOption(opts map[string]string, key string, alias string) (string, bool) {
-	if val, ok := opts[key]; ok {
-		return val, true
+	if key != "" {
+		if val, ok := opts[key]; ok {
+			return val, true
+		}
 	} else if val, ok := opts[alias]; ok {
 		return val, true
 	}
@@ -200,9 +200,6 @@ func ParseArgs(args []string) (map[string]string, []string) {
 			if key != "" {
 				// fin prev command
 				add("")
-				// key = tkey
-			} else {
-				// opts[key] = ""
 			}
 			key = tkey
 			if tval != "" {
@@ -285,10 +282,7 @@ func DSVals(expr base.Expression, cx base.Context) (map[string]any, error) {
 		if !ok {
 			return nil, fmt.Errorf("cli dataset: not a list from list expr: %T ", nn)
 		}
-		// rvals := make([]any, len(nn.Elems))
-		// for i, n := range nn.Elems {
-		// 	rvals[i] = n
-		// }
+
 		// key "0" means list of dicts inside
 		return map[string]any{"0": nn.Elems}, nil
 	case *nodes.DictExpr, *nodes.DictComprh:
@@ -305,15 +299,6 @@ func DSVals(expr base.Expression, cx base.Context) (map[string]any, error) {
 		return data, nil
 	case *nodes.OperAssign:
 		// one var
-		// asgVar := nodes.GetExprTarget(rvv.Left, nil)
-		// // TODO: multiassign is possible: a, b, c = 1,2,3
-		// vr, ok := asgVar.(*base.Var)
-		// if !ok {
-		// 	return nil, fmt.Errorf("cli dataset: bad assign left expr: %T ", rvv)
-		// }
-		// nm := vr.Name
-		// val := nodes.GetExprVal(rvv.Right, nil)
-		// return map[string]any{nm: val}, nil
 		res := AssignedVars(cx)
 		return res, nil
 	case *nodes.SequenceComma:
@@ -350,10 +335,8 @@ func DVal2Map(src *obb.DictVal) (map[string]any, error) {
 }
 
 func DataFromJsonFile(jfile string) (map[string]any, error) {
-	// var data map[string]any
-	// jsrc := `{"d": 123}`
 	jsrc, err := FileContent(jfile)
-	println("#1", jsrc)
+	// println("#1", jsrc)
 	if err != nil {
 		return nil, err
 	}

@@ -219,14 +219,12 @@ next - by dates...
     Implemented datasources for multirun:  
     by list: `go run . -c "x = a * 100" -r x  -s "[{'a':1},{'a':2},{'a':3},{'a':4}]" -l`   
     by list comprehension: `go run . -c "x = a * 100" -r x  -s "[{'a':i}; i<-[1..3]]" -l`  
+- -- Added custom string prefix for result output `--pref "=> " `, `--pref "" `   
 
 
 
 #### next TODO:  
-- CLI runner: lp file.et  
-    - --multirun
-    - --result
-    - result output prefix, defult: ">>"  
+- CLI runner: lp file.et 
     - error handling
     - -e --error
 - func overload    

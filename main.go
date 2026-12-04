@@ -16,14 +16,9 @@ import (
 func main() {
 	// parse options
 	args := os.Args
-	// println(strings.Join(args, "; "))
-	// appPath := args[0]
 	opts, keys := ParseArgs(args[1:])
-	// for _, k := range keys {
-	// 	v := opts[k]
-	// 	fmt.Printf("arg: %s : `%s` \n", k, v)
-	// }
 	options := RunOptions(opts, keys)
+	// exec code
 	err := CliRun(options)
 	if err != nil {
 		panic(fmt.Sprintf("get code error: %s", err.Error()))
@@ -34,11 +29,6 @@ func CliRun(options *Options) error {
 	code, err := GetCode(options)
 	if err != nil {
 		return fmt.Errorf("get code error: %s", err.Error())
-	}
-	if options.Multirun {
-
-	} else {
-
 	}
 	var vardata map[string]any
 	if options.DataSource != "" {
@@ -92,7 +82,6 @@ func CliRun(options *Options) error {
 		}
 		// dataset = dlist
 		for _, data := range dlist {
-			// DVal2Map
 			dobj, ok := data.(*obb.DictVal)
 			if !ok {
 				return fmt.Errorf("run error#5: wrong data for multirun %T \n", data)
@@ -107,7 +96,10 @@ func CliRun(options *Options) error {
 			if rerr != nil {
 				return fmt.Errorf("run error: %s", rerr.Error())
 			}
-			PostExec(ctx, options)
+			err = PostExec(ctx, options)
+			if err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -119,11 +111,15 @@ func PostExec(ctx base.Context, options *Options) error {
 		rname := options.Result
 		rv := ctx.GetVar(rname)
 		if rv == nil {
-			fmt.Printf("result error: cant find variable %s \n", rname)
+			// fmt.Printf("result error: cant find variable %s \n", rname)
 			return fmt.Errorf("result error: cant find variable %s \n", rname)
 		}
 		pdata := []any{rv.Val}
-		PrintData(">>", pdata)
+		pref := ">> "
+		if options.Prefix != "\n" {
+			pref = options.Prefix
+		}
+		PrintData(pref, pdata)
 	}
 	return nil
 }
