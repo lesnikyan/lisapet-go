@@ -9,6 +9,12 @@ import (
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/lesnikyan/lisapet-go/base"
+	"github.com/lesnikyan/lisapet-go/cases"
+	"github.com/lesnikyan/lisapet-go/nodes"
+	obb "github.com/lesnikyan/lisapet-go/objects"
+	par "github.com/lesnikyan/lisapet-go/parser"
 	// "github.com/lesnikyan/lisapet-go/base"
 	// "github.com/lesnikyan/lisapet-go/nodes"
 )
@@ -222,12 +228,125 @@ func ParseArgs(args []string) (map[string]string, []string) {
 	return opts, keyList
 }
 
-func DataFromCode(op *Options) (map[string]any, error) {
-	if op.DataSource != "" {
-		// code from commandline that generates data
-		// TODO
+// e[ample:
+// go run . -c "x = nn.fold(0, \c, x -> c + x)" -r x  -s "nn = [n ; n <- [1 .. 100]; n % 2 == 0]"
+func DataFromCode(code string) (map[string]any, error) {
+	clines := par.SplitCode(code)
+	block, err := cases.TreeBlock(clines)
+	if err != nil {
+		// println("parsing error:", err.Error())
+		return nil, err
 	}
-	return nil, nil
+	cx := obb.NewContext(nil)
+	err = SingleRun(block, cx)
+	if err != nil {
+		return nil, err
+	}
+	rd := block.Get()
+	if rd == nil {
+		return nil, fmt.Errorf("No data from datasource code")
+	}
+	// rv := rd.V
+	fmt.Printf("#2: %T \n", block.First())
+	data, err := DSVals(block.First(), cx)
+	if err != nil {
+		return nil, err
+	}
+	return data, nil
+}
+
+/*
+*
+- for single run
+assignment cases:
+# single var
+name = 'Olivia'
+# few vars
+a=1; b=2; c=3
+# or
+a, b, c = 1, 2, 3
+# vars from dict expr
+{'a':1, 'b':2, 'name':Omelia}
+
+- for multirun
+# list expression
+[{'a':1, 'b':33}, {'a':2: 'b':55}]
+# list comprehension
+[{'a':i, 'b': b; i <- [1 .. 10]; b = (2+i)*11}]
+*/
+func DSVals(expr base.Expression, cx base.Context) (map[string]any, error) {
+	switch rvv := expr.(type) {
+	case *nodes.ListComprh, *nodes.ListExpr:
+		// table for multirun, list of sets
+		// should be list of dicts: [{varName: value, ...}, ,,,]
+		lval := nodes.GetExprVal(rvv, nil)
+		// fmt.Printf("#3 %T \n", lval)
+		nn, ok := lval.(*obb.ListVal)
+		if !ok {
+			return nil, fmt.Errorf("cli dataset: not a list from list expr: %T ", nn)
+		}
+		// rvals := make([]any, len(nn.Elems))
+		// for i, n := range nn.Elems {
+		// 	rvals[i] = n
+		// }
+		// key "0" means list of dicts inside
+		return map[string]any{"0": nn.Elems}, nil
+	case *nodes.DictExpr, *nodes.DictComprh:
+		// set in dict, like json source
+		exval := nodes.GetExprVal(rvv, nil)
+		dval, ok := exval.(*obb.DictVal)
+		if !ok {
+			return nil, fmt.Errorf("cli dataset: not a dict from dict expr: %T", exval)
+		}
+		data, err := DVal2Map(dval)
+		if err != nil {
+			return nil, err
+		}
+		return data, nil
+	case *nodes.OperAssign:
+		// one var
+		// asgVar := nodes.GetExprTarget(rvv.Left, nil)
+		// // TODO: multiassign is possible: a, b, c = 1,2,3
+		// vr, ok := asgVar.(*base.Var)
+		// if !ok {
+		// 	return nil, fmt.Errorf("cli dataset: bad assign left expr: %T ", rvv)
+		// }
+		// nm := vr.Name
+		// val := nodes.GetExprVal(rvv.Right, nil)
+		// return map[string]any{nm: val}, nil
+		res := AssignedVars(cx)
+		return res, nil
+	case *nodes.SequenceComma:
+		// set of vars, not sure
+	case *nodes.SequenceSemicolon, *nodes.BlockExpr:
+		// set of vars
+		res := AssignedVars(cx)
+		return res, nil
+	}
+	return nil, fmt.Errorf("cli dataset: incorrect expression, should be set of assignment or table (list of dicts). %T given", expr)
+}
+
+func AssignedVars(cx base.Context) map[string]any {
+	vars := cx.VarList()
+	res := make(map[string]any)
+	for name, vr := range vars {
+		res[name] = vr.Val
+	}
+	return res
+}
+
+// converts dict object into map will used in core run
+func DVal2Map(src *obb.DictVal) (map[string]any, error) {
+	res := make(map[string]any)
+	for k, v := range src.Vmap {
+		// fmt.Printf("DV2M#1 %T %T \n", k, v)
+		ks, ok := k.(string)
+		if !ok {
+			return nil, fmt.Errorf("dict varset error: key not a string")
+		}
+		res[ks] = v
+	}
+	return res, nil
 }
 
 func DataFromJsonFile(jfile string) (map[string]any, error) {
@@ -243,9 +362,32 @@ func DataFromJsonFile(jfile string) (map[string]any, error) {
 
 func DataFromJson(jsrc string) (map[string]any, error) {
 	var data map[string]any
+	jsrc = strings.TrimLeft(jsrc, "\t \r\n")
+	if jsrc[0] == '[' {
+		// if list inside
+		jsrc = fmt.Sprintf("{0:%s}", jsrc)
+	}
 	err := json.Unmarshal([]byte(jsrc), &data)
 	if err != nil {
 		return nil, err
 	}
 	return data, nil
+}
+
+func SingleRun(block *nodes.BlockExpr, ctx base.Context) error {
+	cases.PreloadContext(ctx)
+	terr := block.Do(ctx)
+	if terr != nil {
+		return terr
+	}
+	return nil
+}
+
+func PrintData(pref string, args []any) (any, error) {
+	pp := nodes.PreparePrint(args)
+	if pref != "" {
+		print(pref)
+	}
+	fmt.Println(pp...)
+	return nil, nil
 }

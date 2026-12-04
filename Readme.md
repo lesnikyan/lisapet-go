@@ -207,18 +207,28 @@ next - by dates...
     Implemented options: `-c` inline code,  `-j` json-data, `-f` json-file  
 - 2026.11.02 CLI: Implement `-r` Result option.   
     Test `-f` json-file option  
-    -- Add func `prep(val)` as a string representation of standard types: int, float, string, byte, bool, glif, maybe, list, tuple, dict, struct.  
+- -- Added func `prep(val)` as a string representation of standard types: int, float, string, byte, bool, glif, maybe, list, tuple, dict, struct.  
+- --02 Added data-source.    
+    `go run . -c "x = nn.fold([], \c, x -> (c <- x))" -r x  -s "nn = [n ; n <- [1 .. 10]; n % 2 == 0]"`
+- --03 Implemented data source cases:  
+        - single var `-s "name = 'Olivia' "`  
+        - several vars by several assignment expr: `-s "a=1, b=2, c=3"`  
+        - several vars by multiassign expr: `-s "a, b, c = 1,2,3"`  
+        - vars by dict expressions: `-s "{'a':1, 'b':2, 'name':Omelia}"`  
+- --04 Added multirun options `-l`, `--multirun`  
+    Implemented datasources for multirun:  
+    by list: `go run . -c "x = a * 100" -r x  -s "[{'a':1},{'a':2},{'a':3},{'a':4}]" -l`   
+    by list comprehension: `go run . -c "x = a * 100" -r x  -s "[{'a':i}; i<-[1..3]]" -l`  
+
 
 
 #### next TODO:  
 - CLI runner: lp file.et  
     - --multirun
-    - --data-source
     - --result
+    - result output prefix, defult: ">>"  
     - error handling
     - -e --error
-
-
 - func overload    
     - overload by number of args   
     - overload by types  
@@ -228,7 +238,15 @@ next - by dates...
 - import  
 - code runner with pre-imported files  
 - command of parallel execution **run** and **channels** `x <- ch`   
-    
+- simple colsole editor:  
+    go run . -w (--write)
+    new line by Enter   
+    new line auto-indent (sub-indent after block-expression)
+    colorize keywords.  
+    store index of start lexem.  
+    vertical moving of cursor  (redraw whole editing place)  
+    hotkey commands: F5 run, F2 store to file, F12 exit. 
+
 
 #### postponed:  
 - regexp operators [ split: `/~`-  thinking]  ??   

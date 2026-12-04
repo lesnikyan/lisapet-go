@@ -6,7 +6,6 @@ import (
 
 	"github.com/lesnikyan/lisapet-go/base"
 	"github.com/lesnikyan/lisapet-go/cases"
-	"github.com/lesnikyan/lisapet-go/nodes"
 
 	// "github.com/lesnikyan/lisapet-go/base"
 	// "github.com/lesnikyan/lisapet-go/nodes"
@@ -25,25 +24,41 @@ func main() {
 	// 	fmt.Printf("arg: %s : `%s` \n", k, v)
 	// }
 	options := RunOptions(opts, keys)
-	code, err := GetCode(options)
+	err := CliRun(options)
 	if err != nil {
 		panic(fmt.Sprintf("get code error: %s", err.Error()))
 	}
+}
 
+func CliRun(options *Options) error {
+	code, err := GetCode(options)
+	if err != nil {
+		return fmt.Errorf("get code error: %s", err.Error())
+	}
+	if options.Multirun {
+
+	} else {
+
+	}
 	var vardata map[string]any
 	if options.DataSource != "" {
-		// TODO: data from LP-code
+		// data from LP-code
+		data, err := DataFromCode(options.DataSource)
+		if err != nil {
+			return fmt.Errorf("get json data#1 error: %s", err.Error())
+		}
+		vardata = data
 	}
 	if options.JsonSource != "" {
 		data, err := DataFromJson(options.JsonSource)
 		if err != nil {
-			panic(fmt.Sprintf("get json data#1 error: %s", err.Error()))
+			return fmt.Errorf("get datasource error: %s", err.Error())
 		}
 		vardata = data
 	} else if options.JsonFile != "" {
 		data, err := DataFromJsonFile(options.JsonFile)
 		if err != nil {
-			panic(fmt.Sprintf("get json data#2 error: %s", err.Error()))
+			return fmt.Errorf("get json data#2 error: %s", err.Error())
 		}
 		vardata = data
 	}
@@ -52,34 +67,64 @@ func main() {
 	clines := par.SplitCode(code)
 	block, err := cases.TreeBlock(clines)
 	if err != nil {
-		println("parsing error:", err.Error())
+		return fmt.Errorf("parsing error: %s", err.Error())
 	}
-	ctx := obb.NewContext(nil)
-	cases.PreloadContext(ctx)
-	// TODO: set data to context
-	if vardata != nil {
-		VarToContext(ctx, vardata)
+	// if not multirun, incoming data reads as a single set
+	if !options.Multirun {
+		ctx := obb.NewContext(nil)
+		if vardata != nil {
+			VarToContext(ctx, vardata)
+		}
+		rerr := SingleRun(block, ctx)
+		if rerr != nil {
+			return fmt.Errorf("run error: %s", rerr.Error())
+		}
+		PostExec(ctx, options)
+	} else {
+		// if multiran incoming data reads as a sequence of sets for many executions
+		dd, ok := vardata["0"]
+		if !ok {
+			return fmt.Errorf("run error: no data for multirun")
+		}
+		dlist, ok := dd.([]any)
+		if !ok {
+			return fmt.Errorf("run error: wrong data for multirun %T \n", dd)
+		}
+		// dataset = dlist
+		for _, data := range dlist {
+			// DVal2Map
+			dobj, ok := data.(*obb.DictVal)
+			if !ok {
+				return fmt.Errorf("run error#5: wrong data for multirun %T \n", data)
+			}
+			dataset, err := DVal2Map(dobj)
+			if err != nil {
+				return fmt.Errorf("run error#6: dict conversion error: %s", err.Error())
+			}
+			ctx := obb.NewContext(nil)
+			VarToContext(ctx, dataset)
+			rerr := SingleRun(block, ctx)
+			if rerr != nil {
+				return fmt.Errorf("run error: %s", rerr.Error())
+			}
+			PostExec(ctx, options)
+		}
 	}
-	terr := block.Do(ctx)
-	if terr != nil {
-		println("run error:", terr.Error())
-	}
+	return nil
+}
+
+func PostExec(ctx base.Context, options *Options) error {
 	if options.Result != "" {
 		// show result
 		rname := options.Result
 		rv := ctx.GetVar(rname)
 		if rv == nil {
 			fmt.Printf("result error: cant find variable %s \n", rname)
-			return
+			return fmt.Errorf("result error: cant find variable %s \n", rname)
 		}
-		pdata := []any{">>", rv.Val}
-		nodes.PrintData(pdata)
-		// print(">>", rv.Val)
+		pdata := []any{rv.Val}
+		PrintData(">>", pdata)
 	}
-}
-
-func CliRun() error {
-
 	return nil
 }
 

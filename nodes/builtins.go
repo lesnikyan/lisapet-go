@@ -253,9 +253,3 @@ func Repr_blin(cx base.Context, args []any) (any, error) {
 	p := PrepVal(args[0])
 	return p, nil
 }
-
-func PrintData(args []any) (any, error) {
-	pp := PreparePrint(args)
-	fmt.Println(pp...)
-	return nil, nil
-}
