@@ -220,13 +220,15 @@ next - by dates...
     by list: `go run . -c "x = a * 100" -r x  -s "[{'a':1},{'a':2},{'a':3},{'a':4}]" -l`   
     by list comprehension: `go run . -c "x = a * 100" -r x  -s "[{'a':i}; i<-[1..3]]" -l`  
 - -- Added custom string prefix for result output `--pref "=> " `, `--pref "" `   
-
+- --05 CLI: other options: 
+    - -h --help
+    - -e --error
 
 
 #### next TODO:  
 - CLI runner: lp file.et 
-    - error handling
-    - -e --error
+    -s `:` : `varname:[list|comprh]` interprets as 1 var with many values in multirun  
+-- Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - func overload    
     - overload by number of args   
     - overload by types  

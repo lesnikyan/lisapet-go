@@ -97,6 +97,36 @@ type Options struct {
 	Import     string // -i --import
 	ShowError  bool   // -e ; --show-error
 	Prefix     string // --pref ">>>"
+	Help       bool   // -h --help
+	NoCode     bool
+}
+
+func PrintHelp() {
+	hlp := []string{
+		"Usage:",
+		"    go run . filename.et [options]",
+		"or",
+		`    go run . -c "code line ..." [options] `,
+		"Options:",
+		`    -c | --codeline : code string to exec: -c "num = 10 + 100"`,
+		`    -r | --result : show result, value is a name of variable with result: -r num `,
+		`    --pref : line prefis for result output, default is ">> " : --pref "=> " `,
+		`    -l | --multirun : run the code several times (depends of data source)`,
+		`Datasource: source of data for executing code. List for multirun, Set of variables for single run.`,
+		`    -s | --datasource : code that generates data: -s "a=1, b=1000" `,
+		`    -j | --json-source : data in json format -j "{'a':1, 'b':1000}" `,
+		`    -f | --json-file : data from json file -f "data.json" `,
+		`Filesystem options.`,
+		`    -p | --pathroot : root dir, matters for import`,
+		`    -i | --import : import options (in dev)`,
+		`Info.`,
+		`    -e | --error : show native golang runtime error with stacktrace caused by panic `,
+		`    -h | --help : this help`,
+		``,
+	}
+	for _, line := range hlp {
+		fmt.Println(line)
+	}
 }
 
 func RunOptions(opts map[string]string, order []string) *Options {
@@ -134,6 +164,9 @@ func RunOptions(opts map[string]string, order []string) *Options {
 	if _, ok := readOption(opts, "e", "show-error"); ok {
 		op.ShowError = true
 	}
+	if _, ok := readOption(opts, "h", "help"); ok {
+		op.Help = true
+	}
 	if pref, ok := readOption(opts, "", "pref"); ok {
 		op.Prefix = pref
 	}
@@ -143,7 +176,8 @@ func RunOptions(opts map[string]string, order []string) *Options {
 		if file, ok := opts["0"]; ok {
 			op.File = file
 		} else {
-			panic("cli options: no code or file")
+			op.NoCode = true
+			// return nil, fmt.Errorf("cli options: no code or file")
 		}
 	}
 
@@ -244,7 +278,7 @@ func DataFromCode(code string) (map[string]any, error) {
 		return nil, fmt.Errorf("No data from datasource code")
 	}
 	// rv := rd.V
-	fmt.Printf("#2: %T \n", block.First())
+	// fmt.Printf("#2: %T \n", block.First())
 	data, err := DSVals(block.First(), cx)
 	if err != nil {
 		return nil, err

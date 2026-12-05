@@ -7,22 +7,52 @@ import (
 	"github.com/lesnikyan/lisapet-go/base"
 	"github.com/lesnikyan/lisapet-go/cases"
 
-	// "github.com/lesnikyan/lisapet-go/base"
-	// "github.com/lesnikyan/lisapet-go/nodes"
 	obb "github.com/lesnikyan/lisapet-go/objects"
 	par "github.com/lesnikyan/lisapet-go/parser"
 )
 
 func main() {
+	var options *Options
+
 	// parse options
 	args := os.Args
 	opts, keys := ParseArgs(args[1:])
-	options := RunOptions(opts, keys)
+	options = RunOptions(opts, keys)
+
+	if options.Help {
+		PrintHelp()
+		return
+	}
+	if options.NoCode {
+		HandleError("options error", fmt.Errorf("no codeline or file"))
+		PrintHelp()
+		return
+	}
+
+	// catch execution panic in common case
+	if !options.ShowError {
+		defer func() {
+			if rec := recover(); rec != nil {
+				// fmt.Printf("recovers: %T \n%v \n", rec, rec)
+				if rcerr, ok := rec.(error); ok {
+					// println("rc:", rcerr)
+					HandleError("recovered", rcerr)
+				} else {
+					fmt.Printf("unknown error: %v \n", rec)
+				}
+			}
+		}()
+	}
+
 	// exec code
 	err := CliRun(options)
 	if err != nil {
-		panic(fmt.Sprintf("get code error: %s", err.Error()))
+		HandleError("exec error", err)
 	}
+}
+
+func HandleError(erpref string, err error) {
+	fmt.Printf("Fatal! %s: %s \n", erpref, err.Error())
 }
 
 func CliRun(options *Options) error {
@@ -35,7 +65,7 @@ func CliRun(options *Options) error {
 		// data from LP-code
 		data, err := DataFromCode(options.DataSource)
 		if err != nil {
-			return fmt.Errorf("get json data#1 error: %s", err.Error())
+			return fmt.Errorf("get source data#1 error: %s", err.Error())
 		}
 		vardata = data
 	}
