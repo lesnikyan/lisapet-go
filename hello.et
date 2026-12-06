@@ -1,0 +1,8 @@
+print('Hello!0')
+x = 123
+s = 'Mamba'
+print(x, s)
+t = 0
+for i <- [1 .. 10 ** 6]
+    t = i
+print('t:', t)

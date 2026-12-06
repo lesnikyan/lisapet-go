@@ -28,6 +28,7 @@ type Pair [2]any
 type Context interface {
 	AddVar(vr *Var)
 	GetVar(name string) *Var
+	VarList() map[string]*Var
 	AddFunc(fn FuncVal)
 	AddType(tp *Type)
 	GetType(name string) *Type

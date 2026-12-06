@@ -51,6 +51,10 @@ func (cx *Context) SubContext() base.Context {
 	return NewContext(cx)
 }
 
+func (cx *Context) VarList() map[string]*base.Var {
+	return cx.vars
+}
+
 // add: enum, grup, ?-const
 func (cx *Context) AddConst(name string, elem base.ConstName) error {
 	// fmt.Printf(" >> Cx(%d).AddConst(%s) \n", cx.Id, name)

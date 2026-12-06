@@ -139,15 +139,15 @@ next - by dates...
 - --27 Implemented inline control: `if`, `for`, `while` `/:` . Now as exception in indent-based blocks. Works from start of line only.   
 - --29 Implemented **lambda functions** : `arg -> res`  
     Implemented back-slash as a beginning lexem of `lambda`: `\x, y -> x + y`   
--  --30 Implemented `composition` of function:  
+-  --30 Implemented **composition** of function:  
     1) Composition by builtin func: `composedFunc = compose(func1, func2)`  
     2) Composition by operator: `composedFunc = func1 * func2`  
 - 2006.10.01 Implement apply function `$` operator: `foo $ arg`  
-- --02 Implemented `carry` as a builit function `f = carry(funcABC); f(a)(b)(c)`  
+- --02 Implemented **carry** as a builit function `f = carry(funcABC); f(a)(b)(c)`  
     Carry limits:  
         1) Applicable to function with ordered args only (no named, default val or variadic args).  
         2) Need preload builtin function by new function: `BuiltFuncCounted(...)`.  
-    Implemented carry operator `~>` : `foo ~> (a)(b)`   
+    Implemented `carry` operator `~>` : `foo ~> (a)(b)`   
 - --03 Added builtin methods of `maybe` type: `isNone`, `isSome`, `map`, `fold`, `maybe`, `filter`  
     Added methods of string: upper, lower, lcut(length):#cut left indents in multiline string  
     Fixed `string.replace(arg)` with `dict` arg: `str.replace({'one':'two', re'[0-9]':'($1)'})`  
@@ -203,14 +203,55 @@ next - by dates...
 - --24 Fixed and tested features of `grup`: set values of: var, struct fields, list and dict elements  
     Fixed negative index for `list - [index]` expression.  
 - --25 Implemented `grup` in `grup` with several levels.  
+- --30 Added CLI runner for console usage, now as `go run . filename`  
+    Implemented options: `-c` inline code,  `-j` json-data, `-f` json-file  
+- 2026.11.02 CLI: Implement `-r` Result option.   
+    Test `-f` json-file option  
+- -- Added func `prep(val)` as a string representation of standard types: int, float, string, byte, bool, glif, maybe, list, tuple, dict, struct.  
+- --02 Added data-source.    
+    `go run . -c "x = nn.fold([], \c, x -> (c <- x))" -r x  -s "nn = [n ; n <- [1 .. 10]; n % 2 == 0]"`
+- --03 Implemented data source cases:  
+        - single var `-s "name = 'Olivia' "`  
+        - several vars by several assignment expr: `-s "a=1, b=2, c=3"`  
+        - several vars by multiassign expr: `-s "a, b, c = 1,2,3"`  
+        - vars by dict expressions: `-s "{'a':1, 'b':2, 'name':Omelia}"`  
+- --04 Added multirun options `-l`, `--multirun`  
+    Implemented datasources for multirun:  
+    by list: `go run . -c "x = a * 100" -r x  -s "[{'a':1},{'a':2},{'a':3},{'a':4}]" -l`   
+    by list comprehension: `go run . -c "x = a * 100" -r x  -s "[{'a':i}; i<-[1..3]]" -l`  
+- -- Added custom string prefix for result output `--pref "=> " `, `--pref "" `   
+- --05 CLI: other options:   
+    - `-h` `--help`  
+    - `-e` `--error`  
+- --06 CLI: Added special syntax for multirun datased witth colon `:` operator.  
+        -s `:` : `varname:[list | comprh] | (: generator)`  
+        It is interpreted as 1 var name with many values  
+        `go run . -c "x =  100 * a" -r x  -s "a: [1,2,3]" -l`   
+        `go run . -c "x =  100 * a" -r x  -s "a: (: n ; n <- [2 .. 4])" -l`  
 
 
-#### next TODO:
-- CLI runner: lp file.et  
-- func overload  
-- user-defined constructor of struct is a regular function: postpone after func overloading  
-- module
-- import
+#### next TODO:  
+- func overload    
+    - overload by number of args   
+    - overload by types  
+    - overload method  
+- user-defined constructor of struct is a regular function: postpone after func overloading    
+- module  
+- import  
+- code runner with pre-imported files  
+- Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
+- command of parallel execution **run** and **channels** `x <- ch`   
+- simple colsole editor:  
+    go run . -w (--write)
+    new line by Enter   
+    new line auto-indent (sub-indent after block-expression)
+    colorize keywords.  
+    store index of start lexem.  
+    vertical moving of cursor  (redraw whole editing place)  
+    hotkey commands: F5 run, F2 store to file, F12 exit. 
+
+
+#### postponed:  
 - regexp operators [ split: `/~`-  thinking]  ??   
 - glif by x-code, u-code: `g'x41'`, `g'u03b3'` ??   
 - f-string  // skip for now.   
@@ -247,6 +288,8 @@ BUGS:
         '=(:-' >> '=' '(:' '-'
     2) add intermid operator-sequences, then split on real operators:  
         '(::' >> '(' '::' /// `:::` >> ':', '::' 
+    3) remove `(:`, make `(:` from sequence `(`, `:` 
+
 
 Naming fun )))    
 dev names:   
