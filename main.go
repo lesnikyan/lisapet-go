@@ -12,12 +12,17 @@ import (
 )
 
 func main() {
-	var options *Options
+	args := os.Args
+	DoMain(args)
+}
+
+func DoMain(args []string) {
 
 	// parse options
-	args := os.Args
 	opts, keys := ParseArgs(args[1:])
-	options = RunOptions(opts, keys)
+
+	// var options *Options
+	options := RunOptions(opts, keys)
 
 	if options.Help {
 		PrintHelp()
@@ -102,6 +107,10 @@ func CliRun(options *Options) error {
 		PostExec(ctx, options)
 	} else {
 		// if multiran incoming data reads as a sequence of sets for many executions
+		// for k := range maps.Keys(vardata) {
+		// 	println(k)
+		// }
+		// println("MD", strings.Join([]string(), " "))
 		dd, ok := vardata["0"]
 		if !ok {
 			return fmt.Errorf("run error: no data for multirun")
@@ -111,14 +120,21 @@ func CliRun(options *Options) error {
 			return fmt.Errorf("run error: wrong data for multirun %T \n", dd)
 		}
 		// dataset = dlist
+		var dataset map[string]any
 		for _, data := range dlist {
-			dobj, ok := data.(*obb.DictVal)
-			if !ok {
+			switch dobj := data.(type) {
+			case *obb.DictVal:
+				// if !ok {
+				// 	return fmt.Errorf("run error#5: wrong data for multirun %T \n", data)
+				// }
+				dataset, err = DVal2Map(dobj)
+				if err != nil {
+					return fmt.Errorf("run error#6: dict conversion error: %s", err.Error())
+				}
+			case map[string]any:
+				dataset = dobj
+			default:
 				return fmt.Errorf("run error#5: wrong data for multirun %T \n", data)
-			}
-			dataset, err := DVal2Map(dobj)
-			if err != nil {
-				return fmt.Errorf("run error#6: dict conversion error: %s", err.Error())
 			}
 			ctx := obb.NewContext(nil)
 			VarToContext(ctx, dataset)

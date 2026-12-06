@@ -50,11 +50,11 @@ func FileContent(file string) (string, error) {
 	// println(fstat)
 	fsize := fstat.Size()
 	if err != nil {
-		panic(fmt.Sprintf("can't open file %s", file))
+		fmt.Errorf("can't open file %s", file)
 	}
 	defer func() {
 		if err := cf.Close(); err != nil {
-			panic(fmt.Sprintf("close file error: %s", err.Error()))
+			fmt.Errorf("close file error: %s", err.Error())
 		}
 	}()
 
@@ -101,6 +101,8 @@ type Options struct {
 	NoCode     bool
 }
 
+var cliWriter io.Writer
+
 func PrintHelp() {
 	hlp := []string{
 		"Usage:",
@@ -125,7 +127,7 @@ func PrintHelp() {
 		``,
 	}
 	for _, line := range hlp {
-		fmt.Println(line)
+		PrintLine(line)
 	}
 }
 
@@ -304,6 +306,9 @@ a, b, c = 1, 2, 3
 [{'a':1, 'b':33}, {'a':2: 'b':55}]
 # list comprehension
 [{'a':i, 'b': b; i <- [1 .. 10]; b = (2+i)*11}]
+# one var set: varname : [list | comprh | gen]
+a:[1,2,3]
+a:[1 .. 5]
 */
 func DSVals(expr base.Expression, cx base.Context) (map[string]any, error) {
 	switch rvv := expr.(type) {
@@ -319,6 +324,47 @@ func DSVals(expr base.Expression, cx base.Context) (map[string]any, error) {
 
 		// key "0" means list of dicts inside
 		return map[string]any{"0": nn.Elems}, nil
+	case *nodes.OperColon:
+		// one var list
+		left := rvv.Left
+		lexp, ok := left.(*nodes.VarExpr)
+		if !ok {
+			return nil, fmt.Errorf("cli dataset: not a var on left of `:` : %T ", left)
+		}
+		// lvar := lexp.GetVar()
+		vname := lexp.GetName()
+		err := rvv.Right.Do(cx)
+		if err != nil {
+			return nil, err
+		}
+		rval := nodes.GetExprVal(rvv.Right, nil)
+		// var valSet []any
+		switch rseq := rval.(type) {
+		case *obb.ListVal:
+			vv := make([]any, len(rseq.Elems))
+			for i, n := range rseq.Elems {
+				vv[i] = map[string]any{vname: n}
+			}
+			return map[string]any{"0": vv}, nil
+		case *nodes.SeqGenerator:
+			// fmt.Printf("Generator %T, %v \n", rseq, rseq)
+			gen := rseq
+			gen.Init()
+			vv := []any{}
+			for {
+				if gen.Finished() {
+					break
+				}
+				nvals, err := gen.Next()
+				if err != nil {
+					return nil, err
+				}
+				// fmt.Printf("D#1 %s %v: %T %v\n", vname, nvals[0], nvals[1], nvals[1])
+				vv = append(vv, map[string]any{vname: nvals[1]})
+			}
+			return map[string]any{"0": vv}, nil
+		}
+
 	case *nodes.DictExpr, *nodes.DictComprh:
 		// set in dict, like json source
 		exval := nodes.GetExprVal(rvv, nil)
@@ -382,8 +428,9 @@ func DataFromJson(jsrc string) (map[string]any, error) {
 	jsrc = strings.TrimLeft(jsrc, "\t \r\n")
 	if jsrc[0] == '[' {
 		// if list inside
-		jsrc = fmt.Sprintf("{0:%s}", jsrc)
+		jsrc = fmt.Sprintf("{\"0\":%s}", jsrc)
 	}
+	// println("JJ:", jsrc)
 	err := json.Unmarshal([]byte(jsrc), &data)
 	if err != nil {
 		return nil, err
@@ -401,10 +448,35 @@ func SingleRun(block *nodes.BlockExpr, ctx base.Context) error {
 }
 
 func PrintData(pref string, args []any) (any, error) {
+	var wr io.Writer = os.Stdout
+	// testing part
+	if cliWriter != nil {
+		// println("test writed")
+		wr = cliWriter
+	}
 	pp := nodes.PreparePrint(args)
 	if pref != "" {
-		print(pref)
+		// print(pref)
+		fmt.Fprint(wr, pref)
 	}
-	fmt.Println(pp...)
+	// println("PD1")
+	fmt.Fprintln(wr, pp...)
+	return nil, nil
+}
+
+func PrintLine(s string) (any, error) {
+	var wr io.Writer = os.Stdout
+	// testing part
+	if cliWriter != nil {
+		// println("test writed")
+		wr = cliWriter
+	}
+	// pp := nodes.PreparePrint(args)
+	// if pref != "" {
+	// 	// print(pref)
+	// 	fmt.Fprint(wr, pref)
+	// }
+	// println("PD1")
+	fmt.Fprintln(wr, s)
 	return nil, nil
 }

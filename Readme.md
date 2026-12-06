@@ -220,15 +220,17 @@ next - by dates...
     by list: `go run . -c "x = a * 100" -r x  -s "[{'a':1},{'a':2},{'a':3},{'a':4}]" -l`   
     by list comprehension: `go run . -c "x = a * 100" -r x  -s "[{'a':i}; i<-[1..3]]" -l`  
 - -- Added custom string prefix for result output `--pref "=> " `, `--pref "" `   
-- --05 CLI: other options: 
-    - -h --help
-    - -e --error
+- --05 CLI: other options:   
+    - `-h` `--help`  
+    - `-e` `--error`  
+- --06 CLI: Added special syntax for multirun datased witth colon `:` operator.  
+        -s `:` : `varname:[list | comprh] | (: generator)`  
+        It is interpreted as 1 var name with many values  
+        `go run . -c "x =  100 * a" -r x  -s "a: [1,2,3]" -l`   
+        `go run . -c "x =  100 * a" -r x  -s "a: (: n ; n <- [2 .. 4])" -l`  
 
 
 #### next TODO:  
-- CLI runner: lp file.et 
-    -s `:` : `varname:[list|comprh]` interprets as 1 var with many values in multirun  
--- Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - func overload    
     - overload by number of args   
     - overload by types  
@@ -237,6 +239,7 @@ next - by dates...
 - module  
 - import  
 - code runner with pre-imported files  
+- Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - command of parallel execution **run** and **channels** `x <- ch`   
 - simple colsole editor:  
     go run . -w (--write)
