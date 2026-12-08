@@ -42,7 +42,7 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 	case *VarExpr:
 		// vr := GetVar(vv, cx)
 		elem := vv.GetElem()
-		// fmt.Printf("GetExprVal#VarEx: %T, %v >> %T, %v \n", vv, vv, elem, elem)
+		// fmt.Printf("GetExprVal#VarEx `%s`: %T, %v >> %T, %v \n", vv.GetName(), vv, vv, elem, elem)
 		if elem == nil {
 			return nil
 		}
@@ -53,7 +53,7 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 			return val
 		case *base.Type:
 			return el
-		case *objects.Function, *NFunc:
+		case *objects.Function, *NFunc, *objects.OverFunc:
 			return el
 		case *objects.Enum, *Grup:
 			return el

@@ -228,19 +228,29 @@ next - by dates...
         It is interpreted as 1 var name with many values  
         `go run . -c "x =  100 * a" -r x  -s "a: [1,2,3]" -l`   
         `go run . -c "x =  100 * a" -r x  -s "a: (: n ; n <- [2 .. 4])" -l`  
+- --07 Implemented func overload by number of args   
+- --08 Implemented func overload by arg types   
+  
+Notes: We have 5 cases of function definition and usage that can't be accrossing:  
+    1) regular function with ordered args (typed or not): can be stored ans passed as a value, used in composition or currying ; Or can be overloaded.  
+    2) lambda - cannot be overloaded, can be used in all functional features  
+    3) function with arg with default value (arg=N): can be used as a value, cannot be overloaded  
+    4) function with variadic args (args...) : can be used as a value, cannot be overloaded and used for composition(?) or currying  
+    5) overloaded function: can be assigned to another name (alias), cannot be part of functional  features like currying or composition.  
 
 
 #### next TODO:  
 - func overload    
-    - overload by number of args   
-    - overload by types  
-    - overload method  
+    - overload method   
+    - overload by type with any: `f(a:int)`; `f(a:any)`  
 - user-defined constructor of struct is a regular function: postpone after func overloading    
+- returning result of if-else from function: test, fix
 - module  
 - import  
 - code runner with pre-imported files  
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - command of parallel execution **run** and **channels** `x <- ch`   
+
 - simple colsole editor:  
     go run . -w (--write)
     new line by Enter   

@@ -244,6 +244,10 @@ type Method struct {
 	Inst     any // base val or StructInst
 }
 
+func (fn *Method) Overloadable() bool {
+	return fn.Func.Overloadable()
+}
+
 func (mt *Method) SetInstVar(cx base.Context) error {
 	vr := &base.Var{Name: mt.InstName, Type: mt.Type, StrictType: true}
 	cx.AddVar(vr)
@@ -340,6 +344,12 @@ type DefConstr struct {
 	args []any // passed args
 
 	resV *base.Val
+}
+
+func (fn *DefConstr) Overloadable() bool {
+	// TODO: implement overloaded of callable consrt
+	panic("Overload of struct constructor has not implemented")
+	// return false
 }
 
 func (fn *DefConstr) Do(cx base.Context) error {

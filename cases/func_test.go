@@ -22,12 +22,182 @@ ok 15. builtin methods: 'a b c'.split(' ')
 ok 11. nn... variative count of args, triple-dot operator
 ok 14.1 multitype for var
 ok 14.2 multitype for args
+ok 13. func overaload: by arg count,
+ok 13.1 overload by arg types
 
+13.2 overload methods
+13.3 overload callable constructor
+15. result from if-else
 9. return from: match-case
-13. func overaload: by arg count,
-13.1 overload by arg types
 
 */
+
+func TestFuncOverload(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{`
+		func foo(a)
+			a * 10
+		func foo()
+			-1
+		#
+		r = [foo(2), foo()]
+		`, "r", Anis(20, -1)},
+		{`
+		func foo()
+			-1
+		func foo(a)
+			a * 10
+		func foo(a, b)
+			a * b
+		func foo(a, b, c)
+			a * b + c
+		#
+		r = [foo(), foo(2), foo(3,4), foo(2,3,100)]
+		`, "r", Anis(-1, 20, 12, 106)},
+		{`
+		func foo(a:int)
+			a * 10
+		func foo(a:string)
+			~'={a}'
+		#
+		r = [foo(2), foo('w')]
+		`, "r", Anis(20, "=w")},
+		{`
+		func foo(a:float)
+			a * 10
+		func foo(a:string)
+			~'={a}'
+		#
+		r = [foo(float(2)), foo('w')]
+		`, "r", Anis(20.0, "=w")},
+		{`
+		func foo(a:float)
+			a * 10
+		func foo(a:string)
+			~'={a}'
+		#
+		r = [foo(2.0), foo('w')]
+		`, "r", Anis(20.0, "=w")},
+		{`
+		func foo(a:int)
+			a * 10
+		func foo(a:float)
+			a * 0.1
+		func foo(a:string)
+			~'={a}'
+		#
+		r = [foo(2.0), foo(3), foo('w')]
+		`, "r", Anis(0.2, 30, "=w")},
+		{`
+		func foo()
+			-1
+		func foo(a:int)
+			a * 10
+		func foo(a:float)
+			a * 0.1
+		func foo(a:string)
+			~'={a}'
+		func foo(a:int, b:int)
+			a * b
+		func foo(a:int, b:float)
+			a * b
+		func foo(a:float, b:int)
+			a * b
+		func foo(a:float, b:float)
+			a * b
+		func foo(a:string, b:int)
+			[n ; n <- a].join(' ')
+		func foo(a:string, b:float)
+			~'{a} {b:.4f}'
+		func foo(a:string, b:string)
+			~'{a}{b}'
+		func foo(a:int, b:string)
+			~'{a}+{b}'
+		func foo(a:float, b:string)
+			~'{a:.4f}-{b}'
+		func foo(a:string, b:bool)
+			b ? ~'<a>' : '_'
+		#
+		r = [foo(), foo(2), foo(3), foo('4'), foo(2,3), foo(20, 1.1), foo(1.2, 5), foo(10.0, 2.5), 
+			foo('aa', 2), foo('bb', 1.5), foo('cc', true), foo('cc2', false), 
+			foo(3, 'dd'), foo(2.5, 'ee'), foo('ff', 'gg'), ]
+		`, "r", Anis(-1, 20, 30, "=4", 6, 22.0, 6.0, 25.0, "a a", "bb 1.5000", "<a>", "_", "3+dd", "2.5000-ee", "ffgg")},
+
+		{`
+		func foo()
+			-1
+		func foo(a)
+			a * 10
+		func foo(a1, a2)
+			a1 + a2
+		func foo(a1, a2, a3)
+			a1 * a2 + a3
+		func foo(a1, a2, a3, a4)
+			[a1, a2, a3, a4]
+		func foo(a1, a2, a3, a4, a5)
+			[a1, a2, a3, a4, a5]
+		func foo(a1, a2, a3, a4, a5, a6)
+			[a1, a2, a3, a4, a5, a6]
+		func foo(a1, a2, a3, a4, a5, a6, a7)
+			[a1, a2, a3, a4, a5, a6, a7]
+		func foo(a1, a2, a3, a4, a5, a6, a7, a8)
+			[a1, a2, a3, a4, a5, a6, a7, a8]
+		func foo(a1, a2, a3, a4, a5, a6, a7, a8, a9)
+			[a1, a2, a3, a4, a5, a6, a7, a8, a9]
+		func foo(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
+			[a1, a2, a3, a4, a5, a6, a7, a8, a9, a10]
+		#
+		r = [foo(), foo(2), foo(10, 2),  foo(3, 5, 20),  foo(1,2,3,4),  foo(1,2,3,4,5),  foo(11,2,3,4,5,6),  
+		foo(11,22,3,4,5,6,7),  foo(11,22,33,4,5,6,7,8),  foo(11,22,33,44,5,6,7,8,9),  foo(11,22,33,44,55,6,7,8,9,100), ]
+		`, "r", Anis(-1, 20, 12, 35, Anis(1, 2, 3, 4), Anis(1, 2, 3, 4, 5),
+			Anis(11, 2, 3, 4, 5, 6), Anis(11, 22, 3, 4, 5, 6, 7), Anis(11, 22, 33, 4, 5, 6, 7, 8),
+			Anis(11, 22, 33, 44, 5, 6, 7, 8, 9), Anis(11, 22, 33, 44, 55, 6, 7, 8, 9, 100))},
+		// alias of overloaded func
+		{`
+		func foo(a)
+			a * 10
+		func foo()
+			-1
+		ff = foo
+		#
+		r = [foo(2), foo(), ff(3), ff()]
+		`, "r", Anis(20, -1, 30, -1)},
+		//  pass overloaded func as arg, overload by type
+		{`
+		func foo(a: int)
+			a * 10
+		func foo(a: float)
+			a * 0.1
+		ff = foo
+		#
+		func bar(f, x)
+			f(x)
+		r = [bar(foo, 2), bar(foo, 15.0), bar(ff, 3), bar(ff, 22.0)]
+		`, "r", Anis(20, 1.5, 30, 2.2)},
+		// same, overload by count
+		{`
+		func foo(a)
+			a * 10
+		func foo(a, b)
+			a * b
+		ff = foo
+		#
+		func bar(f, x)
+			f(x)
+		func baz(f, a, b)
+			f(a, b)
+		#
+		r = [bar(foo, 2), bar(ff, 3), baz(foo, 4,6), baz(ff, 5, 7), ]
+		`, "r", Anis(20, 30, 24, 35)},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
 
 // call: foo({k:v}...)
 func TestFCallTriDotsDict(t *testing.T) {

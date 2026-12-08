@@ -3,6 +3,7 @@ package nodes
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/lesnikyan/lisapet-go/base"
 	"github.com/lesnikyan/lisapet-go/objects"
@@ -47,8 +48,8 @@ func (fd *FuncDef) Do(cx base.Context) error {
 	if err != nil {
 		return err
 	}
-	cx.AddFunc(fn)
-	return nil
+	return cx.AddFunc(fn)
+	// return nil
 }
 
 func (fd *FuncDef) Add(sub base.Expression) {
@@ -175,6 +176,9 @@ func (fc *FuncCall) getFunc(cx base.Context) error {
 			return errors.New("trying to call undefined constructor of type " + fn.Name)
 		}
 		fc.fun = fn.Construct
+	case *objects.OverFunc:
+		// we can't define which one will be called before passed args has processed
+		fc.fun = fn
 	default:
 		// fmt.Printf("Err FunCall: non func: (%T, %v) \n", fn, fn)
 		return fmt.Errorf("FunCall: non func: (%T, %v) \n", fn, fn)
@@ -183,36 +187,40 @@ func (fc *FuncCall) getFunc(cx base.Context) error {
 	return nil
 }
 
-func (fc *FuncCall) DoArgs(cx base.Context) error {
+func (fc *FuncCall) DoArgs(cx base.Context) (*ArgSet, error) {
 	// do arg expr
 	mvals := map[string]any{}
 	vals := make([]any, len(fc.args))
 	i := 0
+	serv := false
+	if nfun, ok := fc.fun.(*NFunc); ok {
+		// special service functions
+		serv = nfun.IsServ()
+	}
 	for _, vex := range fc.args {
 		// fmt.Printf("FunCall <func:%s> (Args1): exp:(%T, %v) \n", fc.fun.GetName(), vex, vex)
-		if nfun, ok := fc.fun.(*NFunc); ok {
-			// special service functions
-			if nfun.IsServ() {
-				vals[i] = vex
-				i++
-				continue
-			}
+		if serv {
+			// if called special service function (like @delete)
+			// that works with target object not just value
+			vals[i] = vex
+			i++
+			continue
 		}
 		switch nmExp := vex.(type) {
 		case *OperAssign:
 			// named arg
 			lvar, ok := nmExp.Left.(*VarExpr)
 			if !ok {
-				return fmt.Errorf("func call (Args2): Named arg in func call without left part: %T", nmExp.Left)
+				return nil, fmt.Errorf("func call (Args2): Named arg in func call without left part: %T", nmExp.Left)
 			}
 			err := nmExp.Right.Do(cx)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			lval := nmExp.Right.Get()
 			// fmt.Printf("FunCall (Args3): r-exp:(%T, %v) lval: %v ?nil: %v \n", nmExp.Right, nmExp.Right, lval, lval == nil)
 			if lval == nil {
-				return errors.New("func call (Args): Named arg in func call without value")
+				return nil, errors.New("func call (Args): Named arg in func call without value")
 			}
 			argName := lvar.name
 			mvals[argName] = lval.V
@@ -234,7 +242,7 @@ func (fc *FuncCall) DoArgs(cx base.Context) error {
 				for k, v := range vv.Vmap {
 					sk, ok := k.(string)
 					if !ok {
-						return fmt.Errorf("fun arg: expand dict: key must be a string, got %T", k)
+						return nil, fmt.Errorf("fun arg: expand dict: key must be a string, got %T", k)
 					}
 					mvals[sk] = v
 				}
@@ -254,18 +262,15 @@ func (fc *FuncCall) DoArgs(cx base.Context) error {
 				vals[i] = elem
 				i++
 			}
-
-		// case *VarExpr:
-		// 	println(222)
 		default:
 			// ordered arg
 			err := vex.Do(cx)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			val := GetExprVal(vex, cx)
 			if val == nil {
-				return errors.New("func call: no result of argument expression")
+				return nil, errors.New("func call: no result of argument expression")
 			}
 			vals[i] = val
 			i++
@@ -274,21 +279,57 @@ func (fc *FuncCall) DoArgs(cx base.Context) error {
 	}
 	// fmt.Printf("FunCall args## count: %d, ::%d\n", len(vals), len(vals[:i]))
 	// put args to func
-	fc.fun.SetArgVals(vals[:i], mvals)
-	return nil
+	argset := &ArgSet{Ordered: vals[:i], Named: mvals}
+	// fc.fun.SetArgVals(vals[:i], mvals)
+	return argset, nil
+}
+
+type ArgSet struct {
+	Ordered []any
+	Named   map[string]any
 }
 
 func (fc *FuncCall) Do(cx base.Context) error {
 	fc.res = nil
+	// get normal func before args
 	err := fc.getFunc(cx)
 	if err != nil {
 		return err
 	}
 	// do args
-	err = fc.DoArgs(cx)
+	argset, err := fc.DoArgs(cx)
 	if err != nil {
 		return err
 	}
+	switch fin := fc.fun.(type) {
+	case *objects.OverFunc:
+		// define overloaded function after args
+		// get arg types
+		if len(argset.Named) != 0 {
+			return fmt.Errorf("func call: can't use named arg in overloaded function `%s`", fc.fun.GetName())
+		}
+		tts := make([]*base.Type, len(argset.Ordered))
+		for i, arg := range argset.Ordered {
+			id := objects.TypeIdByVal(arg)
+			tp := cx.GetTypeById(id)
+			if tp == nil {
+				return fmt.Errorf("can't find type #%d", id)
+			}
+			tts[i] = tp
+		}
+		fun, ok := fin.GetFunc(tts)
+		if !ok {
+			tns := make([]string, len(tts))
+			for i, tp := range tts {
+				tns[i] = tp.Name
+			}
+			return fmt.Errorf("overloaded func %s(%s) not found", fin.GetName(), strings.Join(tns, ","))
+		}
+		fc.fun = fun
+		// fc.fun.SetArgVals(argset.Ordered, argset.Named)
+		// default:
+	}
+	fc.fun.SetArgVals(argset.Ordered, argset.Named)
 	// do func
 	err = fc.fun.Do(cx)
 	if err != nil {

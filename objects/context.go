@@ -10,20 +10,6 @@ func NewCxElem(v any) *base.ContextElem {
 	return &base.ContextElem{V: v}
 }
 
-type ArgInfo struct {
-	Name string // if named arg in call
-	Type *base.Type
-}
-
-// func domain is interface of function or method domain
-// that contains all obverloaded function by one name
-type FuncDom interface {
-	GetFunc(args []ArgInfo) base.FuncVal
-	// Funcs []FuncVal
-}
-
-// type MethMap map[string]base.FuncVal
-
 var _cxGuid = 100
 
 type Context struct {
@@ -119,9 +105,63 @@ func (cx *Context) GetVar(name string) *base.Var {
 	return nil
 }
 
-func (cx *Context) AddFunc(fn base.FuncVal) {
+func (cx *Context) OverloadFunc(exist base.FuncVal, newf base.FuncVal) error {
+	// check new if can be overload
+	// if has default args, if has triple-dot arg
+	// fmt.Printf("Context.OverloadFunc \n")
+	fname := exist.GetName()
+	if !newf.Overloadable() {
+		return fmt.Errorf("new definition of function %s cannot overload existed function", newf.GetName())
+	}
+	switch old := exist.(type) {
+	case base.OverTable:
+		// add new to over container
+		err := old.AddFunc(newf)
+		if err != nil {
+			return err
+		}
+
+	default:
+		// *Function,  *Method
+		// just single function
+		// check if can be overload
+		if !old.Overloadable() {
+			// *NFunc, *MFunc, *Composed, *Curried, arg..., arg=val
+			return fmt.Errorf("existed function %s cannot be overloaded", fname)
+		}
+		// make over container
+		over := NewOverFunc(fname)
+		err := over.AddFunc(old)
+		if err != nil {
+			return err
+		}
+		err = over.AddFunc(newf)
+		if err != nil {
+			return err
+		}
+		cx.funcs[fname] = over
+	}
+	return nil
+}
+
+func (cx *Context) AddFunc(fn base.FuncVal) error {
 	// fmt.Printf("cx.AddFunc %s \n", fn.GetName())
-	cx.funcs[fn.GetName()] = fn
+	fname := fn.GetName()
+	var felem base.FuncVal
+	fval, ok := cx.funcs[fname]
+	if ok {
+		// func already added
+		err := cx.OverloadFunc(fval, fn)
+		if err != nil {
+			return err
+		}
+		return nil
+		// panic("TODO: overload function!")
+	} else {
+		felem = fn
+	}
+	cx.funcs[fname] = felem
+	return nil
 }
 
 func (cx *Context) GetFunc(name string) base.FuncVal {
@@ -166,6 +206,7 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		// aa, ak := curCx.vars[name]
 		// tt, tk := curCx.types[name]
 		// bb, bk := curCx.funcs[name]
+		// fmt.Printf("GetElem: func: name=%s, obj: %T, %v ; ok= %v \n", name, bb, bb, bk)
 
 		// fmt.Printf("cx.GetEl#2 <%s> vars(%v, %v ) typs(%v, %v )  funcs(%v, %v )\n", name, aa, ak, tt, tk, bb, bk)
 		var ok bool
