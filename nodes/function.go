@@ -269,7 +269,7 @@ func (fn *FuncBlock) PrepareArgs(cx base.Context) error {
 			val := obj.NewListVal(velems)
 			aerr := obj.SetVarVal(vr, val)
 			if aerr != nil {
-				return errors.Join(errors.New("func prep arg: assign arg error"), aerr)
+				return errors.Join(errors.New("func prep variadic arg: assign arg error"), aerr)
 			}
 			finord = true
 			continue
@@ -289,6 +289,7 @@ func (fn *FuncBlock) PrepareArgs(cx base.Context) error {
 		// fmt.Printf(" Fu.PArg#3 %d) (%T, %v)  \n", i, val, val)
 		aerr := obj.SetVarVal(vr, val)
 		if aerr != nil {
+			// panic("func prep arg: assign arg error // " + aerr.Error())
 			return errors.Join(errors.New("func prep arg: assign arg error"), aerr)
 		}
 
@@ -301,7 +302,6 @@ func (fn *FuncBlock) PrepareArgs(cx base.Context) error {
 func (fn *FuncBlock) Do(inCx base.Context) error {
 	// fn.res = nil
 	fn.resVal = nil
-
 	// fmt.Printf(" ---- Fu.Do#1 \n")
 
 	// set args

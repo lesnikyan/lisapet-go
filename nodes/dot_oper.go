@@ -84,17 +84,33 @@ func (op *OperDot) Do(cx base.Context) error {
 			// fmt.Printf(" <. oper> StInst.field n=`%s` (%T, %v) \n", mname, mb, mb)
 			return nil
 		} else {
-			met := obj.GetMethod(mname)
-			// fmt.Printf(" <. oper> StInst.method n=`%s` (%T, %v) \n", mname, met)
+			met, ok := obj.GetMethod(mname)
+			if !ok {
+				return fmt.Errorf("type `%s` doesn't have method `%s`", obj.Def.Name, mname)
+			}
+			// fmt.Printf(" <. oper> StInst.method n=`%s` (%T, %v) \n", mname, met, met)
 			// if mth := obj.GetMethod(mname); mth != nil {
-			if met != nil {
-				met.Inst = obj
-				op.res = met // method found
+			switch mob := met.(type) {
+			case *objects.Method:
+				mob.SetInst(obj)
+				stmem := &objects.StrMember{Obj: obj, Method: mob}
+				op.res = stmem // method found
+				return nil
+			case *objects.OverFunc:
+				mob.SetInst(obj)
+				stmem := &objects.StrMember{Obj: obj, Method: mob}
+				op.res = stmem // overloaded method found
 				return nil
 			}
+			// if met != nil {
+			// 	met.Inst = obj
+			// 	op.res = met // method found
+			// 	return nil
+			// }
+			return fmt.Errorf("type `%s` method `%s` has incorrect object %T", obj.Def.Name, mname, met)
 		}
 		// fmt.Printf("OperDot: member `%s` in struct not found \n", mname)
-		return fmt.Errorf("OperDot: member `%s` in struct not found", mname)
+		// return fmt.Errorf("OperDot: member `%s` in struct not found", mname)
 
 	case *objects.Enum:
 		mem := obj.GetMember(mname)

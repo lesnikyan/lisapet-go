@@ -105,7 +105,10 @@ func (md *MethodDef) Do(cx base.Context) error {
 	// fmt.Printf(" MetodDef.Do: t(%T, %v) meth(%T, %v) \n", tt, tt, met, met)
 	if tt.Def != nil {
 		if sdef, ok := tt.Def.(*objects.StructDef); ok {
-			sdef.AddMethod(met)
+			err := sdef.AddMethod(met)
+			if err != nil {
+				return err
+			}
 		}
 	}
 	md.res = met
@@ -324,6 +327,14 @@ func (fc *FuncCall) Do(cx base.Context) error {
 				tns[i] = tp.Name
 			}
 			return fmt.Errorf("overloaded func %s(%s) not found", fin.GetName(), strings.Join(tns, ","))
+		}
+		if ovmet, ok := fun.(*objects.Method); ok {
+			// fmt.Printf("Over Method #1 %T \n", ovmet)
+			inst := fin.Inst
+			if inst == nil {
+				return fmt.Errorf("Instance of called method `%s` is nil", fin.GetName())
+			}
+			ovmet.SetInst(inst)
 		}
 		fc.fun = fun
 		// fc.fun.SetArgVals(argset.Ordered, argset.Named)

@@ -52,6 +52,10 @@ func (fn *Function) ArgCount() int {
 	return fn.Block.ArgCount()
 }
 
+func (fn *Function) ArgTypes() []*base.Type {
+	return fn.Block.ArgTypes()
+}
+
 func (fn *Function) Do(cx base.Context) error {
 	fn.res = nil
 	fn.resVal = nil
@@ -108,6 +112,13 @@ func FuncArgsKey(fn base.FuncVal) string {
 	case *Function:
 		bk := fin.Block
 		tts = bk.ArgTypes()
+	case *Method:
+		fun, ok := fin.Func.(*Function)
+		if !ok {
+			panic("Func object in method is not Function ")
+		}
+		stArgType := fun.ArgTypes()
+		tts = stArgType[0 : len(stArgType)-1]
 	default:
 		panic(fmt.Sprintf(" func object %T, hasn't overloaded yet", fn))
 	}
@@ -118,9 +129,12 @@ func FuncArgsKey(fn base.FuncVal) string {
 func ArgsKey(argt []*base.Type) string {
 	num := len(argt)
 	tids := make([]string, len(argt))
+	// debtt := make([]string, len(argt))
 	for i, t := range argt {
+		// debtt[i] = t.Name
 		tids[i] = strconv.FormatInt(int64(t.Id), 32)
 	}
+	// fmt.Printf("AKey types:  %s \n", strings.Join(debtt, ";"))
 	return fmt.Sprintf("%d#%s", num, strings.Join(tids, "."))
 }
 
@@ -141,11 +155,20 @@ key: `{num}#{typeId}.{typeId}.{typeId}`
 type OverFunc struct {
 	Name  string
 	Funcs map[string]base.FuncVal
+	Inst  any
 }
 
 func (fn *OverFunc) Overloadable() bool {
 	// OverFunc if not object for overload, just container
 	return false
+}
+
+func (ov *OverFunc) SetInst(inst any) {
+	ov.Inst = inst
+}
+
+func (ov *OverFunc) GetInst() any {
+	return ov.Inst
 }
 
 func NewOverFunc(name string) *OverFunc {
@@ -162,6 +185,7 @@ func (ov *OverFunc) AddFunc(fn base.FuncVal) error {
 		if nfun != nil {
 			// didn't overloaded yet
 			prevKey := FuncArgsKey(nfun)
+			// fmt.Printf("ADD: prev T-key: %s \n", prevKey)
 			ov.Funcs[prevKey] = nfun
 			// delete(ov.Funcs, nkey)
 			// remember overloaded n-key
@@ -169,6 +193,8 @@ func (ov *OverFunc) AddFunc(fn base.FuncVal) error {
 		}
 		// new func
 		key := FuncArgsKey(fn)
+
+		// fmt.Printf("ADD:  T-key: %s \n", key)
 		if _, ok := ov.Funcs[key]; ok {
 			return fmt.Errorf("same func alreade overloaded name: %s key: %s", ov.Name, key)
 		}
@@ -225,4 +251,45 @@ func (ov *OverFunc) SetArgVals(vals []any, mvals map[string]any) {
 
 func (ov *OverFunc) ArgCount() int {
 	return -1
+}
+
+func Overload(exist base.FuncVal, newf base.FuncVal) (*OverFunc, error) {
+	// check new if can be overload
+	// if has default args, if has triple-dot arg
+	// fmt.Printf("Context.OverloadFunc \n")
+	fname := exist.GetName()
+	if !newf.Overloadable() {
+		return nil, fmt.Errorf("new definition of function %s cannot overload existed function", newf.GetName())
+	}
+	switch old := exist.(type) {
+	case *OverFunc:
+		// add new to over container
+		err := old.AddFunc(newf)
+		if err != nil {
+			return nil, err
+		}
+		return old, nil
+
+	default:
+		// *Function,  *Method
+		// just single function
+		// check if can be overload
+		if !old.Overloadable() {
+			// *NFunc, *MFunc, *Composed, *Curried, arg..., arg=val
+			return nil, fmt.Errorf("existed function %s cannot be overloaded", fname)
+		}
+		// make over container
+		over := NewOverFunc(fname)
+		err := over.AddFunc(old)
+		if err != nil {
+			return nil, err
+		}
+		err = over.AddFunc(newf)
+		if err != nil {
+			return nil, err
+		}
+		// cx.funcs[fname] = over
+		return over, nil
+	}
+	// return nil
 }

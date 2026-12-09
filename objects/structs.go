@@ -1,6 +1,7 @@
 package objects
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 
@@ -25,16 +26,34 @@ type StructDef struct {
 	// fieldMap map[string]*StructDef
 
 	// Methods []*Method
-	Methods map[string]*Method
+	Methods map[string]base.FuncVal
 	// MtNames []string
 }
 
 // Note: if we redefine method in child  type, it closes all parents overloads
 
-func (sd *StructDef) AddMethod(fn base.FuncVal) {
-	if mt, ok := fn.(*Method); ok {
-		sd.Methods[fn.GetName()] = mt
+func (sd *StructDef) AddMethod(fn base.FuncVal) error {
+	mt, ok := fn.(*Method)
+	if !ok {
+		// not a method
+		return fmt.Errorf("not a method instance is tried to be added in struct def")
 	}
+
+	old, ok := sd.Methods[fn.GetName()]
+	if !ok {
+		// firch such method
+		sd.Methods[fn.GetName()] = mt
+		return nil
+	}
+
+	overSet, err := Overload(old, mt)
+	if err != nil {
+		return errors.Join(fmt.Errorf("error: add method `%s`", fn.GetName()), err)
+	}
+	sd.Methods[fn.GetName()] = overSet
+	// panic("Add Mthod,  Over " + old.GetName())
+	return nil
+
 }
 
 func (sd *StructDef) HasMethod(name string) bool {
@@ -60,8 +79,17 @@ func (sd *StructDef) HasParent(ptype base.TypeId) bool {
 // func (sd *StructDef) GetMethod(name string) *Method {
 
 func (sd *StructDef) GetMethod(name string) (base.FuncVal, bool) {
-	if mt, ok := sd.Methods[name]; ok {
-		return mt, true
+	mt, ok := sd.Methods[name]
+	if !ok {
+		return nil, false
+	}
+	switch fob := mt.(type) {
+	case *OverFunc:
+		// fob.GetFunc()
+		// panic("GetMethod. Over inst")
+		return fob, true
+	case *Method:
+		return fob, true
 	}
 	return nil, false
 }
@@ -155,7 +183,7 @@ func NewSructDef(name string, fields []*StructField, parents []*StructDef) *Stru
 	// DefineUserType(name, def)
 	fm := make(map[string]*StructField, len(fields))
 	fnames := make([]string, len(fields))
-	methMap := make(map[string]*Method)
+	methMap := make(map[string]base.FuncVal)
 	for i, fld := range fields {
 		fm[fld.Name] = fld
 		fnames[i] = fld.Name
@@ -208,13 +236,13 @@ func (st *StructInst) GetMember(name string) *StrMember {
 	if slices.Contains(st.Def.FNames, name) {
 		return &StrMember{Obj: st, Field: name}
 	}
-	fn, ok := st.Def.GetMethod(name)
-	// fmt.Printf(" StrInst (%T, %v) GetMember n`%s` (%T, %v) \n", st.Type, st.Type, name, fn, ok)
-	if ok {
-		if met, mok := fn.(*Method); mok {
-			return &StrMember{Obj: st, Method: met}
-		}
-	}
+	// fn, ok := st.GetMethod(name)
+	// // fmt.Printf(" StrInst (%T, %v) GetMember n`%s` (%T, %v) \n", st.Type, st.Type, name, fn, ok)
+	// if ok {
+	// 	if met, mok := fn.(*Method); mok {
+	// 		return &StrMember{Obj: st, Method: met}
+	// 	}
+	// }
 	return nil
 }
 
@@ -222,14 +250,22 @@ func (st *StructInst) GetMember(name string) *StrMember {
 // GetMethods() []FuncVal
 
 // func (st *StructInst) GetMethod(name string) *Method {
-func (st *StructInst) GetMethod(name string) *Method {
+// func (st *StructInst) GetMethod(name string) base.FuncVal {
+func (st *StructInst) GetMethod(name string) (base.ObjMethod, bool) {
 	fn, ok := st.Def.GetMethod(name)
-	if ok {
-		if mt, ok2 := fn.(*Method); ok2 {
-			return mt
-		}
+	if !ok {
+		return nil, false
 	}
-	return nil
+	// if mt, ok2 := fn.(*Method); ok2 {
+	// 	return mt
+	// }
+	switch fob := fn.(type) {
+	case *Method:
+		return fob, true
+	case *OverFunc:
+		return fob, true
+	}
+	return nil, false
 }
 
 // child: fieldMap <- parent.fields methodMap <- parent.methods
@@ -252,6 +288,13 @@ func (mt *Method) SetInstVar(cx base.Context) error {
 	vr := &base.Var{Name: mt.InstName, Type: mt.Type, StrictType: true}
 	cx.AddVar(vr)
 	return nil
+}
+
+func (mt *Method) SetInst(inst any) {
+	mt.Inst = inst
+}
+func (mt *Method) GetInst() any {
+	return mt.Inst
 }
 
 func (mt *Method) Do(cx base.Context) error {
@@ -297,7 +340,7 @@ func NewMethod(fn base.FuncVal, ntype *base.Type, iname string) *Method {
 type StrMember struct {
 	Obj    *StructInst
 	Field  string
-	Method *Method
+	Method base.ObjMethod
 }
 
 func (mb *StrMember) GetName() string {

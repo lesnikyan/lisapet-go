@@ -96,7 +96,7 @@ func (op *StrGen) Do(cx base.Context) error {
 			case string:
 				n = c
 			case int64:
-				n = string(c)
+				n = string(rune(c))
 			case byte:
 				n = string(c)
 			default:

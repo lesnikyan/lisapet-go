@@ -109,38 +109,44 @@ func (cx *Context) OverloadFunc(exist base.FuncVal, newf base.FuncVal) error {
 	// check new if can be overload
 	// if has default args, if has triple-dot arg
 	// fmt.Printf("Context.OverloadFunc \n")
-	fname := exist.GetName()
-	if !newf.Overloadable() {
-		return fmt.Errorf("new definition of function %s cannot overload existed function", newf.GetName())
-	}
-	switch old := exist.(type) {
-	case base.OverTable:
-		// add new to over container
-		err := old.AddFunc(newf)
-		if err != nil {
-			return err
-		}
+	// fname := exist.GetName()
+	// if !newf.Overloadable() {
+	// 	return fmt.Errorf("new definition of function %s cannot overload existed function", newf.GetName())
+	// }
+	// switch old := exist.(type) {
+	// case base.OverTable:
+	// 	// add new to over container
+	// 	err := old.AddFunc(newf)
+	// 	if err != nil {
+	// 		return err
+	// 	}
 
-	default:
-		// *Function,  *Method
-		// just single function
-		// check if can be overload
-		if !old.Overloadable() {
-			// *NFunc, *MFunc, *Composed, *Curried, arg..., arg=val
-			return fmt.Errorf("existed function %s cannot be overloaded", fname)
-		}
-		// make over container
-		over := NewOverFunc(fname)
-		err := over.AddFunc(old)
-		if err != nil {
-			return err
-		}
-		err = over.AddFunc(newf)
-		if err != nil {
-			return err
-		}
-		cx.funcs[fname] = over
+	// default:
+	// 	// *Function,  *Method
+	// 	// just single function
+	// 	// check if can be overload
+	// 	if !old.Overloadable() {
+	// 		// *NFunc, *MFunc, *Composed, *Curried, arg..., arg=val
+	// 		return fmt.Errorf("existed function %s cannot be overloaded", fname)
+	// 	}
+	// 	// make over container
+	// 	over := NewOverFunc(fname)
+	// 	err := over.AddFunc(old)
+	// 	if err != nil {
+	// 		return err
+	// 	}
+	// 	err = over.AddFunc(newf)
+	// 	if err != nil {
+	// 		return err
+	// 	}
+	// 	cx.funcs[fname] = over
+	// }
+	overf, err := Overload(exist, newf)
+	if err != nil {
+		return err
 	}
+	fname := exist.GetName()
+	cx.funcs[fname] = overf
 	return nil
 }
 

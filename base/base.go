@@ -73,8 +73,14 @@ type FuncVal interface {
 	GetName() string
 	SetArgVals(vals []any, mvals map[string]any)
 	ArgCount() int
+	// ArgTypes() []*Type
 	Overloadable() bool
 	// IsParent() bool
+}
+
+type ObjMethod interface {
+	SetInst(inst any)
+	GetInst() any
 }
 
 type OverTable interface {

@@ -32,6 +32,56 @@ ok 13.1 overload by arg types
 
 */
 
+func TestFuncOverloadMethod(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{`
+		struct A a:int
+		func aa:A foo(x)
+			x * aa.a
+		func aa:A foo()
+			aa.a
+		#
+		a1 = A{a:5}
+		r = [a1.foo(3) , a1.foo()]
+		`, "r", Anis(15, 5)},
+		{`
+		struct A a:int
+		func aa:A foo()
+			aa.a
+		func aa:A foo(x)
+			x * aa.a
+		func aa:A foo(x, y)
+			x * aa.a + y
+		#
+		a1 = A{a:5}
+		r = [a1.foo(3) , a1.foo(), a1.foo(7, 100)]
+		`, "r", Anis(15, 5, 135)},
+		{`
+		struct A a:int
+		func aa:A foo()
+			aa.a
+		func aa:A foo(x)
+			x * aa.a
+		func aa:A foo(x:int, y:int)
+			x * aa.a + y
+		func aa:A foo(x:float, y:float)
+			(x * float(aa.a) + y) * 0.1
+		func aa:A foo(x:string, y:string)
+			[x ; _ <- iter(aa.a)].join(y)
+		#
+		a1 = A{a:5}
+		r = [a1.foo(2) , a1.foo(), a1.foo(7, 100), a1.foo(7.25, 20.0), a1.foo("Am", "-")]
+		`, "r", Anis(10, 5, 135, 5.625, "Am-Am-Am-Am-Am-Am")},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func TestFuncOverload(t *testing.T) {
 	tdata := []struct {
 		src   string

@@ -238,10 +238,11 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
     4) function with variadic args (args...) : can be used as a value, cannot be overloaded and used for composition(?) or currying  
     5) overloaded function: can be assigned to another name (alias), cannot be part of functional  features like currying or composition.  
 
+- --09 Implemented overload of methods   
+
 
 #### next TODO:  
 - func overload    
-    - overload method   
     - overload by type with any: `f(a:int)`; `f(a:any)`  
 - user-defined constructor of struct is a regular function: postpone after func overloading    
 - returning result of if-else from function: test, fix
@@ -250,6 +251,7 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
 - code runner with pre-imported files  
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - command of parallel execution **run** and **channels** `x <- ch`   
+- complex numbers: (1.5i + 2) | complex(1.5, 2)
 
 - simple colsole editor:  
     go run . -w (--write)
