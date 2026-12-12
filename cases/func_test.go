@@ -26,9 +26,9 @@ ok 13. func overaload: by arg count,
 ok 13.1 overload by arg types
 ok 13.2 overload methods
 ok 13.3 overload callable constructor
-
-15. auto result from if-else
-9. return from: match-case
+ok 15. auto result from if-else
+ok 9. return from: match-case
+ok 16. mocked print
 
 */
 
@@ -87,50 +87,50 @@ func TestFuncReturnIfElse(t *testing.T) {
 		vname string
 		res   any
 	}{
-		// {`
-		// func foo(x:int)
-		// 	if x < 0
-		// 		x * -1 + 100000
-		// 	else
-		// 		x
-		// r=[]
-		// r <- foo(12)
-		// r <- foo(0)
-		// r <- foo(-1)
-		// r <- foo(-500)
-		// `, "r", Anis(12, 0, 100001, 100500)},
-		// {`
-		// func foo(x)
-		// 	if x :: int
-		// 		if x < 0
-		// 			x * -1
-		// 		else
-		// 			x * 10
-		// 	else if x :: string
-		// 		x
-		// 	else
-		// 		repr(x)
-		// r=[]
-		// r <- foo(-17)
-		// r <- foo(5)
-		// r <- foo("Hello")
-		// `, "r", Anis(17, 50, "Hello")},
-		// {`
-		// func foo(x)
-		// 	if x :: int
-		// 		if x > 0
-		// 			if x > 10
-		// 				if x < 100
-		// 					if x%2 != 0
-		// 						if x%5  != 0
-		// 							if x %10 == 7
-		// 								x
-		// r=[]
-		// r <- foo(37)
-		// r <- foo(1)
-		// r <- foo(-1)
-		// r <- foo("Hello")
-		// `, "r", Anis(37, Tnull(), Tnull(), Tnull())},
+		{`
+		func foo(x:int)
+			if x < 0
+				x * -1 + 100000
+			else
+				x
+		r=[]
+		r <- foo(12)
+		r <- foo(0)
+		r <- foo(-1)
+		r <- foo(-500)
+		`, "r", Anis(12, 0, 100001, 100500)},
+		{`
+		func foo(x)
+			if x :: int
+				if x < 0
+					x * -1
+				else
+					x * 10
+			else if x :: string
+				x
+			else
+				repr(x)
+		r=[]
+		r <- foo(-17)
+		r <- foo(5)
+		r <- foo("Hello")
+		`, "r", Anis(17, 50, "Hello")},
+		{`
+		func foo(x)
+			if x :: int
+				if x > 0
+					if x > 10
+						if x < 100
+							if x%2 != 0
+								if x%5  != 0
+									if x %10 == 7
+										x
+		r=[]
+		r <- foo(37)
+		r <- foo(1)
+		r <- foo(-1)
+		r <- foo("Hello")
+		`, "r", Anis(37, Tnull(), Tnull(), Tnull())},
 		{`
 		func foo(x)
 			if x :: int
@@ -1027,7 +1027,7 @@ func TestFuncBuiltins(t *testing.T) {
 		bb = [33,44]
 		print(aa, bb)
 		r = (16)
-		`, "r", int64(16)},
+		`, "#print-result", "1\n1 2 3\n\"Hey Print!\"\n[5,6,7]\n[11,22] [33,44]\n"},
 		{`
 		a1 = join([], "")
 		a2 = join(['a'], "")

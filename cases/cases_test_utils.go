@@ -204,6 +204,41 @@ func (s TStr) repl(a string, b string) string {
 
 type mr base.Mur
 
+func MockedPrint(cx base.Context, args []any) (any, error) {
+	pp := nodes.PreparePrint(args)
+	printLine := fmt.Sprintln(pp...)
+	vname := "#print-result"
+	xroot := cx.GetRoot()
+	vr := xroot.GetVar(vname)
+	if vr == nil {
+		vr = &base.Var{Name: vname, Val: ""}
+		xroot.AddVar(vr)
+	}
+	prev, ok := vr.Val.(string)
+	if !ok {
+		return nil, fmt.Errorf("mock-print: var `%s` should be string but %T ", vname, vr.Val)
+	}
+
+	vr.Val = prev + printLine
+	return nil, nil
+}
+
+func MockFunc(cx base.Context, name string, fun func(base.Context, []any) (any, error)) {
+	elem := cx.GetElem("print")
+	if elem == nil {
+		panic(fmt.Sprintf("mock builtins: cannot find `%s` function ", name))
+	}
+	printFunc, ok := elem.V.(*nodes.NFunc)
+	if !ok {
+		panic(fmt.Sprintf("mock builtins: builtin func `%s` is not *NFunc, but %T", name, fun))
+	}
+	printFunc.SetFunc(fun)
+}
+
+func MockBuiltins(cx base.Context) {
+	MockFunc(cx, "print", MockedPrint)
+}
+
 func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 	t.Run(fmt.Sprintf("Test, %d) %s >>", i, TrunkString(tt.src)), func(t2 *testing.T) {
 		clines := par.SplitCode(tt.src[1:])
@@ -212,6 +247,7 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 		// t.Log("--- --- --- Do ...")
 		ctx := obb.NewContext(nil)
 		PreloadContext(ctx)
+		MockBuiltins(ctx)
 		terr := block.Do(ctx)
 		if terr != nil {
 			assert.Fail(t2, terr.Error())
