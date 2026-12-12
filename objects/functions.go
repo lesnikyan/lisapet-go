@@ -119,6 +119,14 @@ func FuncArgsKey(fn base.FuncVal) string {
 		}
 		stArgType := fun.ArgTypes()
 		tts = stArgType[0 : len(stArgType)-1]
+	case *DefConstr:
+		// println("*objects.DefConstr Key")
+		ffs := fin.sdef.GetFields()
+		tt := make([]*base.Type, len(ffs))
+		for i, sf := range ffs {
+			tt[i] = sf.Type
+		}
+		tts = tt
 	default:
 		panic(fmt.Sprintf(" func object %T, hasn't overloaded yet", fn))
 	}
@@ -134,6 +142,10 @@ func ArgsKey(argt []*base.Type) string {
 		// debtt[i] = t.Name
 		tids[i] = strconv.FormatInt(int64(t.Id), 32)
 	}
+	// debtt := make([]string, len(argt))
+	// for i, t := range argt {
+	// 	debtt[i] = t.Name
+	// }
 	// fmt.Printf("AKey types:  %s \n", strings.Join(debtt, ";"))
 	return fmt.Sprintf("%d#%s", num, strings.Join(tids, "."))
 }
@@ -194,9 +206,9 @@ func (ov *OverFunc) AddFunc(fn base.FuncVal) error {
 		// new func
 		key := FuncArgsKey(fn)
 
-		// fmt.Printf("ADD:  T-key: %s \n", key)
+		// fmt.Printf("ADD: next T-key: %s \n", key)
 		if _, ok := ov.Funcs[key]; ok {
-			return fmt.Errorf("same func alreade overloaded name: %s key: %s", ov.Name, key)
+			return fmt.Errorf("same func already overloaded name: %s key: %s", ov.Name, key)
 		}
 		ov.Funcs[key] = fn
 		return nil
@@ -208,7 +220,8 @@ func (ov *OverFunc) AddFunc(fn base.FuncVal) error {
 
 func (ov *OverFunc) GetFunc(argt []*base.Type) (base.FuncVal, bool) {
 	// by arg count
-	nkey := ArgNumeKey(len(argt))
+	alen := len(argt)
+	nkey := ArgNumeKey(alen)
 	// fmt.Printf("N-key: %s \n", nkey)
 	if nfun, ok := ov.Funcs[nkey]; ok {
 		if nfun != nil {
@@ -227,7 +240,18 @@ func (ov *OverFunc) GetFunc(argt []*base.Type) (base.FuncVal, bool) {
 		// TODO: to think
 		// think about searching tree or table of compared arg order
 
-		fmt.Printf("T-key: %s not found \n", key)
+		// if has arg:any
+		aa := make([]*base.Type, alen)
+		for i, _ := range aa {
+			aa[i] = &base.Type{Id: base.TypeAny}
+		}
+		anyk := ArgsKey(aa)
+		afn, ok := ov.Funcs[anyk]
+		if ok {
+			return afn, true
+		}
+
+		// fmt.Printf("T-key: %s not found \n", key)
 		return nil, false
 	}
 	// fmt.Printf("T-key: %s %s ok=%v\n", key, fn.GetName(), ok)
@@ -256,7 +280,7 @@ func (ov *OverFunc) ArgCount() int {
 func Overload(exist base.FuncVal, newf base.FuncVal) (*OverFunc, error) {
 	// check new if can be overload
 	// if has default args, if has triple-dot arg
-	// fmt.Printf("Context.OverloadFunc \n")
+	// fmt.Printf("Overload#1 exist: %T,  new: %T \n", exist, newf)
 	fname := exist.GetName()
 	if !newf.Overloadable() {
 		return nil, fmt.Errorf("new definition of function %s cannot overload existed function", newf.GetName())
@@ -270,6 +294,7 @@ func Overload(exist base.FuncVal, newf base.FuncVal) (*OverFunc, error) {
 		}
 		return old, nil
 
+	// case *OverFunc:
 	default:
 		// *Function,  *Method
 		// just single function

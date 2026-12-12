@@ -24,14 +24,66 @@ ok 14.1 multitype for var
 ok 14.2 multitype for args
 ok 13. func overaload: by arg count,
 ok 13.1 overload by arg types
+ok 13.2 overload methods
+ok 13.3 overload callable constructor
 
-13.2 overload methods
-13.3 overload callable constructor
-15. result from if-else
+15. auto result from if-else
 9. return from: match-case
 
 */
 
+func TestFuncOverloadAny(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		// any vs typed
+		{`
+		func foo()
+			-11
+		func foo(x)
+			[x]
+		func foo(x: int)
+			x * 100
+		#
+		r = [foo(3) , foo(), foo(1.5)]
+		`, "r", Anis(300, -11, Anis(1.5))},
+		{`
+		func foo()
+			-11
+		func foo(x)
+			match x
+				:: float
+					x * 0.1
+				:: string
+					~"<{x}>"
+				:: list
+					{ ~'{i}': v ; i, v <- x}
+		func foo(x: int)
+			x * 100
+		#
+		r = [foo(3) , foo(), foo(15.0), foo('Hello'), foo([1,2,3])]
+		`, "r", Anis(300, -11, 1.5, "<Hello>", adk(dk{"0": 1, "1": 2, "2": 3}))},
+		{`
+		func foo()
+			-11
+		func foo(x, y)
+			[x]
+		func foo(x: int, y:int)
+			x * y
+		func foo(x: float, y:float)
+			x * y * 0.1
+		func foo(x: float, y:int)
+			[ x * i ; i <- [1 .. y]]
+		#
+		r = [foo(), foo(2, 3), foo(50.0, 6.1), foo(5.0, 3)]
+		`, "r", Anis(-11, 6, 30.5, Anis(5., 10., 15.))},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
 func TestFuncOverloadMethod(t *testing.T) {
 	tdata := []struct {
 		src   string

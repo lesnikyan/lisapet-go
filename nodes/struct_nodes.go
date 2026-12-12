@@ -224,7 +224,7 @@ func (se *StructConstr) Do(cx base.Context) error {
 		}
 		tOk, val := objects.PrepareVal(sf.Type, rv)
 		if !tOk {
-			return fmt.Errorf("struct: incorrect type for field `%s`", arn)
+			return fmt.Errorf("struct: incorrect type for field#1 `%s`", arn)
 		}
 		args[arn] = val
 	}

@@ -106,41 +106,6 @@ func (cx *Context) GetVar(name string) *base.Var {
 }
 
 func (cx *Context) OverloadFunc(exist base.FuncVal, newf base.FuncVal) error {
-	// check new if can be overload
-	// if has default args, if has triple-dot arg
-	// fmt.Printf("Context.OverloadFunc \n")
-	// fname := exist.GetName()
-	// if !newf.Overloadable() {
-	// 	return fmt.Errorf("new definition of function %s cannot overload existed function", newf.GetName())
-	// }
-	// switch old := exist.(type) {
-	// case base.OverTable:
-	// 	// add new to over container
-	// 	err := old.AddFunc(newf)
-	// 	if err != nil {
-	// 		return err
-	// 	}
-
-	// default:
-	// 	// *Function,  *Method
-	// 	// just single function
-	// 	// check if can be overload
-	// 	if !old.Overloadable() {
-	// 		// *NFunc, *MFunc, *Composed, *Curried, arg..., arg=val
-	// 		return fmt.Errorf("existed function %s cannot be overloaded", fname)
-	// 	}
-	// 	// make over container
-	// 	over := NewOverFunc(fname)
-	// 	err := over.AddFunc(old)
-	// 	if err != nil {
-	// 		return err
-	// 	}
-	// 	err = over.AddFunc(newf)
-	// 	if err != nil {
-	// 		return err
-	// 	}
-	// 	cx.funcs[fname] = over
-	// }
 	overf, err := Overload(exist, newf)
 	if err != nil {
 		return err
@@ -150,10 +115,39 @@ func (cx *Context) OverloadFunc(exist base.FuncVal, newf base.FuncVal) error {
 	return nil
 }
 
+func (cx *Context) OverloadConstr(stype *base.Type, newf base.FuncVal) error {
+	exist := stype.Construct
+	switch exist.(type) {
+	case *DefConstr:
+		stype.Construct = newf
+		return nil
+	}
+	overf, err := Overload(exist, newf)
+	if err != nil {
+		return err
+	}
+	stype.Construct = overf
+	return nil
+}
+
 func (cx *Context) AddFunc(fn base.FuncVal) error {
 	// fmt.Printf("cx.AddFunc %s \n", fn.GetName())
 	fname := fn.GetName()
 	var felem base.FuncVal
+	tval, ok := cx.types[fname]
+	if ok {
+		// if callable constructor
+		if tval.Construct == nil {
+			// no construct
+			tval.Construct = fn
+			return nil
+		}
+		err := cx.OverloadConstr(tval, fn)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
 	fval, ok := cx.funcs[fname]
 	if ok {
 		// func already added
@@ -162,7 +156,6 @@ func (cx *Context) AddFunc(fn base.FuncVal) error {
 			return err
 		}
 		return nil
-		// panic("TODO: overload function!")
 	} else {
 		felem = fn
 	}

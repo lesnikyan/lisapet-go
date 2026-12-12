@@ -178,6 +178,7 @@ func (fc *FuncCall) getFunc(cx base.Context) error {
 		if fn.Construct == nil {
 			return errors.New("trying to call undefined constructor of type " + fn.Name)
 		}
+		// Construct can be *OverFunc
 		fc.fun = fn.Construct
 	case *objects.OverFunc:
 		// we can't define which one will be called before passed args has processed
@@ -316,12 +317,15 @@ func (fc *FuncCall) Do(cx base.Context) error {
 			id := objects.TypeIdByVal(arg)
 			tp := cx.GetTypeById(id)
 			if tp == nil {
-				return fmt.Errorf("can't find type #%d", id)
+				return fmt.Errorf("overloaded func call: args: can't find type #%d", id)
 			}
 			tts[i] = tp
 		}
 		fun, ok := fin.GetFunc(tts)
+
+		// fmt.Printf("FCall. Over  #2:  f:%v, ok: %v \n", fun, ok)
 		if !ok {
+			// panic("!!3")
 			tns := make([]string, len(tts))
 			for i, tp := range tts {
 				tns[i] = tp.Name
@@ -344,9 +348,10 @@ func (fc *FuncCall) Do(cx base.Context) error {
 	// do func
 	err = fc.fun.Do(cx)
 	if err != nil {
+		// panic(err.Error())
 		return err
 	}
-	// fmt.Printf(" - FCall.Do#3 br(%T : %v) fr(%T : %v) \n", r, r, fc.res, fc.res)
+	// fmt.Printf(" - FCall.Do#3 br(%T : %v) fr(%T : %v) \n", fc.resVal, fc.resVal, fc.res, fc.res)
 	r := fc.fun.Get()
 
 	// fmt.Printf(" - FCall(%s).Do#4 br(%T : %v) \n", fc.fun.GetName(), r, r)

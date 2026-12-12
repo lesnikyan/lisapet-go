@@ -226,7 +226,7 @@ func (st *StructInst) Set(name string, val any) error {
 	}
 	tOk, val := PrepareVal(sf.Type, val)
 	if !tOk {
-		return fmt.Errorf("struct: incorrect type for field `%s`", name)
+		return fmt.Errorf("struct: incorrect type for field#2 `%s`", name)
 	}
 	st.Vals[name] = val
 	return nil
@@ -391,8 +391,8 @@ type DefConstr struct {
 
 func (fn *DefConstr) Overloadable() bool {
 	// TODO: implement overloaded of callable consrt
-	panic("Overload of struct constructor has not implemented")
-	// return false
+	// panic("Overload of struct constructor has not implemented")
+	return true
 }
 
 func (fn *DefConstr) Do(cx base.Context) error {
@@ -408,7 +408,7 @@ func (fn *DefConstr) Do(cx base.Context) error {
 		sf := fields[i]
 		tOk, pval := PrepareVal(sf.Type, val)
 		if !tOk {
-			return fmt.Errorf("struct: incorrect type for field `%s`", val)
+			return fmt.Errorf("def constr: incorrect type for field#3 `%s`", val)
 		}
 		avv[sf.Name] = pval
 	}

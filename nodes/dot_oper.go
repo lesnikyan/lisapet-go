@@ -58,8 +58,10 @@ func (op *OperDot) Set(val *base.Val) error {
 
 func (op *OperDot) Do(cx base.Context) error {
 	op.res = nil
-	op.left.Do(cx)
-
+	err := op.left.Do(cx)
+	if err != nil {
+		return err
+	}
 	// get object
 	left := GetExprVal(op.left, cx)
 
@@ -112,6 +114,8 @@ func (op *OperDot) Do(cx base.Context) error {
 		// fmt.Printf("OperDot: member `%s` in struct not found \n", mname)
 		// return fmt.Errorf("OperDot: member `%s` in struct not found", mname)
 
+	case *objects.Null:
+		return fmt.Errorf("null value doesn't have any properties (trying get `%s`) ", mname)
 	case *objects.Enum:
 		mem := obj.GetMember(mname)
 		if mem == nil {
@@ -141,7 +145,7 @@ func (op *OperDot) Do(cx base.Context) error {
 		}
 		fn, ok := tp.GetMethod(mname)
 		if !ok {
-			return fmt.Errorf("method call: method `%s` of type `%s` not found", mname, tp.Name)
+			return fmt.Errorf("oper.Dot property `%s` of type `%s` not found", mname, tp.Name)
 		}
 		// fmt.Printf("OperDot5: mt: `%s` : %T \n", mname, fn)
 		switch mt := fn.(type) {

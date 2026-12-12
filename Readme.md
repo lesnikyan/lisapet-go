@@ -1,6 +1,7 @@
 
-## Overview.
+## Overview.  
 Go-lang implementation of `Lisapet` programming language.  
+No-AI coding.  
 Status: in dev. Previously was implemented on python (its slow :D )  
 Lisapet-go is an library which can be used in go-code for run code snippets written on `lisapet` language without compiling go code.  
 So its an interpreter you can use in your code. Code can be interpreted to executable object and store for time you want to run it. Once interpreted executable object (I named it executable tree) can be run any times.  
@@ -9,7 +10,7 @@ Lisapet has builtin types: int ( really int64), float (yes 64), string, bytes (l
 And containers: list, tuple, dict (like map), maybe (some(val) | none),  
 Type `struct` (like struct with elements of classes), function (`func`) (and lambdas: `\arg -> expr`), native regexp,  
 enum (in dev), grup (like namespace or static class, in dev).  
-It has some features from functional approach: lambdas, closures, carrying, composition.
+It has some features from functional approach: lambdas, closures, carrying, composition.  
 Functional features for collections: .map(), .fold(), .filter().  
 Function overloading (in dev).  
 Types (and structs) have a methods.  
@@ -232,23 +233,27 @@ next - by dates...
 - --08 Implemented func overload by arg types   
   
 Notes: We have 5 cases of function definition and usage that can't be accrossing:  
-    1) regular function with ordered args (typed or not): can be stored ans passed as a value, used in composition or currying ; Or can be overloaded.  
+    1) regular function with ordered args (typed or not): can be stored and passed as a value, used in composition or currying ; Or can be overloaded.  
     2) lambda - cannot be overloaded, can be used in all functional features  
     3) function with arg with default value (arg=N): can be used as a value, cannot be overloaded  
     4) function with variadic args (args...) : can be used as a value, cannot be overloaded and used for composition(?) or currying  
     5) overloaded function: can be assigned to another name (alias), cannot be part of functional  features like currying or composition.  
 
-- --09 Implemented overload of methods   
+- --09 Implemented overloading of methods   
+- --10 Implemented overloading by type when func with `any` arg (or several args) 
+    will be used as a universal case if such case has been defined:  
+    `func f(a:int) # for int only`; `func f(a) # for other types`; `n = f("Hello")`  
+    Works only for functions with all `any` agrs.  
+- --11 Implemented user-defined constructor of struct as a regular function.   
+    Fixed dot operator: add check error of left.Do, add check null value of left.  
 
 
 #### next TODO:  
-- func overload    
-    - overload by type with any: `f(a:int)`; `f(a:any)`  
-- user-defined constructor of struct is a regular function: postpone after func overloading    
-- returning result of if-else from function: test, fix
-- module  
+- returning result of last block if-else from function: test, fix
+- return from: match-case: test, fix
+- modules  
 - import  
-- code runner with pre-imported files  
+- CLI code runner with pre-imported files  
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - command of parallel execution **run** and **channels** `x <- ch`   
 - complex numbers: (1.5i + 2) | complex(1.5, 2)
