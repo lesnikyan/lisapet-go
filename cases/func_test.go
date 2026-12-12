@@ -32,6 +32,124 @@ ok 13.3 overload callable constructor
 
 */
 
+func TestFuncMatchReturn(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		//
+		{`
+		func foo(x)
+			match x
+				1 /: -100
+				2 /: -2000
+				::int /: x * 100
+				b :: byte /: ~'{b: x}'
+				s::string /: s
+				_ /: repr(x)
+		r=[]
+		r <- foo(1)
+		r <- foo(2)
+		r <- foo(0)
+		r <- foo(-123)
+		r <- foo("Hello")
+		r <- foo(00xf)
+		r <- foo([1,2,3])
+		`, "r", Anis(-100, -2000, 0, -12300, "Hello", "f", "[1,2,3]")},
+		{`
+		func foo(x)
+			if x :: dict
+				x.keys().sort()
+			else
+				match x
+					1 /: -100
+					::int /: x * 100
+					b :: byte /: ~'{b: x}'
+					s::string /: s
+					_ /: repr(x)
+		r=[]
+		r <- foo(1)
+		r <- foo(-123)
+		r <- foo("Hello")
+		r <- foo([1,2,3])
+		r <- foo({'a-key':1, 'b-key':2, 'key3':3})
+		`, "r", Anis(-100, -12300, "Hello", "[1,2,3]", Anis("a-key", "b-key", "key3"))},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
+func TestFuncReturnIfElse(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		// {`
+		// func foo(x:int)
+		// 	if x < 0
+		// 		x * -1 + 100000
+		// 	else
+		// 		x
+		// r=[]
+		// r <- foo(12)
+		// r <- foo(0)
+		// r <- foo(-1)
+		// r <- foo(-500)
+		// `, "r", Anis(12, 0, 100001, 100500)},
+		// {`
+		// func foo(x)
+		// 	if x :: int
+		// 		if x < 0
+		// 			x * -1
+		// 		else
+		// 			x * 10
+		// 	else if x :: string
+		// 		x
+		// 	else
+		// 		repr(x)
+		// r=[]
+		// r <- foo(-17)
+		// r <- foo(5)
+		// r <- foo("Hello")
+		// `, "r", Anis(17, 50, "Hello")},
+		// {`
+		// func foo(x)
+		// 	if x :: int
+		// 		if x > 0
+		// 			if x > 10
+		// 				if x < 100
+		// 					if x%2 != 0
+		// 						if x%5  != 0
+		// 							if x %10 == 7
+		// 								x
+		// r=[]
+		// r <- foo(37)
+		// r <- foo(1)
+		// r <- foo(-1)
+		// r <- foo("Hello")
+		// `, "r", Anis(37, Tnull(), Tnull(), Tnull())},
+		{`
+		func foo(x)
+			if x :: int
+				return x * 100
+			else if x :: string
+				return x
+			#repr(x)
+			'@1'
+		r=[]
+		r <- foo(14)
+		r <- foo("Hello")
+		r <- foo([1,3,5])
+		`, "r", Anis(1400, "Hello", "@1")},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func TestFuncOverloadAny(t *testing.T) {
 	tdata := []struct {
 		src   string
@@ -84,6 +202,7 @@ func TestFuncOverloadAny(t *testing.T) {
 		RunTCodeVarExp(t, i, tt)
 	}
 }
+
 func TestFuncOverloadMethod(t *testing.T) {
 	tdata := []struct {
 		src   string

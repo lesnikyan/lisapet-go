@@ -13,6 +13,7 @@ type IfNode struct {
 	BlockElse *ElseNode
 	PopUp     *base.PopUp
 	res       any
+	evalBlock *BlockExpr
 }
 
 func (nd *IfNode) IsParent() bool {
@@ -20,7 +21,13 @@ func (nd *IfNode) IsParent() bool {
 }
 
 func (nd *IfNode) Get() *base.Val {
-	return nil
+	if nd.evalBlock == nil {
+		return nil
+	}
+	return base.NewVal(GetExprVal(nd.evalBlock, nil))
+}
+func (nd *IfNode) GetRes() *BlockExpr {
+	return nd.evalBlock
 }
 
 func (bk *IfNode) GetPopUp() *base.PopUp {
@@ -39,6 +46,7 @@ func (nd *IfNode) Do(cx base.Context) error {
 	nd.PopUp = nil
 	// pre cond
 	nd.PreDo(cx)
+	nd.evalBlock = nil
 	evalBlock := nd.BlockIf
 	// cond
 	if err := nd.condition.Do(cx); err != nil {
@@ -72,6 +80,7 @@ func (nd *IfNode) Do(cx base.Context) error {
 		// some aborting
 		nd.PopUp = pup
 	}
+	nd.evalBlock = evalBlock
 	res := evalBlock.Get()
 	if res != nil {
 		nd.res = res.V

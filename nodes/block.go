@@ -52,6 +52,7 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 	var popUp base.NodeType = 0
 	for _, exp := range bk.subs {
 		// fmt.Printf("Bl.Do#0: %T, %v\n", exp, exp)
+		bk.res = nil
 		err := exp.Do(cx)
 		if err != nil {
 			// fmt.Printf("Bl.Do#err1: %T, %v, %v\n", exp, exp, err)
@@ -157,7 +158,13 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 	if !hasRes {
 		return nil
 	}
+	// for i, eex := range bk.subs {
+	// 	fmt.Printf(" >> %d, %T  \n", i, eex)
+	// }
 	last = bk.subs[len(bk.subs)-1]
+	// fmt.Printf("Bl.Do#11 last: %T, %v\n", last, last)
+	// fmt.Printf("Bl.Do#12: bk-res= %T, %v \n", bk.res, bk.res)
+
 	switch rlast := last.(type) {
 	case *FuncDef:
 		// fmt.Printf("Bl.Do# last func def: %T, %v\n", rlast, rlast)
@@ -165,17 +172,33 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 		if r != nil {
 			bk.res = r
 		}
-	case *IfNode, *ElseNode, ForExpr:
+	case *IfNode:
+		// fmt.Printf("Bl.Do# last IF: %T, %v\n", rlast, rlast)
+		ifbk := rlast.GetRes()
+		if ifbk == nil {
+			bk.res = NullV()
+			return nil
+		}
+		ifres := GetExprVal(ifbk, nil)
+		if ifres == nil {
+			bk.res = NullV()
+			return nil
+		}
+		bk.res = ifres
+
+	case *ElseNode, ForExpr:
 		// fmt.Printf("Bl.Do# last: %T, %v\n", rlast, rlast)
 		return nil
 	default:
-		// fmt.Printf("Bl.Do# last: %T, %v\n", rlast, rlast)
+		// fmt.Printf("Bl.Do# last default: %T, %v ; res= %T, %v \n", rlast, rlast, GetExprVal(rlast, nil), GetExprVal(rlast, nil))
+		// fmt.Printf("Bl.Do# last default: bk-res= %T, %v \n", bk.res, bk.res)
 		if rlast != nil && bk.res == nil {
 			// r := last.Get()
 			r := GetExprVal(rlast, nil)
-			if r != nil {
-				bk.res = r
+			if r == nil {
+				bk.res = base.NewVal(NullV())
 			}
+			bk.res = r
 		}
 	}
 	return nil
