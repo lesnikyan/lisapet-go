@@ -17,6 +17,7 @@ type FuncBlock struct {
 	Args    []*obj.ArgExp
 	defVals map[string]*base.Val
 
+	overrd bool // is overloadable (mostly by args)
 	resVal *base.Val
 }
 
@@ -26,6 +27,18 @@ func (fn *FuncBlock) AddArg(arg *obj.ArgExp) {
 
 func (fn *FuncBlock) ArgCount() int {
 	return len(fn.Args)
+}
+
+func (fn *FuncBlock) ArgTypes() []*base.Type {
+	res := make([]*base.Type, len(fn.Args))
+	for i, arg := range fn.Args {
+		res[i] = arg.Type
+	}
+	return res
+}
+
+func (fn *FuncBlock) IsOverr() bool {
+	return fn.overrd
 }
 
 // 1. positional args, 2. named args,
@@ -42,21 +55,26 @@ func (fn *FuncBlock) GetPopUp() *base.PopUp {
 
 func (fn *FuncBlock) InitArg(cx base.Context, ex base.Expression) (*obj.ArgExp, error) {
 	// fmt.Printf(" Fu.InitArg#0  argExp=(%T, %v) \n", ex, ex)
+	overrd := true
+	anyType := cx.GetType("any")
+	if anyType == nil {
+		return nil, fmt.Errorf("basic type `any` hasn't defined")
+	}
 	switch arx := ex.(type) {
 	case *VarExpr:
-		rex := &obj.ArgExp{Name: arx.name}
+		rex := &obj.ArgExp{Name: arx.name, Type: anyType}
 		return rex, nil
 
 	case *OperAssign:
 		// var part
+		overrd = false
 		var lvar *VarExpr
 		var vtype *base.Type
 		strict := false
 		switch cvar := arx.Left.(type) {
 		case *VarExpr:
-			vtype = cx.GetType("any")
 			lvar = cvar
-
+			vtype = anyType
 		case *OperColon:
 			// Typed Var with default val
 
@@ -147,8 +165,12 @@ func (fn *FuncBlock) InitArg(cx base.Context, ex base.Expression) (*obj.ArgExp, 
 		if vtype == nil {
 			return nil, fmt.Errorf("arg init triple-dots: type list undefined!")
 		}
+		overrd = false
 		rex := &obj.ArgExp{Name: name, Type: vtype, Variadic: true}
 		return rex, nil
+	}
+	if !overrd {
+		fn.overrd = false
 	}
 	return nil, errors.New("arg init: incorrect end of init")
 }
@@ -156,6 +178,7 @@ func (fn *FuncBlock) InitArg(cx base.Context, ex base.Expression) (*obj.ArgExp, 
 func (fn *FuncBlock) Init(cx base.Context) error {
 	// fmt.Printf(" Fu.Init  deArgLen==%d  \n", len(fn.dfnArgs))
 	fn.defVals = make(map[string]*base.Val)
+	fn.overrd = true
 	nArgs := make([]*obj.ArgExp, len(fn.dfnArgs))
 	for i, ex := range fn.dfnArgs {
 		argx, err := fn.InitArg(cx, ex)
@@ -165,6 +188,8 @@ func (fn *FuncBlock) Init(cx base.Context) error {
 		nArgs[i] = argx
 	}
 	fn.Args = nArgs
+	// if len(nArgs) == 0 {
+	// }
 	return nil
 }
 
@@ -244,7 +269,7 @@ func (fn *FuncBlock) PrepareArgs(cx base.Context) error {
 			val := obj.NewListVal(velems)
 			aerr := obj.SetVarVal(vr, val)
 			if aerr != nil {
-				return errors.Join(errors.New("func prep arg: assign arg error"), aerr)
+				return errors.Join(errors.New("func prep variadic arg: assign arg error"), aerr)
 			}
 			finord = true
 			continue
@@ -264,6 +289,7 @@ func (fn *FuncBlock) PrepareArgs(cx base.Context) error {
 		// fmt.Printf(" Fu.PArg#3 %d) (%T, %v)  \n", i, val, val)
 		aerr := obj.SetVarVal(vr, val)
 		if aerr != nil {
+			// panic("func prep arg: assign arg error // " + aerr.Error())
 			return errors.Join(errors.New("func prep arg: assign arg error"), aerr)
 		}
 
@@ -276,7 +302,6 @@ func (fn *FuncBlock) PrepareArgs(cx base.Context) error {
 func (fn *FuncBlock) Do(inCx base.Context) error {
 	// fn.res = nil
 	fn.resVal = nil
-
 	// fmt.Printf(" ---- Fu.Do#1 \n")
 
 	// set args

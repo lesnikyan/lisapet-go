@@ -29,7 +29,7 @@ type Context interface {
 	AddVar(vr *Var)
 	GetVar(name string) *Var
 	VarList() map[string]*Var
-	AddFunc(fn FuncVal)
+	AddFunc(fn FuncVal) error
 	AddType(tp *Type)
 	GetType(name string) *Type
 	GetTypeById(id TypeId) *Type
@@ -73,7 +73,19 @@ type FuncVal interface {
 	GetName() string
 	SetArgVals(vals []any, mvals map[string]any)
 	ArgCount() int
+	// ArgTypes() []*Type
+	Overloadable() bool
 	// IsParent() bool
+}
+
+type ObjMethod interface {
+	SetInst(inst any)
+	GetInst() any
+}
+
+type OverTable interface {
+	AddFunc(fn FuncVal) error
+	GetFunc(argt []*Type) (FuncVal, bool)
 }
 
 // super-expression, expression that can have sub-expression

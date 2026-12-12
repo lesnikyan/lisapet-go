@@ -24,7 +24,7 @@ type NFunc struct {
 	args     []any                                  // passed args
 	nmargs   map[string]any                         // passed named args
 	fun      func(base.Context, []any) (any, error) // func-apapter called in Do()
-	serv     bool
+	serv     bool                                   // mark if function is lang-servise like `@defined`
 	argCount int
 
 	resV *base.Val
@@ -41,6 +41,10 @@ func (fn *NFunc) Do(cx base.Context) error {
 	fn.resV = base.NewVal(res)
 	// fmt.Printf(" - NFunc.Do# f: %s  br(%T : %v) fr(%T : %v) || err: %v \n", fn.Name, fn.resV, fn.resV, res, res, err)
 	return nil
+}
+
+func (fn *NFunc) Overloadable() bool {
+	return false
 }
 
 func (fn *NFunc) ArgCount() int {
@@ -143,6 +147,10 @@ type MFunc struct {
 	resV *base.Val
 }
 
+func (fn *MFunc) Overloadable() bool {
+	return false
+}
+
 func (fn *MFunc) Do(cx base.Context) error {
 	fn.resV = nil
 	// TODO: named args, vary arg list, multi-result
@@ -201,6 +209,10 @@ type Composed struct {
 	Funcs []base.FuncVal
 
 	resV *base.Val
+}
+
+func (fn *Composed) Overloadable() bool {
+	return false
 }
 
 // Builtin function object
@@ -266,6 +278,10 @@ type Curried struct {
 	defCtx base.Context // definition context
 
 	res any // return ning val: *Curried if Num > 1 ; otherwise  result of Main
+}
+
+func (fn *Curried) Overloadable() bool {
+	return false
 }
 
 // carry(funcOf3Args)(<do here>)(<do here>)(<do here>)

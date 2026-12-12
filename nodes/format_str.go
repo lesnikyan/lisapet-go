@@ -127,7 +127,7 @@ func val2Str(val any, opt *SFormOptions) string {
 		case objects.Glif:
 			tstr = string(c)
 		case int64:
-			tstr = string(c)
+			tstr = string(rune(c))
 		case byte:
 			tstr = string(c)
 		}

@@ -136,7 +136,7 @@ func constr_int(cx base.Context, args []any) (any, error) {
 		// TODO: convert bytes to int
 		return int64(v), nil
 	}
-	return 0, nil
+	return 0, fmt.Errorf("int: incorect type of cnstructor arg")
 }
 
 func constr_float(cx base.Context, args []any) (any, error) {

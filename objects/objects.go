@@ -31,7 +31,7 @@ func SetVarVal(target *base.Var, rval any) error {
 		typeOk, cval := PrepareVal(target.Type, rval)
 		if !typeOk {
 			// bad val
-			fmt.Printf("SetValTo#4 val conv error: var %v, val: %T, vtype: %s \n", target, rval, target.Type.Name)
+			fmt.Printf("SetValTo#4 val conv error: L-var %v, L-vtype: %s, R-val: %T \n", target, target.Type.Name, rval)
 			return fmt.Errorf("oper assign: incorrect type of value in right operand ")
 		}
 		rval = cval

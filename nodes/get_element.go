@@ -42,10 +42,11 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 	case *VarExpr:
 		// vr := GetVar(vv, cx)
 		elem := vv.GetElem()
-		// fmt.Printf("GetExprVal#VarEx: %T, %v >> %T, %v \n", vv, vv, elem, elem)
+		// fmt.Printf("GetExprVal#VarEx `%s`: %T, %v >> %T, %v \n", vv.GetName(), vv, vv, elem, elem)
 		if elem == nil {
 			return nil
 		}
+		// fmt.Printf("GExVr#1 : %T, %v \n", elem.V, elem.V)
 		switch el := elem.V.(type) {
 		case *base.Var:
 			// fmt.Printf("GExVr#1 Var: %T, %v \n", el, el)
@@ -53,7 +54,7 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 			return val
 		case *base.Type:
 			return el
-		case *objects.Function, *NFunc:
+		case *objects.Function, *NFunc, *objects.OverFunc:
 			return el
 		case *objects.Enum, *Grup:
 			return el
@@ -113,6 +114,9 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 			// fmt.Printf("GetExprVal# memVal: %T, %v\n", mval.V, mval.V)
 			switch val := mval.V.(type) {
 			case *objects.Method:
+				val.Inst = member.Obj
+				return val
+			case *objects.OverFunc:
 				val.Inst = member.Obj
 				return val
 

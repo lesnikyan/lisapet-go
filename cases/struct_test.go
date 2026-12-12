@@ -8,6 +8,82 @@ import "testing"
 
 */
 
+func TestCallConstrOver(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		// by arg count
+		{`
+		struct A a: int
+		func A()
+			A{}
+		func A(x:int)
+			A{a:x}
+		#
+		r = []
+		r <- A().a
+		r <- A(2).a
+		`, "r", Anis(0, 2)},
+		// by types
+		{`
+		struct A a: int
+		func A()
+			A{}
+		func A(x:int)
+			A{a:x}
+		func A(x:float)
+			A{a:int(x)}
+		func A(x:byte)
+			A{a:int(x)}
+		func A(x:string)
+			A{a:int(x)}
+		#
+		r = []
+		r <- A().a
+		r <- A(2).a
+		r <- A("12").a
+		r <- A(4.5).a
+		r <- A(00xf).a
+		`, "r", Anis(0, 2, 12, 4, 15)},
+		// mixed
+		{`
+		struct A a: int, b:float, c:string, d:byte, e:glif
+		func A()
+			A{}
+		func A(a)
+			A{a:a}
+		func A(a, b)
+			A{a:a, b:b}
+		func A(a:int, c:string)
+			A{a:a, c:c}
+		func A(a,b,c)
+			A{a:a, b:b, c:c}
+		func A(a,b,c,d)
+			A{a:a, b:b, c:c, d:d}
+		func A(a,b,c,d,e)
+			A{a:a, b:b, c:c, d:d, e:e}
+		#
+		func aa:A foo()
+			#"Debug"
+			~"{aa.a};{aa.b:.3f};{aa.c};x{aa.d:x};{aa.e:c}"
+		#
+		r = []
+		r <- A().foo()
+		r <- A(2).foo()
+		r <- A(3, 4.0).foo()
+		r <- A(32, "Binom").foo()
+		r <- A(4, 5.45, 'Cian').foo()
+		r <- A(5, 6.567, "Dion", 00xe).foo()
+		r <- A(6, 7.893, "Eva", 00xf, g'Q').foo()
+		`, "r", Anis("0;0.000;;x0;", "2;0.000;;x0;", "3;4.000;;x0;", "32;0.000;Binom;x0;", "4;5.450;Cian;x0;", "5;6.567;Dion;xe;", "6;7.893;Eva;xf;Q")},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 // callable constructor
 func TestStructFConstr(t *testing.T) {
 	tdata := []struct {

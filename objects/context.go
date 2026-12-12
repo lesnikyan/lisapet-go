@@ -10,20 +10,6 @@ func NewCxElem(v any) *base.ContextElem {
 	return &base.ContextElem{V: v}
 }
 
-type ArgInfo struct {
-	Name string // if named arg in call
-	Type *base.Type
-}
-
-// func domain is interface of function or method domain
-// that contains all obverloaded function by one name
-type FuncDom interface {
-	GetFunc(args []ArgInfo) base.FuncVal
-	// Funcs []FuncVal
-}
-
-// type MethMap map[string]base.FuncVal
-
 var _cxGuid = 100
 
 type Context struct {
@@ -119,9 +105,62 @@ func (cx *Context) GetVar(name string) *base.Var {
 	return nil
 }
 
-func (cx *Context) AddFunc(fn base.FuncVal) {
+func (cx *Context) OverloadFunc(exist base.FuncVal, newf base.FuncVal) error {
+	overf, err := Overload(exist, newf)
+	if err != nil {
+		return err
+	}
+	fname := exist.GetName()
+	cx.funcs[fname] = overf
+	return nil
+}
+
+func (cx *Context) OverloadConstr(stype *base.Type, newf base.FuncVal) error {
+	exist := stype.Construct
+	switch exist.(type) {
+	case *DefConstr:
+		stype.Construct = newf
+		return nil
+	}
+	overf, err := Overload(exist, newf)
+	if err != nil {
+		return err
+	}
+	stype.Construct = overf
+	return nil
+}
+
+func (cx *Context) AddFunc(fn base.FuncVal) error {
 	// fmt.Printf("cx.AddFunc %s \n", fn.GetName())
-	cx.funcs[fn.GetName()] = fn
+	fname := fn.GetName()
+	var felem base.FuncVal
+	tval, ok := cx.types[fname]
+	if ok {
+		// if callable constructor
+		if tval.Construct == nil {
+			// no construct
+			tval.Construct = fn
+			return nil
+		}
+		err := cx.OverloadConstr(tval, fn)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+	fval, ok := cx.funcs[fname]
+	if ok {
+		// func already added
+		err := cx.OverloadFunc(fval, fn)
+		if err != nil {
+			return err
+		}
+		return nil
+	} else {
+		felem = fn
+	}
+	cx.funcs[fname] = felem
+	return nil
 }
 
 func (cx *Context) GetFunc(name string) base.FuncVal {
@@ -166,6 +205,7 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		// aa, ak := curCx.vars[name]
 		// tt, tk := curCx.types[name]
 		// bb, bk := curCx.funcs[name]
+		// fmt.Printf("GetElem: func: name=%s, obj: %T, %v ; ok= %v \n", name, bb, bb, bk)
 
 		// fmt.Printf("cx.GetEl#2 <%s> vars(%v, %v ) typs(%v, %v )  funcs(%v, %v )\n", name, aa, ak, tt, tk, bb, bk)
 		var ok bool
