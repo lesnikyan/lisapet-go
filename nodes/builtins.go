@@ -138,6 +138,7 @@ func Replace_blin(cx base.Context, args []any) (any, error) {
 // === Other ===
 
 func PrepVal(val any) string {
+	// fmt.Printf("PrepVal %T, %v \n", val, val)
 	switch v := val.(type) {
 	case string:
 		// prepare quotes, \n
@@ -150,6 +151,12 @@ func PrepVal(val any) string {
 		return strconv.FormatFloat(v, 'f', -1, 64)
 	case byte:
 		return fmt.Sprintf("0x%x", v)
+	case objects.Bytes:
+		bb := make([]string, len(v))
+		for i, b := range v {
+			bb[i] = fmt.Sprintf("%x", b)
+		}
+		return fmt.Sprintf("0x[%s]", strings.Join(bb, " "))
 	case *objects.ListVal:
 		return PrepareList(v.Elems)
 	case *objects.TupleVal:
@@ -197,7 +204,12 @@ func PrepareList(src []any) string {
 }
 
 func PrepareTuple(src []any) string {
-	return PrepareSeq(src, "(%s)")
+	oneComm := ""
+	if len(src) == 1 {
+		oneComm = ","
+	}
+	tpl := fmt.Sprintf("(%%s%s)", oneComm)
+	return PrepareSeq(src, tpl)
 }
 
 func PrepareSome(src *objects.Maybe) string {
@@ -224,14 +236,15 @@ func PrepareDict(src map[any]any) string {
 func PreparePrint(args []any) []any {
 	pp := make([]any, len(args))
 	for i, n := range args {
+		// fmt.Printf("PreparePrint %d %T, %v \n", i, n, n)
 		var t any = n
 		switch v := n.(type) {
 		case *objects.ListVal:
 			t = PrepVal(v)
 		case *objects.TupleVal:
-			t = v.Elems
+			t = PrepVal(n)
 		case *objects.DictVal:
-			t = v.Vmap
+			t = PrepVal(n)
 		default:
 			t = PrepVal(n)
 		}

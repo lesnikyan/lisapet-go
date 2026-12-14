@@ -252,6 +252,7 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
 
 
 #### next TODO:  
+- result of match block ? (if match is a last sub in block|function)
 - modules  
 - import  
 - CLI code runner with pre-imported files  
@@ -321,5 +322,9 @@ dev names:
     foxilt: functional-object extensible interpreter of lexical tree   
     ofelies: object-function embedded language interpreter of executable struct  
     fails: functional algorithmic interpreter language script  :)))  
+    iet : interpreter of executable tree
+    eiet : embeddable interpreter of executable tree
+    eist : embeddable interpreter of syntax tree
+    eiest : embeddable interpreter of executable syntax tree
 
 
