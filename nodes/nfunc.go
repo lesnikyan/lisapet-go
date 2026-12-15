@@ -55,6 +55,10 @@ func (fn *NFunc) IsServ() bool {
 	return fn.serv
 }
 
+func (fn *NFunc) SetFunc(f func(base.Context, []any) (any, error)) {
+	fn.fun = f
+}
+
 func (fn *NFunc) Get() *base.Val {
 	if fn.resV == nil {
 		return nil

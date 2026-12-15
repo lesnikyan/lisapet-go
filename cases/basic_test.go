@@ -36,6 +36,76 @@ func valEls(src string, expT any) []*lang.Elem {
 	return res
 }
 
+func __TestEmbedSyntaxHighlight(t *testing.T) {
+	// Its not a real code, just example of embedded syntax
+	var tint int = 1
+	print(tint, 'a')
+	// next comment
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{
+
+			/*language=lisapet*/ `
+		# lisapet code
+		pp = 00x3e
+		tss = '123'
+		print(123)
+		rss = "4 qwe func {'123': qwe} null none"
+		print(123)
+		tripSing = '''
+		123 432
+		'''
+		tripDub = """
+		123 432
+		"""
+		#@
+		multiline
+		comment
+		@#
+		func foo(x)
+			match x
+				1 /: -100
+				2 /: -2000
+				::int /: x * 100
+				b :: byte /: ~'{b: x}'
+				s::string /: s
+				_ /: repr(x)
+		r=[]
+		r <- foo(1)
+		r <- foo(-123)
+		r <- foo("Hello")
+		r <- foo(00xf)
+		r <- foo([1,2,3])
+		`, "r", Anis(-100, -2000, 0, -12300, "Hello", "f", "[1,2,3]")},
+		{ /*language=lisapet*/ `
+		# start comment
+		func foo(x)
+			if x :: dict
+				x.keys().sort()
+			else
+				match x
+					1 /: -100
+					::int /: x * 100
+					b :: byte /: ~'{b: x}'
+					s::string /: s
+					_ /: repr(x)
+		r=[]
+		r <- foo(1)
+		r <- foo(-123)
+		r <- foo("Hello")
+		r <- foo([1,2,3])
+		r <- foo({'a-key':1, 'b-key':2, 'key3':3})
+		# end comment
+		`, "r", Anis(-100, -12300, "Hello", "[1,2,3]", Anis("a-key", "b-key", "key3"))},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func _TestInterfaceNil(t *testing.T) {
 	var ee base.Expression
 	log.Printf("IfcNil#1 (%T, %v) ==%v !=%v \n", ee, ee, ee == nil, ee != nil)

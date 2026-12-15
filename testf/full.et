@@ -1,0 +1,220 @@
+
+# all syntax elements as possible
+# mostly shows syntax 
+
+# import # not implemented yet
+
+"not a comment but string"
+
+#@
+Just multiline comment
+here too
+@#
+
+#@
+TODO
+
+@#
+
+print(123 + 0xf)
+intVal = 123001
+floatVal = 13.005
+hexInt = 0x01fe0a5c
+octInt = 0o775
+binInt = 0b11001100
+
+strinVal = "Hello string; \t \n"
+string2 = 'Single quotes'
+strBackTicks = `backticks string \t \n \\ \` `
+
+
+multilineString = """
+Here 
+one 
+multilane 
+value \n \t \"  " ? "
+"""
+
+multilineSingleQuotes = '''
+    Yet 
+    one
+    multiline
+    \n \t \' ' ? '
+'''
+
+multilineBackTicks = ```
+backticks
+multi
+string \n \t \` \\ 
+```
+
+# var types
+
+a: int = 123
+b: bool = true
+c: any = null
+d: byte = 00xf1
+f: float = 13.45
+g: glif = g'Q'
+
+# sequences
+name: string = "Vasya"
+hh: bytes = 0x[00 12 34 ab ef]
+bb: bytes 0b[11 00 00 11]
+oo : bytes = 0o[0 51 377]
+dd: bytes = 0d[0 11 100 255]
+
+
+# containers
+e1: maybe = some(1)
+e2: maybe = none
+h: list = [1, 2, 33]
+k: dict = {'a': 1, 'b': 22}
+n: tuple = (1, 22, "Hey")
+
+# test type :)
+m: mur = mur(1) 
+
+# operators
+
+# math
+res = 12 + 5 *(7 - 2) / 5 + 2 ** 3 - 2 ^/ 25
+rem = 10 % 3
+
+# math with assign
+
+rr = 1; rr += 10; rr -= 2; rr *= 4; rr /= 1.5; rr= int(rr); rr %= 5
+
+# logic
+rbool = true && false || true && 12 < 5
+1 < 2 || 3 > 2 || 5 <= 6 || 7 >= 5
+
+# check condition
+x = 1
+x :: int
+nn = [1, 2, 3]
+1 ?> nn || 5 !?> nn
+
+# ternary
+
+tr1 = true ? 1 : 2
+tr2 = false ?: 5
+
+# controls
+
+if 10 % 2 == 0
+    print('Even')
+
+for i=0; i < 5; i+=1
+    print(i)
+
+nn = [3,4,5]
+for i, n <- nn
+    print(i, n)
+
+for n <- iter(5)
+    print(n)
+
+dd = {1:11, 2:22, '3':33}
+for k, v <- dd
+    print(k, v)
+
+c = 0
+while c < 5
+    print(c)
+    c += 1
+
+nn = [1, 2, '3', g'W']
+for n <- nn
+    match n
+        2 /: print(~'val 2')
+        ::int /: print(~'just int {n}')
+        s :: string
+            print(~'string {s}')
+        t :: glif
+            print(~'glif {t}')
+
+nn = [[], (), {}, [1,2], (3,4,5), {1:11}, {'a':111, 'b':222}]
+for n <- nn
+    match n
+        [] /: print('empty []')
+        [a, *] /: print('list [0]', a)
+        (,) /: print('empty (,)')
+        (b, c, *) /: print('tuple [0], [1]', b, c)
+        {} /: print('empty {}')
+        {k:v} :? k == 'd' /: print('dict-d', v)
+        {k:v} /: print('dict1', k, v)
+        {k:v1, 'a': v2} /: print('dict2', k, v1, v2)
+        _ /: print('_')
+
+# conprehensions:
+
+# list comprh
+lcprh = [ i * 3 ; i <-[1 .. 9] ; i % 2 != 0]
+
+# dict comprh
+dcprh = {k: v ; i, n <- ['a','b','c']; k =  ~'k-{n}'; v = i * 100}
+
+# generator
+gen = (: ~'n{i}' ; i<-[2..10]; i%2 == 0)
+nns = []
+for n <- gen
+    nns <- n
+
+# string comprh 
+scprh = ~[ ~'<{s}>'; s <- "Hello here!"]
+
+# bytes comprh
+bcprh = 0x[byte(t) ; i <- [0 .. 10]; i %3 == 0; t = i + 0x41]
+
+# regexp
+rx = re`^Hello,\s*(\w+)\b`
+if rx ~= 'Hello, man!'  
+    print('Hello!')
+
+
+# Definitions
+
+# function
+
+func foo(a: int, b: string)
+    [b ; _ <- [1 .. a]]
+
+# lambda
+f1 = x -> x + 1
+f2 = \x:int -> x + 2
+ff3 = \x, y -> x + y
+
+# builtins
+
+print(123)
+len([1,2,3])
+aa = 123
+@defined(aa)
+
+
+# struct
+struct User name: string, age: int, status: float, frields: list
+
+# method
+func u:User Info()
+    ~"User: {u.name}; {u.age} years."
+
+
+# enum linear syntax 
+enum Eq1 a=1, b, c
+
+# enum block syntax
+enum Eq2
+    a=1
+    b=2
+
+# grup
+
+grup ABC
+    pi = 3.1415
+    e = 2.72
+    func pi2()
+        pi * 2
+
+

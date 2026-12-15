@@ -246,11 +246,14 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
     Works only for functions with all `any` agrs.  
 - --11 Implemented user-defined constructor of struct as a regular function.   
     Fixed dot operator: add check error of left.Do, add check null value of left.  
+- --12 Implemented case: returning last expression result as a result of block if-else (both of them) if it is last sub of block/function.  
+    Test `return` from: match-case.  
+- --12 Mock builtin print for tests  
+- --13 result of match block (if match is a last sub in block|function)  
+- --15 Highlighting lisapet syntax. Added repo. Done basic things: https://github.com/lesnikyan/lisapet_syntax  
 
 
 #### next TODO:  
-- returning result of last block if-else from function: test, fix
-- return from: match-case: test, fix
 - modules  
 - import  
 - CLI code runner with pre-imported files  
@@ -320,5 +323,9 @@ dev names:
     foxilt: functional-object extensible interpreter of lexical tree   
     ofelies: object-function embedded language interpreter of executable struct  
     fails: functional algorithmic interpreter language script  :)))  
+    iet : interpreter of executable tree
+    eiet : embeddable interpreter of executable tree
+    eist : embeddable interpreter of syntax tree
+    eiest : embeddable interpreter of executable syntax tree
 
 
