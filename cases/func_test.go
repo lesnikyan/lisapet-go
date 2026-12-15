@@ -30,6 +30,8 @@ ok 15. auto result from if-else
 ok 9. return from: match-case
 ok 16. mocked print
 
+17. match returning result.
+
 */
 
 func TestFuncMatchReturn(t *testing.T) {
@@ -38,8 +40,19 @@ func TestFuncMatchReturn(t *testing.T) {
 		vname string
 		res   any
 	}{
-		//
-		{`
+		{ /*language=lisapet*/ `
+		# lisapet comment
+		pp = 00x3e
+		tss = '123'
+		print(123)
+		rss = "4 qwe func {'123': qwe} null none"
+		print(123)
+		tripSing = '''
+		123 432
+		'''
+		tripDub = """
+		123 432
+		"""
 		func foo(x)
 			match x
 				1 /: -100
@@ -57,7 +70,7 @@ func TestFuncMatchReturn(t *testing.T) {
 		r <- foo(00xf)
 		r <- foo([1,2,3])
 		`, "r", Anis(-100, -2000, 0, -12300, "Hello", "f", "[1,2,3]")},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(x)
 			if x :: dict
 				x.keys().sort()
@@ -87,7 +100,7 @@ func TestFuncReturnIfElse(t *testing.T) {
 		vname string
 		res   any
 	}{
-		{`
+		{ /*language=lisapet*/ `
 		func foo(x:int)
 			if x < 0
 				x * -1 + 100000
@@ -99,7 +112,7 @@ func TestFuncReturnIfElse(t *testing.T) {
 		r <- foo(-1)
 		r <- foo(-500)
 		`, "r", Anis(12, 0, 100001, 100500)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(x)
 			if x :: int
 				if x < 0
@@ -115,7 +128,7 @@ func TestFuncReturnIfElse(t *testing.T) {
 		r <- foo(5)
 		r <- foo("Hello")
 		`, "r", Anis(17, 50, "Hello")},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(x)
 			if x :: int
 				if x > 0
@@ -131,7 +144,7 @@ func TestFuncReturnIfElse(t *testing.T) {
 		r <- foo(-1)
 		r <- foo("Hello")
 		`, "r", Anis(37, Tnull(), Tnull(), Tnull())},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(x)
 			if x :: int
 				return x * 100
@@ -157,7 +170,7 @@ func TestFuncOverloadAny(t *testing.T) {
 		res   any
 	}{
 		// any vs typed
-		{`
+		{ /*language=lisapet*/ `
 		func foo()
 			-11
 		func foo(x)
@@ -167,7 +180,7 @@ func TestFuncOverloadAny(t *testing.T) {
 		#
 		r = [foo(3) , foo(), foo(1.5)]
 		`, "r", Anis(300, -11, Anis(1.5))},
-		{`
+		{ /*language=lisapet*/ `
 		func foo()
 			-11
 		func foo(x)
@@ -183,7 +196,7 @@ func TestFuncOverloadAny(t *testing.T) {
 		#
 		r = [foo(3) , foo(), foo(15.0), foo('Hello'), foo([1,2,3])]
 		`, "r", Anis(300, -11, 1.5, "<Hello>", adk(dk{"0": 1, "1": 2, "2": 3}))},
-		{`
+		{ /*language=lisapet*/ `
 		func foo()
 			-11
 		func foo(x, y)
@@ -209,7 +222,7 @@ func TestFuncOverloadMethod(t *testing.T) {
 		vname string
 		res   any
 	}{
-		{`
+		{ /*language=lisapet*/ `
 		struct A a:int
 		func aa:A foo(x)
 			x * aa.a
@@ -219,7 +232,7 @@ func TestFuncOverloadMethod(t *testing.T) {
 		a1 = A{a:5}
 		r = [a1.foo(3) , a1.foo()]
 		`, "r", Anis(15, 5)},
-		{`
+		{ /*language=lisapet*/ `
 		struct A a:int
 		func aa:A foo()
 			aa.a
@@ -231,7 +244,7 @@ func TestFuncOverloadMethod(t *testing.T) {
 		a1 = A{a:5}
 		r = [a1.foo(3) , a1.foo(), a1.foo(7, 100)]
 		`, "r", Anis(15, 5, 135)},
-		{`
+		{ /*language=lisapet*/ `
 		struct A a:int
 		func aa:A foo()
 			aa.a
@@ -259,7 +272,7 @@ func TestFuncOverload(t *testing.T) {
 		vname string
 		res   any
 	}{
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a)
 			a * 10
 		func foo()
@@ -267,7 +280,7 @@ func TestFuncOverload(t *testing.T) {
 		#
 		r = [foo(2), foo()]
 		`, "r", Anis(20, -1)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo()
 			-1
 		func foo(a)
@@ -279,7 +292,7 @@ func TestFuncOverload(t *testing.T) {
 		#
 		r = [foo(), foo(2), foo(3,4), foo(2,3,100)]
 		`, "r", Anis(-1, 20, 12, 106)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a:int)
 			a * 10
 		func foo(a:string)
@@ -287,7 +300,7 @@ func TestFuncOverload(t *testing.T) {
 		#
 		r = [foo(2), foo('w')]
 		`, "r", Anis(20, "=w")},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a:float)
 			a * 10
 		func foo(a:string)
@@ -295,7 +308,7 @@ func TestFuncOverload(t *testing.T) {
 		#
 		r = [foo(float(2)), foo('w')]
 		`, "r", Anis(20.0, "=w")},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a:float)
 			a * 10
 		func foo(a:string)
@@ -303,7 +316,7 @@ func TestFuncOverload(t *testing.T) {
 		#
 		r = [foo(2.0), foo('w')]
 		`, "r", Anis(20.0, "=w")},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a:int)
 			a * 10
 		func foo(a:float)
@@ -313,7 +326,7 @@ func TestFuncOverload(t *testing.T) {
 		#
 		r = [foo(2.0), foo(3), foo('w')]
 		`, "r", Anis(0.2, 30, "=w")},
-		{`
+		{ /*language=lisapet*/ `
 		func foo()
 			-1
 		func foo(a:int)
@@ -348,7 +361,7 @@ func TestFuncOverload(t *testing.T) {
 			foo(3, 'dd'), foo(2.5, 'ee'), foo('ff', 'gg'), ]
 		`, "r", Anis(-1, 20, 30, "=4", 6, 22.0, 6.0, 25.0, "a a", "bb 1.5000", "<a>", "_", "3+dd", "2.5000-ee", "ffgg")},
 
-		{`
+		{ /*language=lisapet*/ `
 		func foo()
 			-1
 		func foo(a)
@@ -378,7 +391,7 @@ func TestFuncOverload(t *testing.T) {
 			Anis(11, 2, 3, 4, 5, 6), Anis(11, 22, 3, 4, 5, 6, 7), Anis(11, 22, 33, 4, 5, 6, 7, 8),
 			Anis(11, 22, 33, 44, 5, 6, 7, 8, 9), Anis(11, 22, 33, 44, 55, 6, 7, 8, 9, 100))},
 		// alias of overloaded func
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a)
 			a * 10
 		func foo()
@@ -388,7 +401,7 @@ func TestFuncOverload(t *testing.T) {
 		r = [foo(2), foo(), ff(3), ff()]
 		`, "r", Anis(20, -1, 30, -1)},
 		//  pass overloaded func as arg, overload by type
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a: int)
 			a * 10
 		func foo(a: float)
@@ -400,7 +413,7 @@ func TestFuncOverload(t *testing.T) {
 		r = [bar(foo, 2), bar(foo, 15.0), bar(ff, 3), bar(ff, 22.0)]
 		`, "r", Anis(20, 1.5, 30, 2.2)},
 		// same, overload by count
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a)
 			a * 10
 		func foo(a, b)
@@ -427,14 +440,14 @@ func TestFCallTriDotsDict(t *testing.T) {
 		vname string
 		res   any
 	}{
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b=1, c=1)
 			a * b + c
 		#
 		dd = {'b':2, 'c':3}
 		r = foo(5, dd...)
 		`, "r", int64(13)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b=1, c=1)
 			a * b + c
 		#
@@ -444,21 +457,21 @@ func TestFCallTriDotsDict(t *testing.T) {
 		dd = {}
 		r <- foo(20, dd...)
 		`, "r", Anis(8, 21)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b=1, c=1)
 			a * b + c
 		#
 		dd = {'b':7}
 		r = foo(5, dd...)
 		`, "r", int64(36)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(nn..., a=1, b=1)
 			[a * b + n ; n <- nn]
 		#
 		dd = {'b': 100}
 		r = foo([11,22,33]..., a=5, dd...)
 		`, "r", Anis(511, 522, 533)},
-		{`
+		{ /*language=lisapet*/ `
 		dd = {'aa':1, 'rr':2}
 		r = dict(x=101,  dd...)
 		`, "r", adk(dk{"aa": 1, "rr": 2, "x": 101})},
@@ -475,27 +488,27 @@ func TestFuncCallTripleDot(t *testing.T) {
 		vname string
 		res   any
 	}{
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b, c)
 			[a, b, c]
 		#
 		ss = [1, 2, 3]
 		r = foo(ss...)
 		`, "r", Anis(1, 2, 3)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(nn...)
 			[x * 10; x <- nn]
 		#
 		ss = [1, 2, 3]
 		r = foo(ss...)
 		`, "r", Anis(10, 20, 30)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(nn...)
 			[x * 10; x <- nn]
 		#
 		r = foo([4,5,6]...)
 		`, "r", Anis(40, 50, 60)},
-		{`
+		{ /*language=lisapet*/ `
 		func nums()
 			[7,8,9]
 		#
@@ -504,49 +517,49 @@ func TestFuncCallTripleDot(t *testing.T) {
 		#
 		r = foo(nums()...)
 		`, "r", Anis(70, 80, 90)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(nn...)
 			[x * 10; x <- nn]
 		#
 		ss = [1 .. 5]
 		r = foo(ss...)
 		`, "r", Anis(10, 20, 30, 40, 50)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(nn...)
 			[x * 10; x <- nn]
 		#
 		ss = [x ; x <- iter(4)]
 		r = foo(ss...)
 		`, "r", Anis(0, 10, 20, 30, 40)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b, nn...)
 			[x * a + b; x <- nn]
 		#
 		ss = [1, 2, 3]
 		r = foo(2, 100, ss...)
 		`, "r", Anis(102, 104, 106)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b, nn...)
 			[x * a + b; x <- nn]
 		#
 		ss = [1, 2, 3]
 		r = foo(2, 100, 5, 6, 7,  ss...)
 		`, "r", Anis(110, 112, 114, 102, 104, 106)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b, nn..., m=1, k=1)
 			[x * a * m + b*k; x <- nn]
 		#
 		ss = [1, 2, 3]
 		r = foo(3, 100, 5, 6, 7,  ss..., m=5, k=20)
 		`, "r", Anis(2075, 2090, 2105, 2015, 2030, 2045)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b, m=1, nn...)
 			[x * a * m + b; x <- nn]
 		#
 		ss = [1, 1000, 5, 1,2,3]
 		r = foo(ss...)
 		`, "r", Anis(1005, 1010, 1015)},
-		{`
+		{ /*language=lisapet*/ `
 		# expand tuple
 		func foo(a, b, m=1, nn...)
 			[x * a * m + b; x <- nn]
@@ -554,7 +567,7 @@ func TestFuncCallTripleDot(t *testing.T) {
 		ss = (2, 1000, 5, 1,2,3)
 		r = foo(ss...)
 		`, "r", Anis(1010, 1020, 1030)},
-		{`
+		{ /*language=lisapet*/ `
 		# expand empty or 1-elem list
 		func foo(a, m=1)
 			a * m
@@ -564,7 +577,7 @@ func TestFuncCallTripleDot(t *testing.T) {
 		for m <- ss
 			r <- foo(7, m...)
 		`, "r", Anis(14, 35)},
-		{`
+		{ /*language=lisapet*/ `
 		# expand empty or 1-elem tuple
 		func foo(a, m=1)
 			a * m
@@ -574,7 +587,7 @@ func TestFuncCallTripleDot(t *testing.T) {
 		for m <- ss
 			r <- foo(2, m...)
 		`, "r", Anis(4, 10, 2)},
-		{`
+		{ /*language=lisapet*/ `
 		# expand maybe
 		func foo(a, m=1)
 			a * m
@@ -597,25 +610,25 @@ func TestFuncVariadicArgs(t *testing.T) {
 		vname string
 		res   any
 	}{
-		{`
+		{ /*language=lisapet*/ `
 		func foo(nn...)
 			nn
 		#
 		r = foo(1,2,3)
 		`, "r", Anis(1, 2, 3)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b, nn...)
 			nn + [a, b]
 		#
 		r = foo(1,2,3, 4, 5)
 		`, "r", Anis(3, 4, 5, 1, 2)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(nn..., c=0)
 			nn + [c * 10]
 		#
 		r = foo(1,2,3, c = 4)
 		`, "r", Anis(1, 2, 3, 40)},
-		{`
+		{ /*language=lisapet*/ `
 		func foo(a, b, nn..., c=0)
 			nn + [c * 10, a, b]
 		#
@@ -633,34 +646,34 @@ func TestDefined(t *testing.T) {
 		vname string
 		res   any
 	}{
-		{`
+		{ /*language=lisapet*/ `
 		a = true
 		r = @defined(a)
 		`, "r", true},
-		{`
+		{ /*language=lisapet*/ `
 		a = null
 		r = @defined(a)
 		`, "r", true},
-		{`
+		{ /*language=lisapet*/ `
 		func foo()
 			1
 		r = @defined(foo)
 		`, "r", true},
-		{`
+		{ /*language=lisapet*/ `
 		r = @defined(a)
 		`, "r", false},
-		{`
+		{ /*language=lisapet*/ `
 		a = 5
 		r = 11
 		if @defined(a)
 			r = 12
 		`, "r", int64(12)},
-		{`
+		{ /*language=lisapet*/ `
 		r = 111
 		if @defined(a)
 			r = 12
 		`, "r", int64(111)},
-		{`
+		{ /*language=lisapet*/ `
 		# deeper call
 		a = 1
 		r = 10
@@ -672,7 +685,7 @@ func TestDefined(t *testing.T) {
 			f1()
 		f2()
 		`, "r", int64(14)},
-		{`
+		{ /*language=lisapet*/ `
 		# deeper call
 		a = 1
 		r = 10
@@ -683,7 +696,7 @@ func TestDefined(t *testing.T) {
 		#
 		f1()()
 		`, "r", int64(15)},
-		{`
+		{ /*language=lisapet*/ `
 		r = [1]
 		if ! @defined(a)
 			r <- 16

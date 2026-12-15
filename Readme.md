@@ -247,12 +247,13 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
 - --11 Implemented user-defined constructor of struct as a regular function.   
     Fixed dot operator: add check error of left.Do, add check null value of left.  
 - --12 Implemented case: returning last expression result as a result of block if-else (both of them) if it is last sub of block/function.  
-    Test `return` from: match-case. 
+    Test `return` from: match-case.  
 - --12 Mock builtin print for tests  
+- --13 result of match block (if match is a last sub in block|function)  
+- --15 Highlighting lisapet syntax. Added repo. Done basic things: https://github.com/lesnikyan/lisapet_syntax  
 
 
 #### next TODO:  
-- result of match block ? (if match is a last sub in block|function)
 - modules  
 - import  
 - CLI code runner with pre-imported files  
