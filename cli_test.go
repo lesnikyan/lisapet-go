@@ -134,11 +134,17 @@ func TestCliRun(t *testing.T) {
 				"--pref : line prefis for result output, default is \">> \" : --pref \"=> \" \n    " +
 				"-l | --multirun : run the code several times (depends of data source)" +
 				"\nDatasource: source of data for executing code. List for multirun, Set of variables for single run.\n    " +
-				"-s | --datasource : code that generates data: -s \"a=1, b=1000\" \n    " +
+				`-s | --datasource : code that generates data:  ` + "\n    " +
+				`  -s "a=1, b=1000" ## several vars for single run ` + "\n    " +
+				`  -s "a, b, c = 1,2,3" ## another way to assign ` + "\n    " +
+				`  -s "[{'a':1},{'a':2},{'a':3},{'a':4}]" ## list of dicts, key is var name, for multirun ` + "\n    " +
+				`  -s "[{'a':i}; i<-[1..3]]" -l ## same, by comprehension ` + "\n    " +
+				`  -s "a: [1,2,3]" ## one var name with several values, for multirun" ` + "\n    " +
 				"-j | --json-source : data in json format -j \"{'a':1, 'b':1000}\" \n    " +
 				"-f | --json-file : data from json file -f \"data.json\" \nFilesystem options.\n    " +
 				"-p | --pathroot : root dir, matters for import\n    -i | --import : import options (in dev)\nInfo.\n    " +
-				"-e | --error : show native golang runtime error with stacktrace caused by panic \n    -h | --help : this help\n\n",
+				"-e | --error : show native golang runtime error \n        with stacktrace caused by panic, mostly for debug \n    " +
+				"-h | --help : this help\n\n",
 		},
 	}
 	for i, d := range data {
