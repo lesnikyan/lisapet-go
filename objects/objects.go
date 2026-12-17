@@ -39,23 +39,3 @@ func SetVarVal(target *base.Var, rval any) error {
 	target.Val = rval
 	return nil
 }
-
-type Module struct {
-	block base.Block
-	ctx   *Context
-}
-
-func NewModule(ctx *Context) *Module {
-	return &Module{ctx: ctx}
-}
-
-func (md *Module) Do(cx *Context) error {
-	return nil
-}
-func (md *Module) Get() *base.Val {
-	return nil
-}
-
-func (md *Module) Add(sub base.Expression) {
-	md.block.Add(sub)
-}

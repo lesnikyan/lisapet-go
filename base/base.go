@@ -65,6 +65,7 @@ type Block interface {
 	Get() *Val
 	Add(sub Expression)
 	IsParent() bool
+	// First() Expression
 }
 
 type FuncVal interface {

@@ -21,6 +21,9 @@ type FuncDef struct {
 func (fd *FuncDef) IsParent() bool {
 	return true
 }
+func (fd *FuncDef) First() base.Expression {
+	return fd.Block
+}
 
 func (fd *FuncDef) Get() *base.Val {
 	if fd.res == nil {
@@ -48,6 +51,7 @@ func (fd *FuncDef) Do(cx base.Context) error {
 	if err != nil {
 		return err
 	}
+	// fmt.Printf("def-expr: Func def\n")
 	return cx.AddFunc(fn)
 	// return nil
 }

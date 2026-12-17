@@ -17,10 +17,6 @@ func (bk *BlockExpr) IsParent() bool {
 	return bk.parMark
 }
 
-// func (bk *BlockExpr) IsAborted() bool {
-// 	return bk.aborted
-// }
-
 func (bk *BlockExpr) GetPopUp() *base.PopUp {
 	return bk.PopUp
 }

@@ -13,12 +13,14 @@ func NewCxElem(v any) *base.ContextElem {
 var _cxGuid = 100
 
 type Context struct {
-	Id     int
-	parent *Context
-	vars   map[string]*base.Var
-	funcs  map[string]base.FuncVal
-	types  map[string]*base.Type
-	conts  map[string]base.ConstName // enum, grup
+	Id       int
+	parent   *Context
+	vars     map[string]*base.Var
+	funcs    map[string]base.FuncVal
+	types    map[string]*base.Type
+	conts    map[string]base.ConstName // enum, grup
+	modules  map[string]*ModuleNode    // for root context only
+	imported map[string]*ModuleNode    // for module context only
 
 	typeNames map[string]*base.Type
 	typeIds   map[base.TypeId]*base.Type
@@ -206,8 +208,13 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		// tt, tk := curCx.types[name]
 		// bb, bk := curCx.funcs[name]
 		// fmt.Printf("GetElem: func: name=%s, obj: %T, %v ; ok= %v \n", name, bb, bb, bk)
-
 		// fmt.Printf("cx.GetEl#2 <%s> vars(%v, %v ) typs(%v, %v )  funcs(%v, %v )\n", name, aa, ak, tt, tk, bb, bk)
+		// aa, ak := curCx.vars[name]
+		// fmt.Printf("GetElem: var: name=%s, obj: %T, %v ; ok= %v \n", name, aa, aa, ak)
+		// mm, mk := curCx.imported[name]
+		// fmt.Printf("GetElem: module: name=%s, obj: %T, %v ; ok= %v \n", name, mm, mm, mk)
+
+		// local
 		var ok bool
 		vr, ok := curCx.vars[name]
 		if ok {
@@ -225,6 +232,14 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		if ok {
 			return NewCxElem(fn)
 		}
+
+		// imported
+		if cx.imported != nil {
+			if md, ok := cx.imported[name]; ok {
+				return NewCxElem(md)
+			}
+		}
+
 		curCx = curCx.parent
 	}
 	return nil
@@ -275,4 +290,22 @@ func NewContext(parent base.Context) *Context {
 	typeIds := map[base.TypeId]*base.Type{}
 	c := Context{parent: octx, vars: varMap, funcs: funMap, types: typeMap, conts: conts, typeIds: typeIds, Id: guid}
 	return &c
+}
+
+func NewModuleContext(name string, parent base.Context) *Context {
+	cx := NewContext(parent)
+	cx.imported = map[string]*ModuleNode{}
+	return cx
+}
+
+// add importing module
+func (cx *Context) ImportModule(module *ModuleNode) {
+	importPath := module.Name
+	cx.imported[importPath] = module
+}
+
+func NewRootContext(parent base.Context) *Context {
+	cx := NewContext(parent)
+	cx.modules = map[string]*ModuleNode{}
+	return cx
 }

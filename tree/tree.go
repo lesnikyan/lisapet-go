@@ -9,9 +9,7 @@ import (
 	"github.com/lesnikyan/lisapet-go/base"
 	lang "github.com/lesnikyan/lisapet-go/lang"
 	lt "github.com/lesnikyan/lisapet-go/lang/lt"
-
 	// par "github.com/lesnikyan/lisapet-go/parser"
-	ob "github.com/lesnikyan/lisapet-go/objects"
 )
 
 func list2Keys[T comparable](data []T) map[T]bool {
@@ -126,27 +124,27 @@ func elem2node(elems []*lang.Elem) (base.Expression, error) {
 	return nil, noMatchErr
 }
 
-func Build(code []*lang.CLine) *ob.Module {
-	// lang.Elem{}
-	curInd := 0
-	root := ob.NewModule(nil)
-	var curParent base.SupExpr = root
-	waitingChild := false
-	for _, cline := range code {
-		elems := cline.Elems
-		node, err := elem2node(elems)
-		if err != nil {
-			// doing with error
-		}
-		if cline.Indent > curInd {
-			waitingChild = true
-		}
-		if waitingChild {
-			curParent.Add(node)
-		} else {
+// func Build(code []*lang.CLine) *ob.Module {
+// 	// lang.Elem{}
+// 	curInd := 0
+// 	root := ob.NewModule(nil)
+// 	var curParent base.SupExpr = root
+// 	waitingChild := false
+// 	for _, cline := range code {
+// 		elems := cline.Elems
+// 		node, err := elem2node(elems)
+// 		if err != nil {
+// 			// doing with error
+// 		}
+// 		if cline.Indent > curInd {
+// 			waitingChild = true
+// 		}
+// 		if waitingChild {
+// 			curParent.Add(node)
+// 		} else {
 
-		}
+// 		}
 
-	}
-	return nil
-}
+// 	}
+// 	return nil
+// }

@@ -239,15 +239,127 @@ func MockBuiltins(cx base.Context) {
 	MockFunc(cx, "print", MockedPrint)
 }
 
+func LoadTestCode(code string, ctx *obb.Context) (*nodes.BlockExpr, error) {
+	clines := par.SplitCode(code)
+	block, err := TreeBlock(clines)
+	if err != nil {
+		return nil, err
+	}
+	PreloadContext(ctx)
+	MockBuiltins(ctx)
+	return block, nil
+}
+
 func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 	t.Run(fmt.Sprintf("Test, %d) %s >>", i, TrunkString(tt.src)), func(t2 *testing.T) {
-		clines := par.SplitCode(tt.src[1:])
-		block, err := TreeBlock(clines)
+		ctx := obb.NewContext(nil)
+		block, err := LoadTestCode(tt.src[1:], ctx)
+		assert.Nil(t, err)
+		t.Log("--- --- --- Do ...")
+		terr := block.Do(ctx)
+		if terr != nil {
+			assert.Fail(t2, terr.Error())
+			return
+		}
+		var val any
+		vr := ctx.GetVar(tt.vname)
+		// t.Log("tt#vr", vr)
+		if vr == nil {
+			vel := ctx.GetElem(tt.vname)
+			if vel == nil {
+				assert.Fail(t2, "No expected Var or elem")
+				return
+			}
+			val = vel.V
+			// fmt.Printf(" TT#0: %T %v\n", val, val)
+		} else {
+			val = vr.Val
+		}
+		// fmt.Printf("tt#Var#1  vr(%T, %v)  val(%T, %v) \n", vr, vr, val, val)
+		switch vobj := val.(type) {
+		case *obb.Function:
+			// fmt.Printf("tt#ListVal#1  (%T, %v)  (%T, %v) len: %d \n", tt.res, tt.res, vobj, vobj, len(vobj.Elems))
+			assert.Equal(t2, tt.res, vobj.GetName())
+		case *obb.ListVal:
+			// fmt.Printf("tt#ListVal#1  (%T, %v)  (%T, %v) len: %d \n", tt.res, tt.res, vobj, vobj, len(vobj.Elems))
+			tres := pres(vobj)
+			res, ok := tres.([]any)
+			assert.True(t2, ok)
+			// fmt.Printf("tt#ListVal#2  (%T, %v)   len: %d \n", res, res, len(res))
+			assert.Equal(t2, tt.res, res)
+		case *obb.TupleVal:
+			// fmt.Printf("tt#TupleVal#1  (%T, %v)  (%T, %v) len: %d \n", tt.res, tt.res, vobj, vobj, len(vobj.Elems))
+			tup, ok := tt.res.(*Tup)
+			if !ok {
+				assert.Fail(t2, fmt.Sprintf("Tuple has gotten but test exp: : %T", tt.res))
+			}
+			tres := pres(vobj)
+			res, ok := tres.(*Tup)
+			assert.Equal(t2, tup, res)
+		case *obb.DictVal:
+			// fmt.Printf("tt#DictVal#1  (%T, %v)  (%T, %v) len: %d \n", tt.res, tt.res, vobj, vobj, len(vobj.Vmap))
+			tm, tok := tt.res.(map[any]any)
+			assert.True(t2, tok)
+			res := pres(vobj)
+			assert.Equal(t2, tm, res)
+		case int64:
+			// fmt.Printf("tt#int  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Equal(t2, tt.res, vobj)
+		case byte:
+			// fmt.Printf("tt#int  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Equal(t2, tt.res, vobj)
+		case float64:
+			// fmt.Printf("tt#float  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Equal(t2, tt.res, vobj)
+		case bool:
+			// fmt.Printf("tt#bool  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Equal(t2, tt.res, vobj)
+		case string:
+			// fmt.Printf("tt#string  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Equal(t2, tt.res, vobj)
+		case obb.Glif:
+			// fmt.Printf("tt#Glif  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			// pp := string(rune(vobj))
+			assert.Equal(t2, tt.res, rune(vobj))
+		case *obb.Null:
+			// fmt.Printf("tt#Null:  (%T, %v)  <Null> result \n", vr, vr)
+			assert.Equal(t2, tt.res, vobj)
+		case *obb.StructInst:
+			// fmt.Printf("tt#StructInst  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			// tt.res.(*obb.StructInst)
+			ts, tok := tt.res.(*TStruct)
+			assert.True(t2, tok)
+			assert.Equal(t2, ts.Name, vobj.Def.Name)
+			tstr := pres(vobj)
+			assert.Equal(t2, ts, tstr)
+		case base.Mur:
+			// fmt.Printf("tt#Mur  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Equal(t2, tt.res, pres(vobj))
+		case obb.Bytes:
+			// fmt.Printf("tt#Bytes  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Equal(t2, tt.res, vobj)
+		case *obb.Regexp:
+			// fmt.Printf("tt#*Regexp  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			res := pres(vobj)
+			assert.Equal(t2, tt.res, res)
+		case *obb.Maybe:
+			// fmt.Printf("tt#Bytes  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			// assert.Equal(t2, tt.res, vobj)
+			res := pres(vobj)
+			assert.Equal(t2, tt.res, res)
+		default:
+			fmt.Printf("tt#default:  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
+			assert.Fail(t2, "unknown test result")
+		}
+		// fmt.Println("tt3>", vr, vr.Name, vr.Val)
+	})
+}
+
+func RunTCodeWContext(t *testing.T, i int, tt TTst, ctx *obb.Context) {
+	t.Run(fmt.Sprintf("Test.Cx, %d) %s >>", i, TrunkString(tt.src)), func(t2 *testing.T) {
+		block, err := LoadTestCode(tt.src[1:], ctx)
 		assert.Nil(t, err)
 		// t.Log("--- --- --- Do ...")
-		ctx := obb.NewContext(nil)
-		PreloadContext(ctx)
-		MockBuiltins(ctx)
 		terr := block.Do(ctx)
 		if terr != nil {
 			assert.Fail(t2, terr.Error())
