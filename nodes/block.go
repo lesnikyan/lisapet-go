@@ -17,10 +17,6 @@ func (bk *BlockExpr) IsParent() bool {
 	return bk.parMark
 }
 
-// func (bk *BlockExpr) IsAborted() bool {
-// 	return bk.aborted
-// }
-
 func (bk *BlockExpr) GetPopUp() *base.PopUp {
 	return bk.PopUp
 }
@@ -126,6 +122,9 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 				return nil
 			}
 			hasRes = true
+		case *ImportExpr:
+			hasRes = false
+			// fmt.Printf("Bl.Do# import: %T, %v\n", exp, exp)
 		default:
 			// fmt.Printf("Bl.Do# defl: %T, %v\n", exp, exp)
 			hasRes = true

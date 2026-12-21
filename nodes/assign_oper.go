@@ -114,6 +114,8 @@ func SetValTo(leftObj any, rval any) error {
 		return target.Set(rval)
 	case *GrupMember:
 		return target.Set(rval)
+	case *objects.ModuleMember:
+		return target.Set(rval)
 	case *base.Var:
 		return objects.SetVarVal(target, rval)
 	case []*base.Var:

@@ -71,7 +71,7 @@ func TestMultitypeArgs(t *testing.T) {
 		for n <- nn
 			r <- foo(n)
 		`, "r", Anis(100, 101, 102.2, 103, 104.5)},
-		{`
+		{ /*language=lisapet*/ `
 		func elem1(x: dict|list|tuple)
 			if x :: dict && 1 !?> x
 				return -14

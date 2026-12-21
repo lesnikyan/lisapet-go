@@ -11,15 +11,19 @@ import (
 
 // func definition node
 type FuncDef struct {
-	Name  string
-	Args  []base.Expression
-	Block *BlockExpr
+	Name     string
+	Args     []base.Expression
+	Block    *BlockExpr
+	IsLambda bool // lambdas doesn't set as definition but as a value
 
 	res *objects.Function
 }
 
 func (fd *FuncDef) IsParent() bool {
 	return true
+}
+func (fd *FuncDef) First() base.Expression {
+	return fd.Block
 }
 
 func (fd *FuncDef) Get() *base.Val {
@@ -38,6 +42,9 @@ func (fd *FuncDef) MakeFunc(cx base.Context) (*objects.Function, error) {
 		return nil, errors.Join(errors.New("FuncDef.MakeFunc: init error"), err)
 	}
 	fn := objects.NewFunction(fd.Name, fbk, defCx)
+	if fd.IsLambda {
+		fn.Lambda = true
+	}
 	fd.res = fn
 	return fn, nil
 }
@@ -48,6 +55,7 @@ func (fd *FuncDef) Do(cx base.Context) error {
 	if err != nil {
 		return err
 	}
+	// fmt.Printf("def-expr: Func def\n")
 	return cx.AddFunc(fn)
 	// return nil
 }

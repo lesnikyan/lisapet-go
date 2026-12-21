@@ -44,6 +44,8 @@ func (op *OperDot) GetMember() base.Member {
 		return mb
 	case *objects.EnumMember:
 		return mb
+	case *objects.ModuleMember:
+		return mb
 	}
 	return nil
 }
@@ -130,6 +132,16 @@ func (op *OperDot) Do(cx base.Context) error {
 		}
 
 		// fmt.Printf("dot. Grup.(%s) val: %T, %v \n", mname, mem.Target, mem.Target)
+		op.res = mem
+		return nil
+	case *objects.ModuleNode:
+		// fmt.Printf("--- Module left \n")
+		mem := obj.GetMember(mname)
+		if mem == nil {
+			return fmt.Errorf("module `%s` doesn't have element `%s` ", obj.GetName(), mname)
+		}
+		// tmem := mem
+		// rmem := &objects.ModuleMember{Module: obj, Name: obj.GetName(), Target: tmem}
 		op.res = mem
 		return nil
 	default:

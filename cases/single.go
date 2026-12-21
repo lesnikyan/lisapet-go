@@ -3,6 +3,7 @@ package cases
 // Single element
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 
@@ -23,9 +24,12 @@ var _contsVals = map[string]any{
 	`false`: false,
 	`none`:  obb.None(),
 }
+
 var rxInt = re.MustCompile(`^^[0-9]+$`)
 var rxInt16 = re.MustCompile(`^0x[0-9a-fA-F]+$`)
 var rxHexByte = re.MustCompile(`^00x[0-9a-fA-F]{1,2}$`)
+var bbPref = re.MustCompile(`^0[xdbo]$`)
+var byteLonger = re.MustCompile(`^00x[0-9a-fA-F]{2}[0-9a-fA-F]+$`)
 var rxInt8 = re.MustCompile(`^0o[0-7]+$`)
 var rxInt2 = re.MustCompile((`^0b[01]+$`))
 var rxFloat = re.MustCompile(`^[0-9]+\.[0-9]*$`)
@@ -36,6 +40,7 @@ func valex(v any) *nodes.ValExpr {
 }
 
 func MakeNumField(ee []*lang.Elem) *nodes.NumField {
+	// fmt.Println("MakeNumField#0", ee[0].Text, ":", "t:", Lt.TName(ee[0].Type))
 	nums := make([]string, len(ee))
 	for i, nx := range ee {
 		nums[i] = nx.Text
@@ -150,8 +155,19 @@ func CaseVal(ee []*lang.Elem) (base.Expression, bool) {
 				val, err = strconv.ParseInt(etext[2:], 8, 64)
 			} else if rxInt2.MatchString(etext) {
 				val, err = strconv.ParseInt(etext[2:], 2, 64)
+			} else {
+				// log.Println("num case Err", etext, val, err)
+				// if len(etext) == 2 && bbPref.MatchString(etext) {
+				// 	// bytes prefix, not number
+				// 	return nil, true
+				// }
+				if len(etext) > 4 && byteLonger.MatchString(etext) {
+					// incorrest size with byte-pref 00xNNNN
+					panic(fmt.Sprintf("single value#numeric: too long number for byte value: `%s`", etext))
+				}
+				// panic(fmt.Sprintf("single value#numeric: such pattern not valid: `%s`", etext))
 			}
-			// log.Println("", etext, val, err)
+			// log.Println("num 1 case", etext, val, err)
 			if err == nil {
 				return valex(val), true
 			}

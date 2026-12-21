@@ -274,6 +274,7 @@ func listJoin(cx base.Context, inst any, args []any) (any, error) {
 }
 
 func objFunc(farg any) (base.FuncVal, error) {
+	// fmt.Printf("objFunc: agr %T, %v \n", farg, farg)
 	switch fval := farg.(type) {
 	case base.FuncVal:
 		return fval, nil
@@ -453,7 +454,7 @@ func SeqFilter(cx base.Context, src []any, farg any) ([]any, error) {
 		}
 		nr, ok := fr.V.(bool)
 		if !ok {
-			return nil, errors.Join(errors.New("error: result of func in .filter mast be bool, %T received "), err)
+			return nil, fmt.Errorf("error: result of func in .filter mast be bool, %T, %v received ", fr.V, fr.V)
 		}
 		if nr {
 			rr[oknum] = n

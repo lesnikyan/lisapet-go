@@ -187,11 +187,18 @@ ff3 = \x, y -> x + y
 
 # builtins
 
-print(123)
+print(123, 00x3f, g'Q')
 len([1,2,3])
 aa = 123
 @defined(aa)
 
+func foo(a: int, b: string)
+    r = []
+    for i <- [1 .. a]
+        r <- ~"<{i}{b}>"
+    return r
+
+foo(5, 'Hello!')
 
 # struct
 struct User name: string, age: int, status: float, frields: list

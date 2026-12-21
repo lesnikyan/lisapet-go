@@ -57,10 +57,14 @@ func LambdaId() int {
 	return id
 }
 
+func NewLambda(name string, args []base.Expression) *FuncDef {
+	return &FuncDef{Name: name, Args: args, Block: NewEmptyBlock(), IsLambda: true}
+}
+
 func (mb *LambdaExp) MakeDef() {
 	if mb.FDef == nil {
 		if mb.Args != nil {
-			fdef := NewFuncDef(fmt.Sprintf("lambda#%000000d", LambdaId()), mb.Args)
+			fdef := NewLambda(fmt.Sprintf("lambda#%000000d", LambdaId()), mb.Args)
 			fdef.Add(mb.Body)
 			mb.FDef = fdef
 		}

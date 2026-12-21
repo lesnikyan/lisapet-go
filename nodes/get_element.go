@@ -58,6 +58,8 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 			return el
 		case *objects.Enum, *Grup:
 			return el
+		case *objects.ModuleNode:
+			return el
 		default:
 			panic(fmt.Sprintf("Not a valid element found by word-lexem: %T", el))
 		}
@@ -134,20 +136,21 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 			if mval == nil {
 				panic("grup member val: is nil")
 			}
-			switch mv := mval.V.(type) {
-			case *base.Var:
-				return mv.Val
-			case *objects.Function:
-				return mv
-			case *objects.Enum:
-				return mv
-			case *base.Type:
-				return mv
-			case *Grup:
-				return mv
-			default:
-				panic(fmt.Sprintf("grup member: incorrect type %T", mval))
-			}
+			return SubspaceMemVal(mval.V)
+			// switch mv := mval.V.(type) {
+			// case *base.Var:
+			// 	return mv.Val
+			// case *objects.Function:
+			// 	return mv
+			// case *objects.Enum:
+			// 	return mv
+			// case *base.Type:
+			// 	return mv
+			// case *Grup:
+			// 	return mv
+			// default:
+			// 	panic(fmt.Sprintf("grup member: incorrect type %T", mval))
+			// }
 		case *objects.EnumMember:
 			// fmt.Printf("GetExprVal# Dot Enum mem (%s): %T, %v\n", member.Name, member, member)
 			mval := member.Get()
@@ -155,6 +158,14 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 				panic(fmt.Sprintf("enum member: no such element (%s) in enum %s ", member.Name, member.Enum.Name))
 			}
 			return mval.V
+		case *objects.ModuleMember:
+			memr := member.Get()
+			// fmt.Printf("GetExprVal# Dot. ModuleMember: %T:  %v ; %T:  %v\n", vv, vv, memr, memr)
+			if memr == nil {
+				panic("module member: not existed ")
+			}
+			memv := SubspaceMemVal(memr.V)
+			return memv
 		default:
 			// fmt.Printf("GetExprVal# Dot. def: %T:  %v ; %T:  %v\n", vv, vv, member, member)
 			var mval *base.Val
@@ -195,6 +206,20 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 	return nil
 }
 
-func GrupMemVal(elem any) any {
+func SubspaceMemVal(elem any) any {
+	switch mv := elem.(type) {
+	case *base.Var:
+		return mv.Val
+	case *objects.Function:
+		return mv
+	case *objects.Enum:
+		return mv
+	case *base.Type:
+		return mv
+	case *Grup:
+		return mv
+	default:
+		panic(fmt.Sprintf("grup|module member: incorrect type %T", elem))
+	}
 	return nil
 }

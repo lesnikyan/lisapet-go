@@ -13,12 +13,15 @@ func NewCxElem(v any) *base.ContextElem {
 var _cxGuid = 100
 
 type Context struct {
-	Id     int
-	parent *Context
-	vars   map[string]*base.Var
-	funcs  map[string]base.FuncVal
-	types  map[string]*base.Type
-	conts  map[string]base.ConstName // enum, grup
+	Id       int
+	parent   *Context
+	vars     map[string]*base.Var
+	funcs    map[string]base.FuncVal
+	types    map[string]*base.Type
+	conts    map[string]base.ConstName // enum, grup
+	modules  map[string]*ModuleNode    // for root context only
+	imported map[string]*ModuleNode    // for module context only
+	rootDir  string                    // root of modules
 
 	typeNames map[string]*base.Type
 	typeIds   map[base.TypeId]*base.Type
@@ -27,9 +30,11 @@ type Context struct {
 func (cx *Context) GetRoot() base.Context {
 	xx := cx
 	for {
+		// fmt.Printf(" cx:  get root: %T, %v .parent: %T \n", xx, xx, xx.parent)
 		if xx.parent == nil {
 			return xx
 		}
+		xx = xx.parent
 	}
 }
 
@@ -41,7 +46,19 @@ func (cx *Context) VarList() map[string]*base.Var {
 	return cx.vars
 }
 
-// add: enum, grup, ?-const
+func (cx *Context) FuncList() map[string]base.FuncVal {
+	return cx.funcs
+}
+
+func (cx *Context) TypeList() map[string]*base.Type {
+	return cx.types
+}
+
+func (cx *Context) ConstList() map[string]base.ConstName {
+	return cx.conts
+}
+
+// add: enum, grup
 func (cx *Context) AddConst(name string, elem base.ConstName) error {
 	// fmt.Printf(" >> Cx(%d).AddConst(%s) \n", cx.Id, name)
 	_, ok := cx.conts[name]
@@ -54,6 +71,11 @@ func (cx *Context) AddConst(name string, elem base.ConstName) error {
 
 func (cx *Context) AddType(tp *base.Type) {
 	cx.types[tp.Name] = tp
+	cx.typeIds[tp.Id] = tp
+}
+
+func (cx *Context) AddTypeAlias(tp *base.Type, alias string) {
+	cx.types[alias] = tp
 	cx.typeIds[tp.Id] = tp
 }
 
@@ -82,14 +104,19 @@ func (cx *Context) GetType(name string) *base.Type {
 	return nil
 }
 
-func (cx *Context) AddVar(vr *base.Var) {
-	// fmt.Printf(" >> Cx(%d).AddVar(%s) \n", cx.Id, vr.Name)
+func (cx *Context) AddVarNamed(vr *base.Var, name string) {
+	// fmt.Printf(" >> Cx(%d).AddVar(%s: %v) \n", cx.Id, name, vr.Val)
 	// fmt.Printf("o.Ctx.AddVar1 %T, %v ; const: %v, val: %v \n", vr, vr.Name, vr.Const, vr.Val)
-	if _, ok := cx.vars[vr.Name]; ok {
-		panic("ctx: attempt to add an existing var " + vr.Name)
+	if _, ok := cx.vars[name]; ok {
+		panic("ctx: attempt to add an existing var " + name)
 	}
-	cx.vars[vr.Name] = vr
+	cx.vars[name] = vr
 	// fmt.Printf("o.Ctx.AddVar2 %T, %v \n", cx.vars, cx.vars)
+
+}
+
+func (cx *Context) AddVar(vr *base.Var) {
+	cx.AddVarNamed(vr, vr.Name)
 }
 
 func (cx *Context) GetVar(name string) *base.Var {
@@ -130,9 +157,9 @@ func (cx *Context) OverloadConstr(stype *base.Type, newf base.FuncVal) error {
 	return nil
 }
 
-func (cx *Context) AddFunc(fn base.FuncVal) error {
-	// fmt.Printf("cx.AddFunc %s \n", fn.GetName())
-	fname := fn.GetName()
+func (cx *Context) AddFuncAlias(fn base.FuncVal, alias string, isImport bool) error {
+	// fmt.Printf("cx.AddFuncAlias `%s` : `%s` \n", fn.GetName(), alias)
+	fname := alias
 	var felem base.FuncVal
 	tval, ok := cx.types[fname]
 	if ok {
@@ -151,16 +178,28 @@ func (cx *Context) AddFunc(fn base.FuncVal) error {
 	fval, ok := cx.funcs[fname]
 	if ok {
 		// func already added
-		err := cx.OverloadFunc(fval, fn)
-		if err != nil {
-			return err
+		if !isImport {
+			// not importing case
+			err := cx.OverloadFunc(fval, fn)
+			if err != nil {
+				return err
+			}
+			return nil
 		}
-		return nil
+		return fmt.Errorf("same imported function name already exists")
 	} else {
 		felem = fn
 	}
 	cx.funcs[fname] = felem
 	return nil
+}
+func (cx *Context) ImportFunc(fn base.FuncVal, alias string) error {
+	return cx.AddFuncAlias(fn, alias, true)
+}
+
+func (cx *Context) AddFunc(fn base.FuncVal) error {
+	// fmt.Printf("cx.AddFunc %s \n", fn.GetName())
+	return cx.AddFuncAlias(fn, fn.GetName(), false)
 }
 
 func (cx *Context) GetFunc(name string) base.FuncVal {
@@ -206,8 +245,14 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		// tt, tk := curCx.types[name]
 		// bb, bk := curCx.funcs[name]
 		// fmt.Printf("GetElem: func: name=%s, obj: %T, %v ; ok= %v \n", name, bb, bb, bk)
-
 		// fmt.Printf("cx.GetEl#2 <%s> vars(%v, %v ) typs(%v, %v )  funcs(%v, %v )\n", name, aa, ak, tt, tk, bb, bk)
+		// aa, ak := curCx.vars[name]
+		// fmt.Printf("GetElem: var: name=%s, obj: %T, %v ; ok= %v \n", name, aa, aa, ak)
+		// fmt.Printf("GetElem: func name=%s, obj: %T, %v ; ok= %v \n", name, bb, bb, bk)
+		// mm, mk := curCx.imported[name]
+		// fmt.Printf("GetElem: module: name=%s, obj: %T, %v ; ok= %v \n", name, mm, mm, mk)
+
+		// local
 		var ok bool
 		vr, ok := curCx.vars[name]
 		if ok {
@@ -225,6 +270,14 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		if ok {
 			return NewCxElem(fn)
 		}
+
+		// imported
+		if cx.imported != nil {
+			if md, ok := cx.imported[name]; ok {
+				return NewCxElem(md)
+			}
+		}
+
 		curCx = curCx.parent
 	}
 	return nil
@@ -260,6 +313,51 @@ func (cx *Context) DeleteElem(name string) error {
 	return fmt.Errorf("Name `%s` not found in context", name)
 }
 
+// add importing module
+func (cx *Context) ImportModule(module base.Module, alias string) error {
+	// fmt.Printf("import module `%s`\n", module.GetName())
+	mod, ok := module.(*ModuleNode)
+	if !ok {
+		return fmt.Errorf("context error: trying to import not a module")
+	}
+	importPath := mod.Name
+	skey := importPath
+	if alias != "" {
+		skey = alias
+	}
+	cx.imported[skey] = mod
+	return nil
+}
+
+func (cx *Context) AddModule(mod base.Module) error {
+	if cx.modules == nil {
+		return fmt.Errorf("add module: not a root context")
+	}
+	name := mod.GetName()
+	if _, ok := cx.modules[name]; ok {
+		return fmt.Errorf("add module: module `%s` already loaded", name)
+	}
+	modn, ok := mod.(*ModuleNode)
+	if !ok {
+		return fmt.Errorf("context error: trying to import not a module")
+	}
+	cx.modules[name] = modn
+	// fmt.Printf("added module `%s`\n", name)
+	return nil
+}
+
+func (cx *Context) GetModule(name string) *base.ContextElem {
+	// should be root context
+	// fmt.Printf("get module `%s`\n", name)
+	if len(cx.modules) == 0 {
+		return nil
+	}
+	if mod, ok := cx.modules[name]; ok {
+		return NewCxElem(mod)
+	}
+	return nil
+}
+
 func NewContext(parent base.Context) *Context {
 	octx, ok := parent.(*Context)
 	if !ok {
@@ -275,4 +373,16 @@ func NewContext(parent base.Context) *Context {
 	typeIds := map[base.TypeId]*base.Type{}
 	c := Context{parent: octx, vars: varMap, funcs: funMap, types: typeMap, conts: conts, typeIds: typeIds, Id: guid}
 	return &c
+}
+
+func NewModuleContext(name string, parent base.Context) *Context {
+	cx := NewContext(parent)
+	cx.imported = map[string]*ModuleNode{}
+	return cx
+}
+
+func NewRootContext(parent base.Context) *Context {
+	cx := NewContext(parent)
+	cx.modules = map[string]*ModuleNode{}
+	return cx
 }

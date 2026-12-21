@@ -32,6 +32,10 @@ type Type struct {
 	Mix       *MixedType // contains mixed types
 }
 
+func (tp *Type) GetName() string {
+	return tp.Name
+}
+
 func (tp *Type) GetMethods() []FuncVal {
 	mm := []FuncVal{}
 	for _, fn := range tp.Methods {

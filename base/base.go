@@ -8,6 +8,14 @@ type Var struct {
 	Const      bool
 }
 
+func (vr *Var) GetName() string {
+	return vr.Name
+}
+
+type Named interface {
+	GetName() string
+}
+
 type Val struct {
 	V any
 }
@@ -27,10 +35,14 @@ type Pair [2]any
 
 type Context interface {
 	AddVar(vr *Var)
+	AddVarNamed(vr *Var, name string)
 	GetVar(name string) *Var
 	VarList() map[string]*Var
 	AddFunc(fn FuncVal) error
+	AddFuncAlias(fn FuncVal, alias string, isImport bool) error
+	ImportFunc(fn FuncVal, alias string) error
 	AddType(tp *Type)
+	AddTypeAlias(tp *Type, alias string)
 	GetType(name string) *Type
 	GetTypeById(id TypeId) *Type
 	GetElem(name string) *ContextElem
@@ -39,6 +51,8 @@ type Context interface {
 	SubContext() Context
 	GetRoot() Context
 	AddConst(name string, elem ConstName) error
+	ImportModule(module Module, alias string) error
+	GetModule(name string) *ContextElem
 }
 
 type ContextElem struct {
@@ -65,6 +79,7 @@ type Block interface {
 	Get() *Val
 	Add(sub Expression)
 	IsParent() bool
+	// First() Expression
 }
 
 type FuncVal interface {
@@ -111,4 +126,10 @@ type ConstName interface {
 	HasElem(name string) bool
 	GetElem(name string) *Val
 	GetName() string
+}
+
+type Module interface {
+	GetName() string
+	Context() Context
+	Add(sub Expression)
 }

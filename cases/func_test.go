@@ -29,8 +29,7 @@ ok 13.3 overload callable constructor
 ok 15. auto result from if-else
 ok 9. return from: match-case
 ok 16. mocked print
-
-17. match returning result.
+ok 17. match returning result.
 
 */
 
