@@ -230,4 +230,11 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
 - --12 Mock builtin print for tests  
 - --13 result of match block (if match is a last sub in block|function)  
 - --15 Highlighting lisapet syntax. Added repo. Done basic things: https://github.com/lesnikyan/lisapet_syntax  
-- -- Added module importing.  
+- --18 Added loading of modules into root context.  
+- --21 Added `import` instruction  
+        Simple import `import modName`  
+        Import by path (now just loaded path, not filesystem) `import mod.sub1.sub2`  
+        Alias of module `import mod.sub1.sub2 aliasName`  
+        Import sub elements from module (var, const, func, type, enum, grup) `import mod > foo, name, TypeX `  
+        Fields aliases `import mod > foo f1, bar f2`  
+        Import All names `import mod > * `  

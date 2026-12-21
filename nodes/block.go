@@ -122,6 +122,9 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 				return nil
 			}
 			hasRes = true
+		case *ImportExpr:
+			hasRes = false
+			// fmt.Printf("Bl.Do# import: %T, %v\n", exp, exp)
 		default:
 			// fmt.Printf("Bl.Do# defl: %T, %v\n", exp, exp)
 			hasRes = true

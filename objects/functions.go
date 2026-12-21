@@ -34,6 +34,7 @@ type Function struct {
 	dfnArgs []base.Expression
 	// Args    []*ArgExp
 	mtInst *ArgExp // obj instance for method
+	Lambda bool
 
 	// Block  *BlockExpr
 	Block  FSubBlock

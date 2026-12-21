@@ -70,7 +70,17 @@ Info.
 
 #### Last updates.  
 
-- Added importing of modules.  
+- --18 Added loading of modules into root context.  
+- --21 Added `import` instruction  
+        Simple import `import modName`  
+        Import by path (now just loaded path, not filesystem) `import mod.sub1.sub2`  
+        Alias of module `import mod.sub1.sub2 aliasName`  
+        Import sub elements from module (var, const, func, type, enum, grup) `import mod > foo, name, TypeX `  
+        Fields aliases `import mod > foo f1, bar f2`  
+        Import All names `import mod > * `  
+    Some fixes | alerts  
+
+
 - Prev updates > [in raw _log](RAW_LOG.md)  
 
 
@@ -78,6 +88,8 @@ Info.
 #### next TODO:  
 - modules  
 - import  
+- `todo` instruction, doing nothing like `pass` in python, 
+    any text after it will be ignored like a comment:  `todo [...any text ...]`  
 - CLI code runner with pre-imported files  
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - command of parallel execution **run** and **channels** `x <- ch`   
@@ -106,19 +118,6 @@ Info.
 - reassign const
 
 
-TO think:  
-- serialize context for next usage  
-- serialize tree for next run  
-- serialize running tree with pre-computed context, for next run from stopped point  
-(own binary format (sounds bad), json, protobuf (maybe both))  
-- `~""` not sure we need real `~` operator for apply it on any string value.  
-extra options:  
-console editor with highlighting  
-js-editor with highlighting  
-WASM runner of go-iterpreter for browser    
-TODO: think about refactor from covered list comprehention to special code object 'string comprehension'
-
-
 
 BUGS:  
 - math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.  
@@ -131,6 +130,26 @@ BUGS:
     2) add intermid operator-sequences, then split on real operators:  
         '(::' >> '(' '::' /// `:::` >> ':', '::' 
     3) remove `(:`, make `(:` from sequence `(`, `:` 
+    4) highlighting in commented lines still is defined as LP syntax, should not
+
+
+TO think:  
+- serialize context for next usage  
+- serialize tree for next run  
+- serialize running tree with pre-computed context, for next run from stopped point  
+(own binary format (sounds bad), json, protobuf (maybe both))  
+- `~""` not sure we need real `~` operator for apply it on any string value.  
+extra options:  
+console editor with highlighting  
+js-editor with highlighting  
+WASM runner of go-iterpreter for browser    
+DONE: think about refactor from covered list comprehention to special code object 'string comprehension'
+new project: Samokat
+    shortened LP with its own VM
+    less syntax base.
+    VM-like angine instead of executable tree
+    or hibrid with VM and tree of instruction / context
+    solution: make LP-tree, convert tree to byte-codes, execute in VM
 
 
 Naming fun )))    

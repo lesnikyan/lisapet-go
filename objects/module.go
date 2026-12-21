@@ -25,7 +25,7 @@ func (md *ModuleNode) GetName() string {
 	return md.Name
 }
 
-func (md *ModuleNode) Context() *Context {
+func (md *ModuleNode) Context() base.Context {
 	return md.cx
 }
 

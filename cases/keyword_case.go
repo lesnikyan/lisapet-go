@@ -3,6 +3,8 @@ package cases
 import (
 	"errors"
 	"fmt"
+	"regexp"
+	"slices"
 
 	"github.com/lesnikyan/lisapet-go/base"
 	"github.com/lesnikyan/lisapet-go/lang"
@@ -31,6 +33,169 @@ const (
 // func CaseIf(tree *LineTree) (base.Expression, error) {
 // 	return nil, nil
 // }
+
+var _importFldsOpers = []string{",", "*"}
+var _aliasNameRule = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
+
+// import mod.name
+// import mod.name mod_alias
+// import mod.name > foo, bar
+// import mod.name > *
+// import mod.name > foo foo_alias, bar bar_alias
+func CaseImport(elems []*lang.Elem, ltree *LineTree) (*SplitState, error) {
+	// import has different syntax than other code, so tree splitter not applicable here
+	elen := len(elems)
+	nid := 1 // next index
+	for i := 0; i < elen; i++ {
+		el := elems[i]
+		if el.Type == Lt.Space {
+			continue
+		} else if el.Type == Lt.Word {
+			if el.Text != "import" {
+				return nil, fmt.Errorf("bad lexem of name of import: type:%s, text: `%s` ", Lt.TName(el.Type), el.Text)
+			}
+			nid = i + 1
+			// println(" ---- import#loop1: break", nid, el.Text)
+			break
+		}
+	}
+
+	path := []string{}
+	modAlias := ""
+	endPath := false
+	// i := nid
+L:
+	for i := nid; i < elen; i++ {
+		el := elems[i]
+		if el.Type == Lt.Space {
+			if len(path) == 0 {
+				continue
+			} else {
+				// start alias
+				endPath = true
+				continue
+			}
+		}
+		switch el.Type {
+		case Lt.Oper:
+			if el.Text == ">" {
+				nid = i + 1
+				// println(" ---- import#loop2: break", nid, el.Text)
+				break L
+			}
+			if el.Text != "." {
+				return nil, fmt.Errorf("import case: incorrect `%s` in import expression", el.Text)
+			}
+			// dot oper, skip
+			path = append(path, el.Text)
+		case Lt.Word:
+			if endPath {
+				if modAlias != "" {
+					return nil, fmt.Errorf("import case: too many words in module alias")
+				}
+				if !_aliasNameRule.MatchString(el.Text) {
+					return nil, fmt.Errorf("import case: bad alias name `%s`", el.Text)
+				}
+				modAlias = el.Text
+				nid = i + 1
+				// println(" ---- import#loop2: break", nid, el.Text)
+				break
+			}
+			nid = i
+			path = append(path, el.Text)
+		}
+		// i++
+	}
+	// nid is last path elem
+	nid++
+	subs := [][2]string{}
+	sid := 0
+	sub := [2]string{"", ""}
+	// i = nid
+	for i := nid; i < elen; i++ {
+		el := elems[i]
+		switch el.Type {
+		case Lt.Space:
+			continue
+		case Lt.Oper:
+			// "," "*" is valid
+			if !slices.Contains(_importFldsOpers, el.Text) {
+				return nil, fmt.Errorf("import case: incorrect `%s` in import: sub elems", el.Text)
+			}
+			if el.Text == "*" {
+				// import all
+				if sid != 0 {
+					return nil, fmt.Errorf("import case: bad subs order with `*` pattern")
+				}
+				sub[0] = el.Text
+			}
+			subs = append(subs, sub)
+			sid = 0
+			sub = [2]string{"", ""}
+		case Lt.Word:
+			if sid > 1 {
+				return nil, fmt.Errorf("import case: too many elems in subs part")
+			}
+			sub[sid] = el.Text
+			sid++
+		}
+		// i++
+	}
+	if sid > 0 {
+		subs = append(subs, sub)
+	}
+	// substr := make([]string, len(subs))
+	// for i, s := range subs {
+	// 	substr[i] = strings.Join(s[:], " ")
+	// }
+	// fmt.Printf("path: `%s` ; alias: `%s` \n", strings.Join(path, ""), modAlias)
+	// fmt.Printf("subs: %s \n", strings.Join(substr, ","))
+	subNames := make([]*nodes.Alias, len(subs))
+	if len(subs) > 0 {
+		for i, sub := range subs {
+			subNames[i] = &nodes.Alias{Name: sub[0], Alias: sub[1]}
+		}
+
+	}
+	expr := &nodes.ImportExpr{Path: path, Alias: modAlias, Subs: subNames}
+
+	return &SplitState{Expr: expr, Done: true}, nil
+}
+
+func CaseEnumDef(elems []*lang.Elem, ltree *LineTree) (*SplitState, error) {
+	elems = SkipSpaces(elems)
+	eln := elems[1]
+	if eln.Type != Lt.Word {
+		return nil, fmt.Errorf("bad lexem of name of enum: %s: %s ", Lt.TName(eln.Type), eln.Text)
+	}
+	name := eln.Text
+	ltree.ExprContext = base.TypeEnum
+	subs := []base.Expression{} // if block enum subs can be empty
+	enTree, err := Line2tree(elems[2:], ltree)
+	if err != nil {
+		return nil, err
+	}
+	subNode := enTree.Tree
+	// PrintONode(subNode, 0)
+	if subNode.rightNode != nil || len(subNode.rightElems) > 0 {
+		subExp, ok := OperSub(subNode.rightNode, subNode.rightElems)
+		// fmt.Printf(" enum subExp: %T , ok=%v\n", subExp, ok)
+		if !ok {
+			return nil, fmt.Errorf("enum: subs elems error")
+		}
+		switch sx := subExp.(type) {
+		case *nodes.SequenceComma:
+			// if more then 1 elem
+			subs = sx.Subs
+		case *nodes.VarExpr, *nodes.OperAssign:
+			// Var, Assign
+			subs = []base.Expression{sx}
+		}
+	}
+
+	expr := nodes.NewEnumDef(name, subs)
+	return &SplitState{Expr: expr, Done: true}, nil
+}
 
 func CaseFunc(elems []*lang.Elem, kwRoot *LineTree) (*SplitState, error) {
 	elems = SkipSpaces(elems)
@@ -471,42 +636,8 @@ func KWordExp(elems []*lang.Elem, prevTree *LineTree) (*SplitState, error) {
 		exp := nodes.NewGrupDef(name)
 		return &SplitState{Expr: exp, Done: true}, nil
 	case kImport:
+		return CaseImport(elems, kwRoot)
 	case kRun:
 	}
 	return nil, errors.New("keyword not found")
-}
-
-func CaseEnumDef(elems []*lang.Elem, ltree *LineTree) (*SplitState, error) {
-	elems = SkipSpaces(elems)
-	eln := elems[1]
-	if eln.Type != Lt.Word {
-		return nil, fmt.Errorf("bad lexem of name of enum: %s: %s ", Lt.TName(eln.Type), eln.Text)
-	}
-	name := eln.Text
-	ltree.ExprContext = base.TypeEnum
-	subs := []base.Expression{} // if block enum subs can be empty
-	enTree, err := Line2tree(elems[2:], ltree)
-	if err != nil {
-		return nil, err
-	}
-	subNode := enTree.Tree
-	// PrintONode(subNode, 0)
-	if subNode.rightNode != nil || len(subNode.rightElems) > 0 {
-		subExp, ok := OperSub(subNode.rightNode, subNode.rightElems)
-		// fmt.Printf(" enum subExp: %T , ok=%v\n", subExp, ok)
-		if !ok {
-			return nil, fmt.Errorf("enum: subs elems error")
-		}
-		switch sx := subExp.(type) {
-		case *nodes.SequenceComma:
-			// if more then 1 elem
-			subs = sx.Subs
-		case *nodes.VarExpr, *nodes.OperAssign:
-			// Var, Assign
-			subs = []base.Expression{sx}
-		}
-	}
-
-	expr := nodes.NewEnumDef(name, subs)
-	return &SplitState{Expr: expr, Done: true}, nil
 }

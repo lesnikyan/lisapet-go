@@ -68,6 +68,8 @@ func TestSpeedPrimeCount100(t *testing.T) {
 }
 
 /*
+TestSpeedPrimeCount100
+
 n=100
 Speed-Prime1 by 100-nums, LP  run: 0.119737 sec
 Speed-Prime2 by 100-nums, go  run: 0.001024 sec
@@ -162,8 +164,8 @@ func TestSpeedLoop1Million01(t *testing.T) {
 	dt14 := t14.Sub(t13).Seconds()
 	fmt.Printf("Speed3 by %d-iters go-set  run:  %.06f sec \n", r, dt14)
 
-	// results 2026-09-19
 	/*
+		TestSpeedLoop1Million01
 		python console:
 		# comprehension expression
 		>>> t1 = time.time(); x=[0 for i in range(1000000)]; t2 = time.time(); print("%.06f" % (t2 - t1))
@@ -178,19 +180,19 @@ func TestSpeedLoop1Million01(t *testing.T) {
 		-----------------------------------  0.030977
 
 		this test:
-			Speed0 LP-code       parse and load: 0.000000 sec
+			Speed0 LP-code        parse and load: 0.000000 sec
 			Speed1 by 1000000-iters, LP [;;] run: 0.197387 sec
 			Speed1 by 1000000-iters, LP for run:  0.642253 sec
-			Speed1 by 1000000-iters, LP for run:  0.404300 sec *
-			Speed2 by 1000000-iters go-appnd run: 0.006983 sec
+			Speed1 by 1000000-iters, LP for run:  0.404300 sec * `false` instead of operator
+			Speed2 by 1000000-iters go-apnd run:  0.006983 sec
 			Speed3 by 1000000-iters go-set  run:  0.002010 sec
 
 			python1: 0.06  : x3 of LP1, x10 of LP2, x6.25 of L3
 			python2: 0.03
 			LP1    : 0.2  : we here, list comprehension
 			LP2    : 0.64 : for-loop with assignment
-			LP2    : 0.40 : for-loop with no operators
-			go-appnd: 0.006 : x30 of LP
+			LP3    : 0.40 : for-loop with no operators
+			go-appnd: 0.006 : x30 of LP comprehension
 			go-index: 0.001 : x200 %-)
 	*/
 }

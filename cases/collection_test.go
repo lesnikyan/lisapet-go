@@ -23,7 +23,7 @@ ok 5. triple dots in colelction [nn...]
 ok 5.1 triple dots maybe: [some(1)...] >> [1]; [none...] >> []
 ok 5.2 triple dots for dicts {dd...}
 
-BUG: (1 2 3)
+BUG: (1 2 3) // ??? what is? %)
 
 
 */
@@ -147,6 +147,29 @@ func TestFilterMethod(t *testing.T) {
 		dd = dict(aa=1, bbb=2, cc=13, ddddd=4, eee=15, ffffff=6, g=7)
 		r = dd.filter(check)
 		`, "r", adk(dk{"ddddd": 4, "ffffff": 6, "g": 7})},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+func TestBytesPref(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{`
+		r = 0x[f]
+		`, "r", Bytes{0xf}},
+		{`
+		r = 0b[1]
+		`, "r", Bytes{1}},
+		{`
+		r = 0d[9]
+		`, "r", Bytes{9}},
+		{`
+		r = 0o[7]
+		`, "r", Bytes{7}},
 	}
 	for i, tt := range tdata {
 		RunTCodeVarExp(t, i, tt)
