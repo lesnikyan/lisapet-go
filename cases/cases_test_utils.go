@@ -359,7 +359,7 @@ func RunTCodeWContext(t *testing.T, i int, tt *TTst, ctx *obb.Context) {
 	t.Run(fmt.Sprintf("Test.Cx, %d) %s >>", i, TrunkString(tt.src)), func(t2 *testing.T) {
 		block, err := LoadTestCode(tt.src[1:], ctx)
 		assert.Nil(t, err)
-		t.Log("--- --- --- Do ...")
+		// t.Log("--- --- --- Do ...")
 		terr := block.Do(ctx)
 		if terr != nil {
 			assert.Fail(t2, terr.Error())

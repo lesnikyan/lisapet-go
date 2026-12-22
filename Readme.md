@@ -70,7 +70,6 @@ Info.
 
 #### Last updates.  
 
-- --18 Added loading of modules into root context.  
 - --21 Added `import` instruction  
         Simple import `import modName`  
         Import by path (now just loaded path, not filesystem) `import mod.sub1.sub2`  
@@ -78,22 +77,22 @@ Info.
         Import sub elements from module (var, const, func, type, enum, grup) `import mod > foo, name, TypeX `  
         Fields aliases `import mod > foo f1, bar f2`  
         Import All names `import mod > * `  
-    Some fixes | alerts  
+- --22 Implemented `import` of module from local file for tests   
 
 
-- Prev updates > [in raw _log](RAW_LOG.md)  
+- Previous updates here -> [in raw _log](RAW_LOG.md)  
 
 
 
 #### next TODO:  
-- modules  
-- import  
-- `todo` instruction, doing nothing like `pass` in python, 
+- CLI code runner with pre-imported modules  
+- `todo` instruction, doing nothing like `pass` in python,  
     any text after it will be ignored like a comment:  `todo [...any text ...]`  
-- CLI code runner with pre-imported files  
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
-- command of parallel execution **run** and **channels** `x <- ch`   
-- complex numbers: (1.5i + 2) | complex(1.5, 2)
+- command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
+- complex numbers: (2.0 + 1.5i) | complex(2, 1.5)
+- Long arithmetics (longer than int64) like `1111111111222222222233333333334444444444555555555 / 1.0002`  
+- try to use Val{} instead of &Val{} / NewVal(), do speed test  
 
 - simple colsole editor:  
     go run . -w (--write)
@@ -115,7 +114,10 @@ Info.
 
 
 #### TODO: test of errors:
-- reassign const
+- reassign const  
+- redeclaration of struct, enum, grup  
+- redeclaration of builtin func, type  
+
 
 
 
@@ -130,7 +132,7 @@ BUGS:
     2) add intermid operator-sequences, then split on real operators:  
         '(::' >> '(' '::' /// `:::` >> ':', '::' 
     3) remove `(:`, make `(:` from sequence `(`, `:` 
-    4) highlighting in commented lines still is defined as LP syntax, should not
+    4) highlighting in commented lines still are defined as an LP syntax, should not
 
 
 TO think:  

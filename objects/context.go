@@ -240,6 +240,7 @@ func (curCx *Context) GetLvlElem(name string) *base.ContextElem {
 func (cx *Context) GetElem(name string) *base.ContextElem {
 	curCx := cx
 	for curCx != nil {
+		// fmt.Printf("cx.GetEl#0 Id: %d, name: `%s`\n", cx.Id, name)
 		// fmt.Printf("cx.GetEl#1 vars(%T, %v ) funcs(%T, %v )\n", cx.vars, len(cx.vars), cx.funcs, len(cx.funcs))
 		// aa, ak := curCx.vars[name]
 		// tt, tk := curCx.types[name]

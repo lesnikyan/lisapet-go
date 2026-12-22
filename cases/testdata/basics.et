@@ -1,0 +1,46 @@
+# basic elements for importing test
+
+modName = 'basics'
+
+numA = 12345
+numB = 0xfab1
+byte1 = 00xf5
+
+func foo(x : int)
+    x * 101
+
+func bar(a, b)
+    a * b
+
+struct A1
+    a: int
+    b: float
+    s: string
+
+func st:A1 foo(x: int)
+    st.a * x
+
+func st:A1 bar(x:int, y:float)
+    return (st.a * x, st.b * y)
+
+func getNd()
+    Nums.d
+
+enum Nums
+    a = 1
+    b = 10
+    c = 100
+    d = 5001
+
+grup G2
+    num = 335
+    
+    func sum(a, b)
+        a + b
+    
+    struct B
+        name: string
+        num: int
+    
+    func st:B info()
+        ~'B({st.name}, {st.num})'

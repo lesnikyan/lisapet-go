@@ -50,11 +50,11 @@ func FileContent(file string) (string, error) {
 	// println(fstat)
 	fsize := fstat.Size()
 	if err != nil {
-		fmt.Errorf("can't open file %s", file)
+		return "", fmt.Errorf("can't open file %s", file)
 	}
 	defer func() {
 		if err := cf.Close(); err != nil {
-			fmt.Errorf("close file error: %s", err.Error())
+			fmt.Printf("cli: close file error: %s \n", err.Error())
 		}
 	}()
 

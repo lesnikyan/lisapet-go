@@ -238,3 +238,4 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
         Import sub elements from module (var, const, func, type, enum, grup) `import mod > foo, name, TypeX `  
         Fields aliases `import mod > foo f1, bar f2`  
         Import All names `import mod > * `  
+- --22 Implemented `import` of module from local file for tests   
