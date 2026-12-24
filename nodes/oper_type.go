@@ -157,6 +157,7 @@ func MixedSubs(expr *OperBin, cx base.Context) (*base.MixedType, error) {
 				return nil, err
 			}
 			ntype := cx.GetType(tupx.name)
+			// fmt.Println("sub type: ", tupx.name, ntype)
 			if ntype == nil {
 				return nil, fmt.Errorf("sub type: can't find type: ")
 			}

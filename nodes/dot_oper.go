@@ -147,7 +147,7 @@ func (op *OperDot) Do(cx base.Context) error {
 	default:
 		tInf := objects.TypeByVal(obj)
 		if tInf.Id == base.TypeUndefined {
-			return fmt.Errorf("Undefined type of instance in access to member: %T", obj)
+			return fmt.Errorf("DotOper: Undefined type of instance in access to member: %T", obj)
 		}
 		tp := cx.GetType(tInf.Name)
 

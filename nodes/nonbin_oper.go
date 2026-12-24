@@ -28,8 +28,10 @@ func (op *OperTern) Get() *base.Val {
 
 func (op *OperTern) Do(cx base.Context) error {
 	// fmt.Printf("OperTern.Do#0: oper:%v (%T:%v) (%T:%v) \n	", op.Oper, op.left, op.left, op.right, op.right)
-	op.left.Do(cx)
-
+	err := op.left.Do(cx)
+	if err != nil {
+		return err
+	}
 	lvv := GetExprVal(op.left, cx)
 	cond, ok := lvv.(bool)
 	if !ok {
@@ -47,7 +49,7 @@ func (op *OperTern) Do(cx base.Context) error {
 	} else {
 		valEx = colp.Right
 	}
-	err := valEx.Do(cx)
+	err = valEx.Do(cx)
 	if err != nil {
 		return errors.Join(fmt.Errorf("oper ternary: val expr error"), err)
 	}

@@ -107,8 +107,14 @@ func (op *OperBin) Do(cx base.Context) error {
 		return nil
 	}
 	// fmt.Printf("OperBin.Do#0: oper:%v (%T:%v) (%T:%v) \n	", op.Oper, op.left, op.left, op.right, op.right)
-	op.left.Do(cx)
-	op.right.Do(cx)
+	err := op.left.Do(cx)
+	if err != nil {
+		return err
+	}
+	err = op.right.Do(cx)
+	if err != nil {
+		return err
+	}
 	// lop := op.left.Get()
 	lvv := GetExprVal(op.left, cx)
 	// rop := op.right.Get()
@@ -164,6 +170,9 @@ func ApplyOper(left any, right any, oper Opid) (any, error) {
 		res, ok = binOperRegexp(oper, val, right)
 	case base.FuncVal:
 		return binOperFunc(oper, val, right)
+		// case *base.Type:
+		// 	panic("Type oper")
+		// return binOperType(oper, val, right)
 	}
 	if !ok {
 		return nil, fmt.Errorf("Error in applying of bin oper: L(%T) <%s> R(%T) ", left, OperByIndex(oper), right)
@@ -227,8 +236,16 @@ func (op *OperIn) Get() *base.Val {
 
 func (op *OperIn) Do(cx base.Context) error {
 	// fmt.Printf("OperIn.Do#0: oper:%v (%T:%v) (%T:%v) \n	", op.Oper, op.left, op.left, op.right, op.right)
-	op.left.Do(cx)
-	op.right.Do(cx)
+	// op.left.Do(cx)
+	// op.right.Do(cx)
+	err := op.left.Do(cx)
+	if err != nil {
+		return err
+	}
+	err = op.right.Do(cx)
+	if err != nil {
+		return err
+	}
 	// lop := op.left.Get()
 	lvv := GetExprVal(op.left, cx)
 	// rop := op.right.Get()
@@ -292,10 +309,14 @@ func (op *OperType) Get() *base.Val {
 // var val = base.NewVal
 
 func ExprGetType(ex base.Expression, cx base.Context) (*base.Type, error) {
-	ex.Do(cx)
+
 	var rtype *base.Type
 	switch rvar := ex.(type) {
 	case *VarExpr:
+		err := ex.Do(cx)
+		if err != nil {
+			return nil, err
+		}
 		tname := rvar.GetName()
 		rtype = cx.GetType(tname)
 		// fmt.Printf(" -- # -- %T, %v  type: %v\n", rvar, rvar.GetName(), rtype)
@@ -304,6 +325,10 @@ func ExprGetType(ex base.Expression, cx base.Context) (*base.Type, error) {
 		}
 		return rtype, nil
 	case *ValExpr:
+		err := ex.Do(cx)
+		if err != nil {
+			return nil, err
+		}
 		// fmt.Printf(" -- # -- %T, %v\n", rvar, rvar.Val)
 		v := rvar.Get()
 		if v == nil {
@@ -338,23 +363,31 @@ func ExprGetType(ex base.Expression, cx base.Context) (*base.Type, error) {
 
 func (op *OperType) Do(cx base.Context) error {
 	// fmt.Printf("OperType.Do#0: oper :: (%T:%v) (%T:%v) \n", op.left, op.left, op.right, op.right)
-	op.left.Do(cx)
-	op.right.Do(cx)
+	// op.left.Do(cx)
+	// op.right.Do(cx)
 	// lop := op.left.Get()
+	err := op.left.Do(cx)
+	if err != nil {
+		return err
+	}
 	lvv := GetExprVal(op.left, cx)
 	var rtype *base.Type
-	switch rvar := op.right.(type) {
+	switch rexp := op.right.(type) {
 	case *VarExpr:
-		tname := rvar.GetName()
+		tname := rexp.GetName()
 		rtype = cx.GetType(tname)
 		if rtype == nil {
 			return fmt.Errorf("Error in OperType: type `%s` not found ", tname)
 		}
 	case *ValExpr:
 		// fmt.Printf(" -- # -- %T, %v\n", rvar, rvar.Val)
-		v := rvar.Get()
+		err := rexp.Do(cx)
+		if err != nil {
+			return err
+		}
+		v := rexp.Get()
 		if v == nil {
-			return fmt.Errorf("Error in OperType: bad type val: %T ", rvar)
+			return fmt.Errorf("Error in OperType: bad type val: %T ", rexp)
 		}
 		switch v.V.(type) {
 		case *obb.Null:
@@ -362,17 +395,12 @@ func (op *OperType) Do(cx base.Context) error {
 		}
 	// case *MixedTypeExpr:
 	case *OperBin:
-		mt, err := MixedSubs(rvar, cx)
+		mt, err := MixedSubs(rexp, cx)
 		if err != nil {
 			// fmt.Println("OperColon.R mixwed error", err, mt)
 			return err
 		}
-		// fmt.Printf(" -- # -- %T, %v\n", mt, mt)
-		// rtype = &base.Type{Id: base.TypeMixed, Mix: mt}
-		// err := rvar.Do(cx)
-		// if err != nil {
-		// 	return err
-		// }
+
 		res, err := CheckTypeEqual(lvv, mt)
 		if err != nil {
 			return err

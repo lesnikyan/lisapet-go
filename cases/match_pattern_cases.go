@@ -58,7 +58,10 @@ func ValOperPattern(expr base.Expression) (nodes.MatchPattern, error) {
 	case *nodes.ValExpr:
 		return SimplePattern(expr)
 	case *nodes.UnaryLeft:
-		pex.Do(nil)
+		err := pex.Do(nil)
+		if err != nil {
+			return nil, err
+		}
 		switch pex.Oper.Id {
 		case nodes.OpMinus:
 			val := nodes.GetExprVal(pex, nil)
@@ -368,6 +371,7 @@ func ProcMatchPattern(rNode *OperNode, elems []*lang.Elem) (nodes.MatchPattern, 
 		// println("oper ::")
 		// PrintONode(rNode, 0)
 		expr, ok := OperSub(rNode.rightNode, rNode.rightElems)
+		// expr = &nodes.OperType{}
 		// fmt.Printf(" :: %T \n", expr)
 		if !ok {
 			return nil, fmt.Errorf("Bad right sub expr in :: oper")

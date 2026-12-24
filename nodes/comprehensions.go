@@ -41,7 +41,10 @@ func (gn *GenLoop) DoSub(cx base.Context, post base.Expression) error {
 			return err
 		}
 		if gn.Guard != nil {
-			gn.Guard.Do(cx)
+			err := gn.Guard.Do(cx)
+			if err != nil {
+				return err
+			}
 			gres := GetExprVal(gn.Guard, nil)
 			gv, ok := gres.(bool)
 			if !ok {
@@ -254,7 +257,10 @@ func (cm *DictComprh) Do(cx base.Context) error {
 	rr := map[any]any{}
 	post := &GenResMap{Exp: cm.ResEx, res: rr}
 	cm.LoopNode.rex = post
-	cm.LoopNode.Do(inCx)
+	err := cm.LoopNode.Do(inCx)
+	if err != nil {
+		return err
+	}
 	// Run ResEx in the each iter of last sub loop
 	rr = post.res
 	cm.res = objects.NewDictVal(rr)

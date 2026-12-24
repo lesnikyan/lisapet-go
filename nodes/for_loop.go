@@ -236,10 +236,12 @@ func (nd *ForSourceNode) Do(cx base.Context) error {
 
 	inCx := objects.NewContext(cx)
 	// Init
-	nd.Init(inCx)
-
+	err := nd.Init(inCx)
+	if err != nil {
+		return err
+	}
 	// Loop
-	err := nd.Loop((inCx))
+	err = nd.Loop((inCx))
 	if err != nil {
 		return err
 	}

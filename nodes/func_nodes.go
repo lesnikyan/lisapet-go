@@ -240,7 +240,10 @@ func (fc *FuncCall) DoArgs(cx base.Context) (*ArgSet, error) {
 			if nmExp.Left == nil {
 				panic("func call, expanding arg: nil object ")
 			}
-			nmExp.Left.Do(cx)
+			err := nmExp.Left.Do(cx)
+			if err != nil {
+				return nil, err
+			}
 			lval := GetExprVal(nmExp.Left, nil)
 			// fmt.Printf("FunCall (Args4): L-exp:(%T, %v) lval: %v ?nil: %v \n", nmExp.Left, nmExp.Left, lval, lval)
 			var src []any

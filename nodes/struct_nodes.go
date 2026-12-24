@@ -179,7 +179,10 @@ func (se *StructConstr) Do(cx base.Context) error {
 	case *VarExpr:
 		tel = cx.GetType(tex.GetName())
 	case *OperDot:
-		tex.Do(cx)
+		err := tex.Do(cx)
+		if err != nil {
+			return err
+		}
 		tval := GetExprVal(tex, nil)
 		ttype, ok := tval.(*base.Type)
 		if !ok {
@@ -212,7 +215,10 @@ func (se *StructConstr) Do(cx base.Context) error {
 			return fmt.Errorf("struct constr: bad field name expr: %T", arg.Left)
 		}
 		arn := nexp.GetName()
-		arg.Right.Do(cx)
+		err := arg.Right.Do(cx)
+		if err != nil {
+			return err
+		}
 		rv := GetExprVal(arg.Right, nil)
 		if rv == nil {
 			// no val
