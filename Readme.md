@@ -71,7 +71,7 @@ Info.
 #### Last updates.  
 
 - --22 Implemented `import` of module from local file for tests   
-- --23 Implemented import on-fly for CLI usage.  
+- --24 Implemented import on-fly for CLI usage.  
 ```
 >go build -o lp
 >lp testf/mod.et -e
