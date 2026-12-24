@@ -86,6 +86,7 @@ var _command = regexp.MustCompile(`^--[a-zA-Z\-_]+`)
 
 type Options struct {
 	File       string // "filename.et"
+	ModName    string
 	CodeLine   bool   // -c "some code"
 	Code       string // -c "some code"
 	Result     string // show result from varname -r ; --result
@@ -137,6 +138,8 @@ func PrintHelp() {
 	}
 }
 
+var pathDelim = regexp.MustCompile(`[/\\]`)
+
 func RunOptions(opts map[string]string, order []string) *Options {
 	op := &Options{Prefix: "\n"}
 	if code, ok := opts["c"]; ok {
@@ -183,6 +186,16 @@ func RunOptions(opts map[string]string, order []string) *Options {
 		// no code line, use 1-st value as a source file
 		if file, ok := opts["0"]; ok {
 			op.File = file
+			f := file
+			extParts := strings.Split(f, ".") // split by extension dot: dir/file.et
+			mPath := extParts[0]
+			mName := mPath
+			if len(extParts) > 1 {
+				// TODO: resolve case if file path have more dots: ./a/b.et ; ../../a/b.et
+				mParts := pathDelim.Split(mPath, 255)
+				mName = strings.Join(mParts, ".")
+			}
+			op.ModName = mName
 		} else {
 			op.NoCode = true
 			// return nil, fmt.Errorf("cli options: no code or file")

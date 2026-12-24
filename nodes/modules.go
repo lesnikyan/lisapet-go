@@ -1,6 +1,7 @@
 package nodes
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -33,15 +34,48 @@ func (im *ImportExpr) Get() *base.Val {
 	panic("import can't produce result")
 }
 
+func ImportModLoc(rcx base.Context, modName string) error {
+	rdir := rcx.GetRootDir()
+	mpath := ModPath(rdir, modName)
+	// fmt.Printf("import mod path: `%s` \n", mpath)
+	code, err := GetModContent(mpath)
+	if err != nil {
+		return err
+	}
+	TBuild := GetTreeBuilder()
+	if TBuild == nil {
+		return fmt.Errorf("import: module cant be loaded on-fly in this configuration, try preload option")
+	}
+	block, err := TBuild(code)
+	if err != nil {
+		return errors.Join(fmt.Errorf("module import: build tree err, mod name:`%s` ", modName), err)
+	}
+	modNode, err := LoadModBlock(modName, block, rcx)
+	if err != nil {
+		return errors.Join(fmt.Errorf("module import: load mod err, name:`%s` ", modName), err)
+	}
+	// fmt.Printf("import mod path #DEBUG 1\n")
+	// fmt.Printf("import mod#99: `%s` mod: %T \n", mpath, modNode)
+	return rcx.AddModule(modNode)
+}
+
 func (im *ImportExpr) Do(cx base.Context) error {
 	modName := strings.Join(im.Path, "")
 	// fmt.Printf("IMPORT.DO #1 `%s`\n", modName)
 	rcx := cx.GetRoot()
 	modElem := rcx.GetModule(modName)
 	if modElem == nil {
-		// module not loaded
-		// TODO: try to load from file
-		return fmt.Errorf("module hasn't been loaded, name:`%s`", modName)
+		// such module wasn't not loaded
+		// try to load from file
+		err := ImportModLoc(rcx, modName)
+		if err != nil {
+			return errors.Join(fmt.Errorf("module load error, name:`%s` ", modName), err)
+		}
+		modElem = rcx.GetModule(modName)
+		if modElem == nil {
+			panic("on-fly import failed")
+		}
+		// return fmt.Errorf("module hasn't been loaded, name:`%s`", modName)
 	}
 	mod, ok := modElem.V.(*objects.ModuleNode)
 	if !ok {

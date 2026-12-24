@@ -239,3 +239,18 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
         Fields aliases `import mod > foo f1, bar f2`  
         Import All names `import mod > * `  
 - --22 Implemented `import` of module from local file for tests   
+- --23 Implemented import on-fly for CLI usage.  
+```
+>go build -o lp
+>lp testf/mod.et -e
+run module: testf.mod
+"varA:" 123
+...
+```
+or
+```
+>go run . testf/mod.et
+run module: testf.mod
+"varA:" 123
+...
+```

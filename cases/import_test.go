@@ -29,6 +29,45 @@ ok 13. import module from local file
 17. builtin functions / methods ??
 */
 
+func TestImportLocalSeveralModules(t *testing.T) {
+	tdata := []struct {
+		modNames []string
+		src      string
+		vname    string
+		res      any
+	}{
+		{
+			[]string{"basics", "sub1.mod2", "sub1.sub2.mod3"},
+			/*language=lisapet*/ `
+		#
+		import basics # simple import
+		import sub1.mod2 # simple nested module
+		import sub1.sub2.mod3 mm3 # nested with alias
+		r = [-1]
+		r <- basics.modName
+		r <- mod2.varD + '/multiimp11'
+		r <- mm3.varE + '/nuliimp12'
+		`, "r", Anis(-1, "basics", "sub1-mod2-D/multiimp11", "sub1-sub2-mod3-E/nuliimp12")},
+	}
+
+	for i, ttn := range tdata {
+		rcx := obb.NewRootContext(nil)
+		TestPreload(rcx)
+		for _, mName := range ttn.modNames {
+			module, err := TLoadLocalMod(mName, rcx)
+			assert.Nil(t, err)
+			// Load to root context
+			// println("##1", module, err)
+			rcx.AddModule(module)
+			assert.Nil(t, err)
+		}
+
+		cx := obb.NewModuleContext("test_mod", rcx)
+		tt := &TTst{ttn.src, ttn.vname, ttn.res}
+		RunTCodeWContext(t, i, tt, cx)
+	}
+}
+
 func TestImportLocal(t *testing.T) {
 	tdata := []struct {
 		modName string
@@ -129,7 +168,7 @@ func TestImportLocal(t *testing.T) {
 
 	for i, ttn := range tdata {
 		rcx := obb.NewRootContext(nil)
-		cx := obb.NewModuleContext(ttn.modName, rcx)
+		TestPreload(rcx)
 		module, err := TLoadLocalMod(ttn.modName, rcx)
 		assert.Nil(t, err)
 		// Load to root context
@@ -137,6 +176,7 @@ func TestImportLocal(t *testing.T) {
 		rcx.AddModule(module)
 		assert.Nil(t, err)
 		tt := &TTst{ttn.src, ttn.vname, ttn.res}
+		cx := obb.NewModuleContext("test_mod", rcx)
 		RunTCodeWContext(t, i, tt, cx)
 	}
 }
@@ -233,8 +273,9 @@ func TestImportAll(t *testing.T) {
 	}
 	for i, ttn := range tdata {
 		rcx := obb.NewRootContext(nil)
+		TestPreload(rcx)
 		cx := obb.NewModuleContext(ttn.modPath, rcx)
-		module, err := LoadStringMod(ttn.modPath, barCode, rcx)
+		module, err := TLoadStringMod(ttn.modPath, barCode, rcx)
 		assert.Nil(t, err)
 		// Load to root context
 		rcx.AddModule(module)
@@ -291,8 +332,9 @@ func TestImportPath(t *testing.T) {
 	}
 	for i, ttn := range tdata {
 		rcx := obb.NewRootContext(nil)
+		TestPreload(rcx)
 		cx := obb.NewModuleContext(ttn.modPath, rcx)
-		module, err := LoadStringMod(ttn.modPath, barCode, rcx)
+		module, err := TLoadStringMod(ttn.modPath, barCode, rcx)
 		assert.Nil(t, err)
 		// Load to root context
 		rcx.AddModule(module)
@@ -330,8 +372,9 @@ func TestImportSimple(t *testing.T) {
 	}
 	for i, tt := range tdata {
 		rcx := obb.NewRootContext(nil)
+		TestPreload(rcx)
 		cx := obb.NewModuleContext("bar", rcx)
-		module, err := LoadStringMod("bar", barCode, rcx)
+		module, err := TLoadStringMod("bar", barCode, rcx)
 		assert.Nil(t, err)
 		// Load to root context
 		rcx.AddModule(module)
@@ -353,18 +396,18 @@ func TestModule(t *testing.T) {
 		r = bar.varA
 		`, "r", "a-mod.bar"},
 		{ /*language=lisapet*/ `
-		# 
+		#
 		r = bar.foo(7)
 		`, "r", int64(77)},
 		{ /*language=lisapet*/ `
-		# 
+		#
 		a1 = bar.A{a:3}
 		r = []
 		r <- a1.foo(4)
 		r <- a1.foo(21)
 		`, "r", Anis(12, 63)},
 		{ /*language=lisapet*/ `
-		# 
+		#
 		a1 = bar.A{b:'karamba'}
 		r = []
 		r <- a1.bar('one-')
@@ -372,7 +415,7 @@ func TestModule(t *testing.T) {
 		`, "r", Anis("one-karamba", "two/karamba")},
 		// set val
 		{ /*language=lisapet*/ `
-		# 
+		#
 		r = []
 		r <- bar.varB
 		bar.varB = 3
@@ -381,7 +424,7 @@ func TestModule(t *testing.T) {
 		r <- bar.varB
 		`, "r", Anis(0, 3, 123456789)},
 		{ /*language=lisapet*/ `
-		# 
+		#
 		r = []
 		r <- bar.Nums.a
 		r <- bar.Nums.b
@@ -390,9 +433,13 @@ func TestModule(t *testing.T) {
 	}
 	for i, tt := range tdata {
 		rcx := obb.NewRootContext(nil)
-		cx := obb.NewModuleContext("bar", rcx)
-		module, err := LoadStringMod("bar", barCode, rcx)
-		cx.ImportModule(module, "")
+		TestPreload(rcx)
+		module, err := TLoadStringMod("bar", barCode, rcx)
+		assert.Nil(t, err)
+		err = rcx.AddModule(module)
+		assert.Nil(t, err)
+		cx := obb.NewModuleContext("test_mod", rcx)
+		err = cx.ImportModule(module, "bar")
 		assert.Nil(t, err)
 		RunTCodeWContext(t, i, &tt, cx)
 	}
@@ -418,8 +465,7 @@ func TestImportParse(t *testing.T) {
 		`, "r", 123},
 	}
 	for i, tt := range tdata {
-		ctx := obb.NewContext(nil)
-		block, err := LoadTestCode(tt.src[1:], ctx)
+		block, err := LoadTestCode(tt.src[1:])
 		assert.Nil(t, err, fmt.Sprintf("test import parse #%d", i))
 		assert.NotNil(t, block)
 	}

@@ -70,14 +70,22 @@ Info.
 
 #### Last updates.  
 
-- --21 Added `import` instruction  
-        Simple import `import modName`  
-        Import by path (now just loaded path, not filesystem) `import mod.sub1.sub2`  
-        Alias of module `import mod.sub1.sub2 aliasName`  
-        Import sub elements from module (var, const, func, type, enum, grup) `import mod > foo, name, TypeX `  
-        Fields aliases `import mod > foo f1, bar f2`  
-        Import All names `import mod > * `  
 - --22 Implemented `import` of module from local file for tests   
+- --23 Implemented import on-fly for CLI usage.  
+```
+>go build -o lp
+>lp testf/mod.et -e
+run module: testf.mod
+"varA:" 123
+...
+```
+or
+```
+>go run . testf/mod.et
+run module: testf.mod
+"varA:" 123
+...
+```
 
 
 - Previous updates here -> [in raw _log](RAW_LOG.md)  
@@ -119,20 +127,19 @@ Info.
 - redeclaration of builtin func, type  
 
 
-
-
-BUGS:  
-- math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.  
--  `::` after `(` in m-pattr: (::int,) ; some(::int)
-    tmp solution: use space `( ::type)`
-    thought sof solutions:
-    1) in parser: append all operator chars into one block, after reach of end of operators - split from right.
+#### BUGS:  
+- math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.    
+-  `::` after `(` in m-pattr: (::int,) ; some(::int)   
+    tmp solution: use space `( ::type)`  
+    thought sof solutions:  
+    1) in parser: append all operator chars into one block, after reach of end of operators - split from right.  
         '(::' >> '(' '::', `:::` >> ':', '::' ;; ',...,' >> ',' '...' ',' ;; ',)|(::' >> ',' ')' '|' '(', '::'
-        '=(:-' >> '=' '(:' '-'
+        '=(:-' >> '=' '(:' '-'  
     2) add intermid operator-sequences, then split on real operators:  
-        '(::' >> '(' '::' /// `:::` >> ':', '::' 
-    3) remove `(:`, make `(:` from sequence `(`, `:` 
-    4) highlighting in commented lines still are defined as an LP syntax, should not
+        '(::' >> '(' '::' /// `:::` >> ':', '::'  
+    3) remove `(:`, make `(:` from sequence `(`, `:`  
+    4) highlighting in commented lines still are defined as an LP syntax, should not  
+    5) HL of method definition: instance variable colored as func name, function rule should be corrected.  
 
 
 TO think:  
@@ -140,18 +147,19 @@ TO think:
 - serialize tree for next run  
 - serialize running tree with pre-computed context, for next run from stopped point  
 (own binary format (sounds bad), json, protobuf (maybe both))  
-- `~""` not sure we need real `~` operator for apply it on any string value.  
 extra options:  
 console editor with highlighting  
 js-editor with highlighting  
 WASM runner of go-iterpreter for browser    
-DONE: think about refactor from covered list comprehention to special code object 'string comprehension'
 new project: Samokat
     shortened LP with its own VM
     less syntax base.
-    VM-like angine instead of executable tree
+    VM-like engine instead of executable tree
     or hibrid with VM and tree of instruction / context
-    solution: make LP-tree, convert tree to byte-codes, execute in VM
+    solution: make LP-tree, convert tree to byte-codes, execute in VM  
+  
+DONE, now just a syntax sugar: `~""` not sure we need real `~` operator for apply it on any string value.  
+DONE: think about refactor from covered list comprehention to special code object 'string comprehension'  
 
 
 Naming fun )))    

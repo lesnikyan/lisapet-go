@@ -3,9 +3,12 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"runtime"
 
 	"github.com/lesnikyan/lisapet-go/base"
 	"github.com/lesnikyan/lisapet-go/cases"
+	"github.com/lesnikyan/lisapet-go/nodes"
 
 	obb "github.com/lesnikyan/lisapet-go/objects"
 	par "github.com/lesnikyan/lisapet-go/parser"
@@ -94,9 +97,17 @@ func CliRun(options *Options) error {
 	if err != nil {
 		return fmt.Errorf("parsing error: %s", err.Error())
 	}
+	rootCx := obb.NewRootContext(nil)
+	runDir := mainGetDirPath()
+	rootCx.SetRootDir(runDir)
+	nodes.SetTreeBuilder(cases.BuildTree)
+	cases.PreloadContext(rootCx)
+	// nodes.ModT01(runDir)
+	fmt.Printf("run module: %s\n", options.ModName)
+
 	// if not multirun, incoming data reads as a single set
 	if !options.Multirun {
-		ctx := obb.NewContext(nil)
+		ctx := obb.NewModuleContext(options.ModName, rootCx)
 		if vardata != nil {
 			VarToContext(ctx, vardata)
 		}
@@ -136,7 +147,7 @@ func CliRun(options *Options) error {
 			default:
 				return fmt.Errorf("run error#5: wrong data for multirun %T \n", data)
 			}
-			ctx := obb.NewContext(nil)
+			ctx := obb.NewModuleContext(options.ModName, rootCx)
 			VarToContext(ctx, dataset)
 			rerr := SingleRun(block, ctx)
 			if rerr != nil {
@@ -175,4 +186,12 @@ func VarToContext(cx base.Context, data map[string]any) {
 		vr := &base.Var{Val: val, Name: k}
 		cx.AddVar(vr)
 	}
+}
+
+func mainGetDirPath() string {
+	// mostly for tests
+	// or run from project dir: `go run .`
+	_, filename, _, _ := runtime.Caller(0)
+	dir := filepath.Dir(filename)
+	return filepath.Join(dir, "")
 }
