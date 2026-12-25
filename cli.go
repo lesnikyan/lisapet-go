@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -126,7 +127,7 @@ func PrintHelp() {
 		`    -f | --json-file : data from json file -f "data.json" `,
 		`Filesystem options.`,
 		`    -p | --pathroot : root dir, matters for import`,
-		`    -i | --import : import options (in dev)`,
+		`    -i | --import : import options`,
 		`Info.`,
 		`    -e | --error : show native golang runtime error `,
 		`        with stacktrace caused by panic, mostly for debug `,
@@ -169,8 +170,10 @@ func RunOptions(opts map[string]string, order []string) *Options {
 	if js, ok := readOption(opts, "p", "pathroot"); ok {
 		op.PathRoot = js
 	}
-	if js, ok := readOption(opts, "i", "import"); ok {
-		op.Import = js
+	if iline, ok := readOption(opts, "i", "import"); ok {
+		// -i "tdata.st1 > Point2, f1"
+		// -i "module1; module2..."
+		op.Import = iline
 	}
 	if _, ok := readOption(opts, "e", "show-error"); ok {
 		op.ShowError = true
@@ -200,6 +203,9 @@ func RunOptions(opts map[string]string, order []string) *Options {
 			op.NoCode = true
 			// return nil, fmt.Errorf("cli options: no code or file")
 		}
+	} else {
+		// if code line
+		op.ModName = "code-line"
 	}
 
 	return op
@@ -498,4 +504,69 @@ func PrintLine(s string) (any, error) {
 	// println("PD1")
 	fmt.Fprintln(wr, s)
 	return nil, nil
+}
+
+var absPath = regexp.MustCompile(`^(?:[A-Z]://)|(/).*`)
+
+// var relativePath = rgexp.MustCompile(`^[^/].*`)
+
+func RunPath(runDir, optPath string) string {
+	// relative path
+	if !absPath.MatchString(optPath) {
+		rp := strings.TrimRight(runDir, "\\/")
+		op := strings.Trim(optPath, "\\/")
+		return filepath.Join(rp, op)
+	}
+	// absolute path
+	return strings.TrimRight(optPath, "\\/")
+}
+
+func ParseImport(line string) ([]*nodes.ImportExpr, error) {
+	// split several modules
+	modSet := strings.Split(line, ";")
+	crop := 0
+	res := make([]*nodes.ImportExpr, len(modSet))
+	i := 0
+	for _, part := range modSet {
+		part = strings.TrimRight(part, " \t")
+		part = "import " + part
+		if len(part) == 0 {
+			crop++
+			continue
+		}
+		px := &par.SplitContext{}
+		elems := par.SplitLine([]rune(part), px)
+		lnt := &cases.LineTree{}
+		state, err := cases.CaseImport(elems, lnt)
+		if err != nil {
+			return nil, err
+		}
+		if !state.Done {
+			return nil, fmt.Errorf("cli import: parse undone: `%s`", part)
+		}
+		modExpr := state.Expr.(*nodes.ImportExpr)
+		res[i] = modExpr
+		i++
+	}
+	return res[0 : len(res)-crop], nil
+}
+
+func PreloadModules(set []*nodes.ImportExpr, rcx base.Context) error {
+	for _, mod := range set {
+		err := mod.Preload(rcx)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func ImportModules(set []*nodes.ImportExpr, mcx base.Context) error {
+	for _, mod := range set {
+		err := mod.Do(mcx)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

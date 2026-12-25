@@ -1,5 +1,4 @@
-import testf.tbase tb
-
+import tbase tb
 
 print('varA:', tb.varA)
 

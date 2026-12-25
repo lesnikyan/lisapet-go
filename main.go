@@ -99,17 +99,41 @@ func CliRun(options *Options) error {
 	}
 	rootCx := obb.NewRootContext(nil)
 	runDir := mainGetDirPath()
+	// fmt.Printf(" rdir#1: %s \n", runDir)
+	if len(options.PathRoot) > 0 {
+		runDir = RunPath(runDir, options.PathRoot)
+	}
+	// fmt.Printf(" rdir#2: %s \n", runDir)
 	rootCx.SetRootDir(runDir)
 	nodes.SetTreeBuilder(cases.BuildTree)
 	cases.PreloadContext(rootCx)
 	// nodes.ModT01(runDir)
-	fmt.Printf("run module: %s\n", options.ModName)
 
+	// preload imports
+	var modImports []*nodes.ImportExpr
+	if options.Import != "" {
+		impSet, err := ParseImport(options.Import)
+		if err != nil {
+			return fmt.Errorf("run import error: %s", err.Error())
+		}
+		if len(impSet) != 0 {
+			err := PreloadModules(impSet, rootCx)
+			if err != nil {
+				return fmt.Errorf("run import error: %s", err.Error())
+			}
+		}
+		modImports = impSet
+	}
+
+	// fmt.Printf("run module: %s >>\n", options.ModName)
 	// if not multirun, incoming data reads as a single set
 	if !options.Multirun {
 		ctx := obb.NewModuleContext(options.ModName, rootCx)
 		if vardata != nil {
 			VarToContext(ctx, vardata)
+		}
+		if modImports != nil {
+			ImportModules(modImports, ctx)
 		}
 		rerr := SingleRun(block, ctx)
 		if rerr != nil {
@@ -148,6 +172,9 @@ func CliRun(options *Options) error {
 				return fmt.Errorf("run error#5: wrong data for multirun %T \n", data)
 			}
 			ctx := obb.NewModuleContext(options.ModName, rootCx)
+			if modImports != nil {
+				ImportModules(modImports, ctx)
+			}
 			VarToContext(ctx, dataset)
 			rerr := SingleRun(block, ctx)
 			if rerr != nil {

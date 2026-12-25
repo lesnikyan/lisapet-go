@@ -87,6 +87,21 @@ func CliTestRun(t *testing.T, i int, argstr string, exp string) {
 	})
 }
 
+func TestCliRunImports(t *testing.T) {
+	data := []struct {
+		cmd string
+		exp string
+	}{
+		{
+			`run  -p "testf"  -i "tbase" -c "res = tbase.varB" -r res`,
+			">> \"tbase-stringVal\"\n",
+		},
+	}
+	for i, d := range data {
+		CliTestRun(t, i, d.cmd, d.exp)
+	}
+}
+
 func TestCliRun(t *testing.T) {
 	// args := `run -c "res = 1 + 200" -r res`
 	// exp := ">> 201\n"
@@ -142,7 +157,7 @@ func TestCliRun(t *testing.T) {
 				`  -s "a: [1,2,3]" ## one var name with several values, for multirun" ` + "\n    " +
 				"-j | --json-source : data in json format -j \"{'a':1, 'b':1000}\" \n    " +
 				"-f | --json-file : data from json file -f \"data.json\" \nFilesystem options.\n    " +
-				"-p | --pathroot : root dir, matters for import\n    -i | --import : import options (in dev)\nInfo.\n    " +
+				"-p | --pathroot : root dir, matters for import\n    -i | --import : import options\nInfo.\n    " +
 				"-e | --error : show native golang runtime error \n        with stacktrace caused by panic, mostly for debug \n    " +
 				"-h | --help : this help\n\n",
 		},

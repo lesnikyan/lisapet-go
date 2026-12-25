@@ -70,22 +70,13 @@ Info.
 
 #### Last updates.  
 
-- --22 Implemented `import` of module from local file for tests   
-- --24 Implemented import on-fly for CLI usage.  
-```
->go build -o lp
->lp testf/mod.et -e
-run module: testf.mod
-"varA:" 123
-...
-```
-or
-```
->go run . testf/mod.et
-run module: testf.mod
-"varA:" 123
-...
-```
+- --25 CLI code runner: Added options `-p`, `-i` to use pre-imported modules in inline the code (`-c`)  
+    option `-p --pathroot`
+    option `-i --import`  
+    Usage:  
+    `>go run . -p "testf"  -i "tbase" -c "res = 'prefix_' + tbase.varB" -r res`  
+    Compiled binary.  Import 2 modules.  
+    `>lp  -p "testf"  -i "tbase; mod_math > sum" -c "res =  (tbase.G3.guu(11, 14, sum))" -r res`
 
 
 - Previous updates here -> [in raw _log](RAW_LOG.md)  
@@ -93,7 +84,6 @@ run module: testf.mod
 
 
 #### next TODO:  
-- CLI code runner with pre-imported modules  
 - `todo` instruction, doing nothing like `pass` in python,  
     any text after it will be ignored like a comment:  `todo [...any text ...]`  
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   

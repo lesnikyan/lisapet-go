@@ -254,3 +254,11 @@ run module: testf.mod
 "varA:" 123
 ...
 ```
+- --25 CLI code runner: Added options `-p`, `-i` to use pre-imported modules in inline the code (`-c`)  
+    option `-p --pathroot`
+    option `-i --import`  
+    Usage:  
+    `>go run . -p "testf"  -i "tbase" -c "res = 'prefix_' + tbase.varB" -r res`  
+    Compiled binary.  Import 2 modules.  
+    `>lp  -p "testf"  -i "tbase; mod_math > sum" -c "res =  (tbase.G3.guu(11, 14, sum))" -r res`
+

@@ -34,7 +34,7 @@ func (im *ImportExpr) Get() *base.Val {
 	panic("import can't produce result")
 }
 
-func ImportModLoc(rcx base.Context, modName string) error {
+func LoadtModLoc(rcx base.Context, modName string) error {
 	rdir := rcx.GetRootDir()
 	mpath := ModPath(rdir, modName)
 	// fmt.Printf("import mod path: `%s` \n", mpath)
@@ -59,6 +59,15 @@ func ImportModLoc(rcx base.Context, modName string) error {
 	return rcx.AddModule(modNode)
 }
 
+func (im *ImportExpr) Preload(rcx base.Context) error {
+	modName := strings.Join(im.Path, "")
+	err := LoadtModLoc(rcx, modName)
+	if err != nil {
+		return errors.Join(fmt.Errorf("module load error, name:`%s` ", modName), err)
+	}
+	return nil
+}
+
 func (im *ImportExpr) Do(cx base.Context) error {
 	modName := strings.Join(im.Path, "")
 	// fmt.Printf("IMPORT.DO #1 `%s`\n", modName)
@@ -67,7 +76,7 @@ func (im *ImportExpr) Do(cx base.Context) error {
 	if modElem == nil {
 		// such module wasn't not loaded
 		// try to load from file
-		err := ImportModLoc(rcx, modName)
+		err := LoadtModLoc(rcx, modName)
 		if err != nil {
 			return errors.Join(fmt.Errorf("module load error, name:`%s` ", modName), err)
 		}
@@ -77,6 +86,12 @@ func (im *ImportExpr) Do(cx base.Context) error {
 		}
 		// return fmt.Errorf("module hasn't been loaded, name:`%s`", modName)
 	}
+
+	return im.Import(cx, modElem)
+	// return fmt.Errorf("import Do not implemented")
+}
+
+func (im *ImportExpr) Import(cx base.Context, modElem *base.ContextElem) error {
 	mod, ok := modElem.V.(*objects.ModuleNode)
 	if !ok {
 		return fmt.Errorf("found module not a module object")
@@ -94,9 +109,7 @@ func (im *ImportExpr) Do(cx base.Context) error {
 	if err != nil {
 		return err
 	}
-
 	return nil
-	// return fmt.Errorf("import Do not implemented")
 }
 
 func (im *ImportExpr) ImportNames(cx base.Context, mod *objects.ModuleNode) error {
