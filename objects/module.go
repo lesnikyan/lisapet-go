@@ -45,10 +45,6 @@ func (md *ModuleNode) Set(any) error {
 	panic("ModuleNode.Set not implemented")
 }
 
-// func (md *ModuleNode) First() base.Expression {
-// 	return md.Root.First()
-// }
-
 func (md *ModuleNode) GetMember(name string) *ModuleMember {
 	elem := md.cx.GetLvlElem(name)
 	// fmt.Printf("Module<%s>.GetElem (%s): %T, %v\n", md.Name, name, elem, elem)
@@ -59,16 +55,6 @@ func (md *ModuleNode) GetMember(name string) *ModuleMember {
 	tmem := elem.V
 	return &ModuleMember{Module: md, Name: md.Name, Target: tmem}
 }
-
-// func (gg *Grup) GetMember(name string) *GrupMember {
-// 	elem := gg.GetElem(name)
-// 	if elem == nil {
-// 		return nil
-// 	}
-// 	tmem := elem.V
-// 	mem := &GrupMember{Grup: gg, Name: name, Target: tmem}
-// 	return mem
-// }
 
 func (md *ModuleNode) Do(cx base.Context) error {
 

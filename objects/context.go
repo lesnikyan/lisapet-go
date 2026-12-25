@@ -239,7 +239,9 @@ func (curCx *Context) GetLvlElem(name string) *base.ContextElem {
 
 func (cx *Context) GetElem(name string) *base.ContextElem {
 	curCx := cx
+	c := 0
 	for curCx != nil {
+		// fmt.Printf("cx.GetEl#0 Id: %d, name: `%s`\n", cx.Id, name)
 		// fmt.Printf("cx.GetEl#1 vars(%T, %v ) funcs(%T, %v )\n", cx.vars, len(cx.vars), cx.funcs, len(cx.funcs))
 		// aa, ak := curCx.vars[name]
 		// tt, tk := curCx.types[name]
@@ -250,7 +252,8 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		// fmt.Printf("GetElem: var: name=%s, obj: %T, %v ; ok= %v \n", name, aa, aa, ak)
 		// fmt.Printf("GetElem: func name=%s, obj: %T, %v ; ok= %v \n", name, bb, bb, bk)
 		// mm, mk := curCx.imported[name]
-		// fmt.Printf("GetElem: module: name=%s, obj: %T, %v ; ok= %v \n", name, mm, mm, mk)
+		// fmt.Printf("cx(%d).GetElem: module:(%d) name=%s, obj: %T, %v ; ok= %v \n", curCx.Id, c, name, mm, mm, mk)
+		c++
 
 		// local
 		var ok bool
@@ -272,8 +275,9 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 		}
 
 		// imported
-		if cx.imported != nil {
-			if md, ok := cx.imported[name]; ok {
+		if curCx.imported != nil {
+			md, ok := curCx.imported[name]
+			if ok {
 				return NewCxElem(md)
 			}
 		}
@@ -315,7 +319,7 @@ func (cx *Context) DeleteElem(name string) error {
 
 // add importing module
 func (cx *Context) ImportModule(module base.Module, alias string) error {
-	// fmt.Printf("import module `%s`\n", module.GetName())
+	// fmt.Printf("cx(%d) import module `%s`\n", cx.Id, module.GetName())
 	mod, ok := module.(*ModuleNode)
 	if !ok {
 		return fmt.Errorf("context error: trying to import not a module")
@@ -330,10 +334,13 @@ func (cx *Context) ImportModule(module base.Module, alias string) error {
 }
 
 func (cx *Context) AddModule(mod base.Module) error {
+	// fmt.Printf("cx(%d) add module `%s`\n", cx.Id, mod.GetName())
 	if cx.modules == nil {
 		return fmt.Errorf("add module: not a root context")
 	}
 	name := mod.GetName()
+
+	// fmt.Printf("Add module `%s`\n", name)
 	if _, ok := cx.modules[name]; ok {
 		return fmt.Errorf("add module: module `%s` already loaded", name)
 	}
@@ -342,13 +349,13 @@ func (cx *Context) AddModule(mod base.Module) error {
 		return fmt.Errorf("context error: trying to import not a module")
 	}
 	cx.modules[name] = modn
-	// fmt.Printf("added module `%s`\n", name)
+	// fmt.Printf("added module `%s`mod-num: %d\n", name, len(cx.modules))
 	return nil
 }
 
 func (cx *Context) GetModule(name string) *base.ContextElem {
 	// should be root context
-	// fmt.Printf("get module `%s`\n", name)
+	// fmt.Printf("cx(%d) get module `%s` mod-num: %d\n", cx.Id, name, len(cx.modules))
 	if len(cx.modules) == 0 {
 		return nil
 	}
@@ -356,6 +363,14 @@ func (cx *Context) GetModule(name string) *base.ContextElem {
 		return NewCxElem(mod)
 	}
 	return nil
+}
+
+func (cx *Context) SetRootDir(path string) {
+	cx.rootDir = path
+}
+
+func (cx *Context) GetRootDir() string {
+	return cx.rootDir
 }
 
 func NewContext(parent base.Context) *Context {

@@ -306,7 +306,10 @@ func (cr *Curried) Do(cx base.Context) error {
 
 	// call target function
 	cr.Main.SetArgVals(vals, map[string]any{})
-	cr.Main.Do(cx)
+	err := cr.Main.Do(cx)
+	if err != nil {
+		return err
+	}
 	rval := cr.Main.Get()
 	if rval != nil {
 		cr.res = rval.V

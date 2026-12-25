@@ -1,0 +1,14 @@
+import tbase tb
+
+print('varA:', tb.varA)
+
+print(tb.varC)
+
+cc = tb.varC
+for i, n <- tb.varC
+    print(~'varC[{i}]', n)
+
+print('enum:', tb.N.aa, tb.N.cc, tb.N.bb * tb.N.dd)
+
+print('mod imports: end')
+# end

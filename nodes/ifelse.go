@@ -45,7 +45,10 @@ func (nd *IfNode) Do(cx base.Context) error {
 	nd.res = nil
 	nd.PopUp = nil
 	// pre cond
-	nd.PreDo(cx)
+	err := nd.PreDo(cx)
+	if err != nil {
+		return err
+	}
 	nd.evalBlock = nil
 	evalBlock := nd.BlockIf
 	// cond
@@ -74,7 +77,10 @@ func (nd *IfNode) Do(cx base.Context) error {
 	}
 	// fmt.Printf("if cond eval: %T, %v \n", evalBlock, evalBlock)
 	// eval
-	evalBlock.Do(cx)
+	err = evalBlock.Do(cx)
+	if err != nil {
+		return err
+	}
 	pup := evalBlock.GetPopUp()
 	if pup != nil {
 		// some aborting

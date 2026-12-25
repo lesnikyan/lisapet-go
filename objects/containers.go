@@ -172,6 +172,7 @@ type Enum struct {
 
 func (en *Enum) GetElem(name string) *base.Val {
 	val, ok := en.Vals[name]
+	// fmt.Printf("Enum `%s` [%s] > %v, %v \n", en.Name, name, val, ok)
 	if !ok {
 		return nil
 	}

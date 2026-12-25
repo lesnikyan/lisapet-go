@@ -1,0 +1,6 @@
+#
+
+varE = 'sub1-sub2-mod3-E'
+
+func foo(x: int)
+    x * 1001001

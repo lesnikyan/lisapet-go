@@ -179,18 +179,20 @@ func (se *StructConstr) Do(cx base.Context) error {
 	case *VarExpr:
 		tel = cx.GetType(tex.GetName())
 	case *OperDot:
-		tex.Do(cx)
+		err := tex.Do(cx)
+		if err != nil {
+			return err
+		}
 		tval := GetExprVal(tex, nil)
-		// fmt.Printf("StructConstr.Do1 %T, %v name=`%=s` \n", tval, tval)
 		ttype, ok := tval.(*base.Type)
 		if !ok {
 			return errors.New("struct: type not found")
 		}
+		// fmt.Printf("StructConstr.Do1 %T, %v name=`%s` cxId: %d \n", tval, tval, ttype.Name, cx.(*objects.Context).Id)
 		tel = ttype
 	default:
 		return errors.New("struct: type not found")
 	}
-	// fmt.Printf("StructConstr.Do %T, %v name=`%s` \n", tel, tel, se.Name)
 	if tel == nil {
 		return errors.New("struct: type not found")
 	}
@@ -201,6 +203,7 @@ func (se *StructConstr) Do(cx base.Context) error {
 	if !ok {
 		return errors.New("struct: type definition not a struct")
 	}
+	// fmt.Printf("StructConstr.Do name=`%s` fields: %v \n", sdef.Name, sdef.FNames)
 	lfd := len(se.Args)
 	fsource := make([]*OperColon, lfd)
 	copy(fsource, se.Args)
@@ -212,7 +215,10 @@ func (se *StructConstr) Do(cx base.Context) error {
 			return fmt.Errorf("struct constr: bad field name expr: %T", arg.Left)
 		}
 		arn := nexp.GetName()
-		arg.Right.Do(cx)
+		err := arg.Right.Do(cx)
+		if err != nil {
+			return err
+		}
 		rv := GetExprVal(arg.Right, nil)
 		if rv == nil {
 			// no val
@@ -220,7 +226,7 @@ func (se *StructConstr) Do(cx base.Context) error {
 		}
 		sf, ok := sdef.Fields[arn]
 		if !ok {
-			return fmt.Errorf("struct constr: incorrect field name `%s`", arn)
+			return fmt.Errorf("struct constr: incorrect field name `%s` in type `%s`", arn, sdef.Name)
 		}
 		tOk, val := objects.PrepareVal(sf.Type, rv)
 		if !tOk {

@@ -1,0 +1,6 @@
+# module sub1.mod2
+
+varD = "sub1-mod2-D"
+
+func foo(x: int)
+    x * 10001

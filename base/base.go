@@ -52,7 +52,10 @@ type Context interface {
 	GetRoot() Context
 	AddConst(name string, elem ConstName) error
 	ImportModule(module Module, alias string) error
+	AddModule(mod Module) error
 	GetModule(name string) *ContextElem
+	SetRootDir(path string)
+	GetRootDir() string
 }
 
 type ContextElem struct {

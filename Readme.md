@@ -70,30 +70,27 @@ Info.
 
 #### Last updates.  
 
-- --18 Added loading of modules into root context.  
-- --21 Added `import` instruction  
-        Simple import `import modName`  
-        Import by path (now just loaded path, not filesystem) `import mod.sub1.sub2`  
-        Alias of module `import mod.sub1.sub2 aliasName`  
-        Import sub elements from module (var, const, func, type, enum, grup) `import mod > foo, name, TypeX `  
-        Fields aliases `import mod > foo f1, bar f2`  
-        Import All names `import mod > * `  
-    Some fixes | alerts  
+- --25 CLI code runner: Added options `-p`, `-i` to use pre-imported modules in inline the code (`-c`)  
+    option `-p --pathroot`
+    option `-i --import`  
+    Usage:  
+    `>go run . -p "testf"  -i "tbase" -c "res = 'prefix_' + tbase.varB" -r res`  
+    Compiled binary.  Import 2 modules.  
+    `>lp  -p "testf"  -i "tbase; mod_math > sum" -c "res =  (tbase.G3.guu(11, 14, sum))" -r res`
 
 
-- Prev updates > [in raw _log](RAW_LOG.md)  
+- Previous updates here -> [in raw _log](RAW_LOG.md)  
 
 
 
 #### next TODO:  
-- modules  
-- import  
-- `todo` instruction, doing nothing like `pass` in python, 
+- `todo` instruction, doing nothing like `pass` in python,  
     any text after it will be ignored like a comment:  `todo [...any text ...]`  
-- CLI code runner with pre-imported files  
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
-- command of parallel execution **run** and **channels** `x <- ch`   
-- complex numbers: (1.5i + 2) | complex(1.5, 2)
+- command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
+- complex numbers: (2.0 + 1.5i) | complex(2, 1.5)
+- Long arithmetics (longer than int64) like `1111111111222222222233333333334444444444555555555 / 1.0002`  
+- try to use Val{} instead of &Val{} / NewVal(), do speed test  
 
 - simple colsole editor:  
     go run . -w (--write)
@@ -115,22 +112,24 @@ Info.
 
 
 #### TODO: test of errors:
-- reassign const
+- reassign const  
+- redeclaration of struct, enum, grup  
+- redeclaration of builtin func, type  
 
 
-
-BUGS:  
-- math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.  
--  `::` after `(` in m-pattr: (::int,) ; some(::int)
-    tmp solution: use space `( ::type)`
-    thought sof solutions:
-    1) in parser: append all operator chars into one block, after reach of end of operators - split from right.
+#### BUGS:  
+- math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.    
+-  `::` after `(` in m-pattr: (::int,) ; some(::int)   
+    tmp solution: use space `( ::type)`  
+    thought sof solutions:  
+    1) in parser: append all operator chars into one block, after reach of end of operators - split from right.  
         '(::' >> '(' '::', `:::` >> ':', '::' ;; ',...,' >> ',' '...' ',' ;; ',)|(::' >> ',' ')' '|' '(', '::'
-        '=(:-' >> '=' '(:' '-'
+        '=(:-' >> '=' '(:' '-'  
     2) add intermid operator-sequences, then split on real operators:  
-        '(::' >> '(' '::' /// `:::` >> ':', '::' 
-    3) remove `(:`, make `(:` from sequence `(`, `:` 
-    4) highlighting in commented lines still is defined as LP syntax, should not
+        '(::' >> '(' '::' /// `:::` >> ':', '::'  
+    3) remove `(:`, make `(:` from sequence `(`, `:`  
+    4) highlighting in commented lines still are defined as an LP syntax, should not  
+    5) HL of method definition: instance variable colored as func name, function rule should be corrected.  
 
 
 TO think:  
@@ -138,18 +137,19 @@ TO think:
 - serialize tree for next run  
 - serialize running tree with pre-computed context, for next run from stopped point  
 (own binary format (sounds bad), json, protobuf (maybe both))  
-- `~""` not sure we need real `~` operator for apply it on any string value.  
 extra options:  
 console editor with highlighting  
 js-editor with highlighting  
 WASM runner of go-iterpreter for browser    
-DONE: think about refactor from covered list comprehention to special code object 'string comprehension'
 new project: Samokat
     shortened LP with its own VM
     less syntax base.
-    VM-like angine instead of executable tree
+    VM-like engine instead of executable tree
     or hibrid with VM and tree of instruction / context
-    solution: make LP-tree, convert tree to byte-codes, execute in VM
+    solution: make LP-tree, convert tree to byte-codes, execute in VM  
+  
+DONE, now just a syntax sugar: `~""` not sure we need real `~` operator for apply it on any string value.  
+DONE: think about refactor from covered list comprehention to special code object 'string comprehension'  
 
 
 Naming fun )))    

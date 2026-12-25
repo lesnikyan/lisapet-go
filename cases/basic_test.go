@@ -315,7 +315,9 @@ func TestSimpleExpressionsDo(t *testing.T) {
 			// fmt.Println("tt2>", tp, nodes.OperArgsInfo(expr))
 
 			ctx := obb.NewContext(nil)
-			expr.Do(ctx)
+
+			err = expr.Do(ctx)
+			assert.Nil(t, err)
 			// vr := ctx.GetVar("a")
 			// fmt.Println("tt3>", vr, vr.Name, vr.Val)
 		})
@@ -356,7 +358,8 @@ func TestVarInMathDo(t *testing.T) {
 			ctx := obb.NewContext(nil)
 			block, err := TreeBlock(clines)
 			assert.Nil(t, err)
-			block.Do(ctx)
+			err = block.Do(ctx)
+			assert.Nil(t, err)
 			vr := ctx.GetVar("a")
 			// fmt.Println("tt3>", vr)
 			assert.Equal(t2, tt.res, vr.Val)

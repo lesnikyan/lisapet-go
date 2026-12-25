@@ -3,9 +3,12 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+	"runtime"
 
 	"github.com/lesnikyan/lisapet-go/base"
 	"github.com/lesnikyan/lisapet-go/cases"
+	"github.com/lesnikyan/lisapet-go/nodes"
 
 	obb "github.com/lesnikyan/lisapet-go/objects"
 	par "github.com/lesnikyan/lisapet-go/parser"
@@ -94,11 +97,43 @@ func CliRun(options *Options) error {
 	if err != nil {
 		return fmt.Errorf("parsing error: %s", err.Error())
 	}
+	rootCx := obb.NewRootContext(nil)
+	runDir := mainGetDirPath()
+	// fmt.Printf(" rdir#1: %s \n", runDir)
+	if len(options.PathRoot) > 0 {
+		runDir = RunPath(runDir, options.PathRoot)
+	}
+	// fmt.Printf(" rdir#2: %s \n", runDir)
+	rootCx.SetRootDir(runDir)
+	nodes.SetTreeBuilder(cases.BuildTree)
+	cases.PreloadContext(rootCx)
+	// nodes.ModT01(runDir)
+
+	// preload imports
+	var modImports []*nodes.ImportExpr
+	if options.Import != "" {
+		impSet, err := ParseImport(options.Import)
+		if err != nil {
+			return fmt.Errorf("run import error: %s", err.Error())
+		}
+		if len(impSet) != 0 {
+			err := PreloadModules(impSet, rootCx)
+			if err != nil {
+				return fmt.Errorf("run import error: %s", err.Error())
+			}
+		}
+		modImports = impSet
+	}
+
+	// fmt.Printf("run module: %s >>\n", options.ModName)
 	// if not multirun, incoming data reads as a single set
 	if !options.Multirun {
-		ctx := obb.NewContext(nil)
+		ctx := obb.NewModuleContext(options.ModName, rootCx)
 		if vardata != nil {
 			VarToContext(ctx, vardata)
+		}
+		if modImports != nil {
+			ImportModules(modImports, ctx)
 		}
 		rerr := SingleRun(block, ctx)
 		if rerr != nil {
@@ -136,7 +171,10 @@ func CliRun(options *Options) error {
 			default:
 				return fmt.Errorf("run error#5: wrong data for multirun %T \n", data)
 			}
-			ctx := obb.NewContext(nil)
+			ctx := obb.NewModuleContext(options.ModName, rootCx)
+			if modImports != nil {
+				ImportModules(modImports, ctx)
+			}
 			VarToContext(ctx, dataset)
 			rerr := SingleRun(block, ctx)
 			if rerr != nil {
@@ -175,4 +213,12 @@ func VarToContext(cx base.Context, data map[string]any) {
 		vr := &base.Var{Val: val, Name: k}
 		cx.AddVar(vr)
 	}
+}
+
+func mainGetDirPath() string {
+	// mostly for tests
+	// or run from project dir: `go run .`
+	_, filename, _, _ := runtime.Caller(0)
+	dir := filepath.Dir(filename)
+	return filepath.Join(dir, "")
 }

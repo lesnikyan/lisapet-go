@@ -477,7 +477,27 @@ func binOperFunc(opid Opid, a base.FuncVal, b any) (any, error) {
 	return nil, fmt.Errorf("func operators: bad operator `%s` or right operand %T ", OperByIndex(opid), b)
 }
 
-func binOperType(opid Opid, a any, b any) (any, bool)              { return nil, false }
+func binOperType(opid Opid, a *base.Type, b any) (any, error) {
+	// switch opid {
+	// case OpBitOr:
+	// 	switch bv := b.(type) {
+	// 	case *base.Type:
+	// 		var res []*base.Type
+	// 		// switch av := a.(type){
+	// 		// 	case
+	// 		// }
+	// 		if a.(*base.MixedType); ok {
+	// 			res := av.Mix.Types
+	// 			res = append(res, b)
+	// 		} else {
+	// 			res := []*base.Type{a, bv}
+	// 		}
+	// 		return &base.Type{Mix: &base.MixedType{Types: res}}, nil
+	// 	}
+	// }
+	return nil, fmt.Errorf("func operators: bad operator `%s` or right operand %T ", OperByIndex(opid), b)
+}
+
 func binOperStruct(opid Opid, a *ob.StructInst, b any) (any, bool) { return nil, false }
 func binOperRegext(opid Opid, a *ob.Regexp, b any) (any, bool)     { return nil, false }
 func binOperAny(opid Opid, a any, b any) (any, bool)               { return nil, false }

@@ -238,3 +238,27 @@ Notes: We have 5 cases of function definition and usage that can't be accrossing
         Import sub elements from module (var, const, func, type, enum, grup) `import mod > foo, name, TypeX `  
         Fields aliases `import mod > foo f1, bar f2`  
         Import All names `import mod > * `  
+- --22 Implemented `import` of module from local file for tests   
+- --24 Implemented import on-fly for CLI usage.  
+```
+>go build -o lp
+>lp testf/mod.et -e
+run module: testf.mod
+"varA:" 123
+...
+```
+or
+```
+>go run . testf/mod.et
+run module: testf.mod
+"varA:" 123
+...
+```
+- --25 CLI code runner: Added options `-p`, `-i` to use pre-imported modules in inline the code (`-c`)  
+    option `-p --pathroot`
+    option `-i --import`  
+    Usage:  
+    `>go run . -p "testf"  -i "tbase" -c "res = 'prefix_' + tbase.varB" -r res`  
+    Compiled binary.  Import 2 modules.  
+    `>lp  -p "testf"  -i "tbase; mod_math > sum" -c "res =  (tbase.G3.guu(11, 14, sum))" -r res`
+

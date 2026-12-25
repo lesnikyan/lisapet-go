@@ -137,20 +137,6 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 				panic("grup member val: is nil")
 			}
 			return SubspaceMemVal(mval.V)
-			// switch mv := mval.V.(type) {
-			// case *base.Var:
-			// 	return mv.Val
-			// case *objects.Function:
-			// 	return mv
-			// case *objects.Enum:
-			// 	return mv
-			// case *base.Type:
-			// 	return mv
-			// case *Grup:
-			// 	return mv
-			// default:
-			// 	panic(fmt.Sprintf("grup member: incorrect type %T", mval))
-			// }
 		case *objects.EnumMember:
 			// fmt.Printf("GetExprVal# Dot Enum mem (%s): %T, %v\n", member.Name, member, member)
 			mval := member.Get()

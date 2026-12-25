@@ -275,6 +275,49 @@ func TestMatchGuard(t *testing.T) {
 		RunTCodeVarExp(t, i, tt)
 	}
 }
+func TestMatchGuardXX1(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+
+		{`
+			struct A a:int, b:int
+			struct B b: int
+			nn = [null, A{b:100}, B{b:200}]
+			r = []
+			for i, x <- nn
+				match x
+					aa :: A|B :? aa.b > 99 /: r <- 8000 + aa.b
+					_  /: r <- 99
+			`, "r", Anis(99, 8100, 8200)},
+		{`
+			struct A a:int, b:int
+			struct B b: int
+			nn = [null, A{b:100}, B{b:200}]
+			r = []
+			for i, x <- nn
+				match x
+					aa :: (A|B) :? aa.b > 99 /: r <- 7000 + aa.b
+					_  /: r <- 99
+			`, "r", Anis(99, 7100, 7200)},
+		{`
+			struct A a:int, b:int
+			struct B b: int
+			struct C b: int
+			nn = [ A{b:100}, B{b:200}, C{b:300}]
+			r = []
+			for i, x <- nn
+				match x
+					aa :: (A|B|C) :? aa.b > 99 /: r <- 7000 + aa.b
+					_  /: r <- 99
+			`, "r", Anis(7100, 7200, 7300)},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
 
 func TestMatchCombo(t *testing.T) {
 	tdata := []struct {

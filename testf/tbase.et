@@ -1,0 +1,29 @@
+
+varA = 123
+varB = 'tbase-stringVal'
+varC = [3,4,5]
+
+func foo(x)
+    x * 102
+
+struct TA
+    a: int
+    b: float
+    c: glif
+    s: string
+
+func TAa(a:int)
+    TA{a:a}
+
+enum N
+    aa = 1
+    bb = 2
+    cc = 4
+    dd = 10
+
+grup G3
+    num = 200
+    name = `Grup3`
+
+    func guu(a, b, f)
+        f(a, b)

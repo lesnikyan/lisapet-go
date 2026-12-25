@@ -135,7 +135,7 @@ func (op *OperDot) Do(cx base.Context) error {
 		op.res = mem
 		return nil
 	case *objects.ModuleNode:
-		// fmt.Printf("--- Module left \n")
+		// fmt.Printf("--- Module `%s` <.>\n", obj.Name)
 		mem := obj.GetMember(mname)
 		if mem == nil {
 			return fmt.Errorf("module `%s` doesn't have element `%s` ", obj.GetName(), mname)
@@ -147,7 +147,7 @@ func (op *OperDot) Do(cx base.Context) error {
 	default:
 		tInf := objects.TypeByVal(obj)
 		if tInf.Id == base.TypeUndefined {
-			return fmt.Errorf("Undefined type of instance in access to member: %T", obj)
+			return fmt.Errorf("DotOper: Undefined type of instance in access to member: %T", obj)
 		}
 		tp := cx.GetType(tInf.Name)
 

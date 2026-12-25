@@ -114,6 +114,7 @@ func (op *LeftArrow) DoIter(cx base.Context) error {
 }
 
 func (op *LeftArrow) Do(cx base.Context) error {
+	// println("LArrow.Do", op.IsIter, op.right)
 	err := op.right.Do(cx)
 	if err != nil {
 		return err

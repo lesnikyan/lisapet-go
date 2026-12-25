@@ -239,23 +239,29 @@ func MockBuiltins(cx base.Context) {
 	MockFunc(cx, "print", MockedPrint)
 }
 
-func LoadTestCode(code string, ctx *obb.Context) (*nodes.BlockExpr, error) {
+func TestPreload(cx base.Context) {
+	PreloadContext(cx)
+	MockBuiltins(cx)
+}
+
+func LoadTestCode(code string) (*nodes.BlockExpr, error) {
 	clines := par.SplitCode(code)
 	block, err := TreeBlock(clines)
 	if err != nil {
 		return nil, err
 	}
-	PreloadContext(ctx)
-	MockBuiltins(ctx)
+	// TestPreload(ctx)
 	return block, nil
 }
 
 func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 	t.Run(fmt.Sprintf("Test, %d) %s >>", i, TrunkString(tt.src)), func(t2 *testing.T) {
-		ctx := obb.NewContext(nil)
-		block, err := LoadTestCode(tt.src[1:], ctx)
+		rcx := obb.NewRootContext(nil)
+		ctx := obb.NewContext(rcx)
+		block, err := LoadTestCode(tt.src[1:])
+		TestPreload(rcx)
 		assert.Nil(t, err)
-		t.Log("--- --- --- Do ...")
+		// t.Log("--- --- --- Do ...")
 		terr := block.Do(ctx)
 		if terr != nil {
 			assert.Fail(t2, terr.Error())
@@ -357,9 +363,12 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 
 func RunTCodeWContext(t *testing.T, i int, tt *TTst, ctx *obb.Context) {
 	t.Run(fmt.Sprintf("Test.Cx, %d) %s >>", i, TrunkString(tt.src)), func(t2 *testing.T) {
-		block, err := LoadTestCode(tt.src[1:], ctx)
+		// rcx := obb.NewRootContext(nil)
+		// ctx := obb.NewContext(rcx)
+		block, err := LoadTestCode(tt.src[1:])
+		// TestPreload(ctx.GetRoot())
 		assert.Nil(t, err)
-		t.Log("--- --- --- Do ...")
+		// t.Log("--- --- --- Do ...")
 		terr := block.Do(ctx)
 		if terr != nil {
 			assert.Fail(t2, terr.Error())

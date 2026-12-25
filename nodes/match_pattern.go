@@ -100,7 +100,7 @@ func (mc *MCaseType) Match(cx base.Context, arg any) (bool, error) {
 	}
 	// fmt.Printf("MCaseType  Match: tval= %T, typeId: %v \n", mc.TypeVal, mc.TypeVal.Id)
 	ok, err := CheckTypeEqual(arg, mc.TypeVal)
-	// fmt.Printf("MCaseType  Match: ok= %v :: err= %v \n", ok, err)
+	// fmt.Printf("MCaseType  Match#2: ok= %v :: err= %v \n", ok, err)
 	if err != nil {
 		return false, err
 	}
@@ -1031,7 +1031,10 @@ func (mc *MCaseEnum) Get() *base.Val {
 func (mc *MCaseEnum) Match(cx base.Context, arg any) (bool, error) {
 	// has potential option to use struct.member, need check
 	left := mc.Elem.left
-	left.Do(cx)
+	err := left.Do(cx)
+	if err != nil {
+		return false, err
+	}
 	obleft := GetExprVal(left, cx)
 	enum, ok := obleft.(*objects.Enum)
 	if !ok {
