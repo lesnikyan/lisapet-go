@@ -56,3 +56,15 @@ func (rr *ReturnExp) Get() *base.Val {
 func NewReturn(sub base.Expression) *ReturnExp {
 	return &ReturnExp{Sub: sub}
 }
+
+type Todo struct {
+	// do nothing
+}
+
+func (rr *Todo) Do(cx base.Context) error {
+	return nil
+}
+
+func (rr *Todo) Get() *base.Val {
+	return nil
+}

@@ -49,7 +49,8 @@ func (se *StructDefExpr) StrDefArgs(cx base.Context) ([]*objects.StructField, er
 	copy(fsource, se.Fields)
 	fsource = append(fsource, se.Subs...)
 	fields := make([]*objects.StructField, len(fsource))
-	for i, ex := range fsource {
+	i := 0
+	for _, ex := range fsource {
 		var name string
 		var ftype *base.Type
 		switch fex := ex.(type) {
@@ -85,6 +86,8 @@ func (se *StructDefExpr) StrDefArgs(cx base.Context) ([]*objects.StructField, er
 			}
 			// if !ok {
 			// }
+		case *Todo:
+			continue
 		default:
 			return nil, fmt.Errorf("struct def: incorrect expression (%T) instead of field", fex)
 		}
@@ -98,8 +101,9 @@ func (se *StructDefExpr) StrDefArgs(cx base.Context) ([]*objects.StructField, er
 		fld := &objects.StructField{Name: name, Type: ftype, DefVal: defv}
 		// fmt.Printf("SDefEx fld: %d) (%s, %v) \n", i, name, ftype)
 		fields[i] = fld
+		i++
 	}
-	return fields, nil
+	return fields[0:i], nil
 }
 
 func (se *StructDefExpr) Do(cx base.Context) error {

@@ -22,6 +22,10 @@ func (bk *BlockExpr) GetPopUp() *base.PopUp {
 }
 
 func (bk *BlockExpr) Add(sub base.Expression) {
+	if _, ok := sub.(*Todo); ok {
+		// ignore // todo
+		return
+	}
 	bk.subs = append(bk.subs, sub)
 }
 

@@ -27,6 +27,7 @@ const (
 	kBreak    = "break"
 	kContinue = "continue"
 	kConst    = "const"
+	kTodo     = "todo"
 	kRun      = "run"
 )
 
@@ -637,7 +638,11 @@ func KWordExp(elems []*lang.Elem, prevTree *LineTree) (*SplitState, error) {
 		return &SplitState{Expr: exp, Done: true}, nil
 	case kImport:
 		return CaseImport(elems, kwRoot)
+	case kTodo:
+		// keyword doing nothing
+		return &SplitState{Expr: &nodes.Todo{}, Done: true}, nil
 	case kRun:
+
 	}
 	return nil, errors.New("keyword not found")
 }

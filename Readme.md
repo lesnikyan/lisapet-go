@@ -5,18 +5,18 @@ No-AI coding.
 Status: in dev. Previously was implemented on python (its slow :D )  
 Lisapet-go is an library which can be used in go-code for run code snippets written on `lisapet` language without compiling go code.  
 So its an interpreter you can use in your code. Code can be interpreted to executable object and store for time you want to run it. Once interpreted executable object (I named it executable tree) can be run any times.  
-You can add your own built in functions for faster evaluation (some necessary of them I did, but not many).  
-Lisapet has builtin types: int ( really int64), float (yes 64), string, bytes (like []byte), glif (like rune), byte, bool, null (like nil).  
-And containers: list, tuple, dict (like map), maybe (some(val) | none),  
-Type `struct` (like struct with elements of classes), function (`func`) (and lambdas: `\arg -> expr`), native regexp,  
-enum (in dev), grup (like namespace or static class, in dev).  
+You can add your own built in functions for faster execution (some necessary of them I did, but not many).  
+Lisapet has builtin types: `int` (really `int64`), `float` (yes `float64`), `string`, `bytes` (like `[]byte`), `glif` (like `rune`), `byte`, `bool`, `null` (like `nil`).  
+And containers: `list`, `tuple`, `dict` (like `map`), `maybe` (`some(val)` | `none`),  
+Type `struct` (like `struct` with elements of classes), function (`func`) (and `lambda`s: `\arg -> expr`), native `regexp`,  
+`enum` (in dev), `grup` (like namespace or static class).  
 It has some features from functional approach: lambdas, closures, carrying, composition.  
-Functional features for collections: .map(), .fold(), .filter().  
-Function overloading (in dev).  
+Functional features for collections / containers: `.map()`, `.fold()`, `.filter()`, etc.  
+Function overloading, named args, variadic args.  
 Types (and structs) have a methods.  
-Typical control elements: `if`, `for`, `while`. Comprehensive expressions as shortened syntax, generators.   
-Pattern matching via control `match` (in dev).
-Some extra features, see syntax:  
+Typical control elements: `if/else`, `for`, `while`. Comprehensive expressions as shortened syntax, generators.   
+Pattern matching via control `match`.  
+Some extra features, like comprehensions expressions, see syntax:  
 [Syntax overview in repo of python implementation](https://github.com/lesnikyan/lisapet/blob/dev/readme.md).  
 
 #### CLI usage.  
@@ -70,27 +70,22 @@ Info.
 
 #### Last updates.  
 
-- --25 CLI code runner: Added options `-p`, `-i` to use pre-imported modules in inline the code (`-c`)  
-    option `-p --pathroot`
-    option `-i --import`  
-    Usage:  
-    `>go run . -p "testf"  -i "tbase" -c "res = 'prefix_' + tbase.varB" -r res`  
-    Compiled binary.  Import 2 modules.  
-    `>lp  -p "testf"  -i "tbase; mod_math > sum" -c "res =  (tbase.G3.guu(11, 14, sum))" -r res`
-
+- --25 Added `todo` instruction, doing nothing like `pass` in python,  
+- --25 Added `todo` in lP-syntax highlight  
 
 - Previous updates here -> [in raw _log](RAW_LOG.md)  
 
 
 
 #### next TODO:  
-- `todo` instruction, doing nothing like `pass` in python,  
+- do we need `todo` for block out of controls: definitions, block constructs, etc
     any text after it will be ignored like a comment:  `todo [...any text ...]`  
-- Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
+- test -p with absolute path
+- try to use Val{} instead of &Val{} / NewVal(), do speed test  
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
+- Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - complex numbers: (2.0 + 1.5i) | complex(2, 1.5)
 - Long arithmetics (longer than int64) like `1111111111222222222233333333334444444444555555555 / 1.0002`  
-- try to use Val{} instead of &Val{} / NewVal(), do speed test  
 
 - simple colsole editor:  
     go run . -w (--write)

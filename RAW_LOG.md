@@ -262,3 +262,6 @@ run module: testf.mod
     Compiled binary.  Import 2 modules.  
     `>lp  -p "testf"  -i "tbase; mod_math > sum" -c "res =  (tbase.G3.guu(11, 14, sum))" -r res`
 
+- --25 Added `todo` instruction, doing nothing like `pass` in python,  
+- --25 Added `todo` in lP-syntax highlight  
+
