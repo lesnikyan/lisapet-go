@@ -70,22 +70,17 @@ Info.
 
 #### Last updates.  
 
-- --25 CLI code runner: Added options `-p`, `-i` to use pre-imported modules in inline the code (`-c`)  
-    option `-p --pathroot`
-    option `-i --import`  
-    Usage:  
-    `>go run . -p "testf"  -i "tbase" -c "res = 'prefix_' + tbase.varB" -r res`  
-    Compiled binary.  Import 2 modules.  
-    `>lp  -p "testf"  -i "tbase; mod_math > sum" -c "res =  (tbase.G3.guu(11, 14, sum))" -r res`
-
+- --25 Added `todo` instruction, doing nothing like `pass` in python,  
+- --25 Added `todo` in lP-syntax highlight  
 
 - Previous updates here -> [in raw _log](RAW_LOG.md)  
 
 
 
 #### next TODO:  
-- `todo` instruction, doing nothing like `pass` in python,  
+- do we need `todo` for block out of controls: definitions, block constructs, etc
     any text after it will be ignored like a comment:  `todo [...any text ...]`  
+- test -p with absolute path
 - try to use Val{} instead of &Val{} / NewVal(), do speed test  
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   

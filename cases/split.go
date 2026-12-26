@@ -20,7 +20,7 @@ func List2Keys[T comparable](data []T) map[T]bool {
 	return r
 }
 
-var keywords = strings.Split("func|if|for|while|match|enum|grup|struct|else|break|continue|import|return|const|run", "|")
+var keywords = strings.Split("func|if|for|while|match|enum|grup|struct|else|break|continue|import|return|const|todo|run", "|")
 var maxKWlen = 7
 var kwMap = List2Keys(keywords)
 

@@ -9,6 +9,79 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestTodo(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{ /*language=lisapet*/ `
+		func foo()
+			todo
+		r = 111
+		`, "r", int64(111)},
+		{ /*language=lisapet*/ `
+		n = 5
+		r = 1
+		if n == 3
+			todo
+		else
+			r = 112
+		`, "r", int64(112)},
+		{ /*language=lisapet*/ `
+		r = 2
+		n = 5
+		match n
+			123
+				todo
+			_
+				r = 113
+		#
+		`, "r", int64(113)},
+		{ /*language=lisapet*/ `
+		r = 2
+		n = 5
+		match n
+			234
+				todo # comments
+			_
+				r = 114
+				todo
+		#
+		`, "r", int64(114)},
+		{ /*language=lisapet*/ `
+		r = 2
+		struct Abc
+			a: int
+			todo
+		a1 = Abc{a:100}
+		r = a1.a + 15
+		todo
+		#
+		`, "r", int64(115)},
+		{ /*language=lisapet*/ `
+		r = 2
+		func foo(x)
+			x + 10
+			todo # not a result
+		r = foo(5)
+		#
+		`, "r", int64(15)},
+		{ /*language=lisapet*/ `
+		r = 2
+		func foo(x)
+			todo # not a result
+		#
+		foo(5)
+		r = 6
+		#
+		`, "r", int64(6)},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 // if,for,while expr /: expr; expr
 // if expr; expr /: if expr /: expe; expr
 func TestInlineControl(t *testing.T) {
