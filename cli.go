@@ -301,7 +301,7 @@ func DataFromCode(code string) (map[string]any, error) {
 		return nil, err
 	}
 	rd := block.Get()
-	if rd == nil {
+	if rd.Bad {
 		return nil, fmt.Errorf("No data from datasource code")
 	}
 	// rv := rd.V

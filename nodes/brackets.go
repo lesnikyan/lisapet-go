@@ -32,7 +32,7 @@ type Brackets struct {
 	Sub  base.Expression
 }
 
-func (br *Brackets) Get() *base.Val {
+func (br *Brackets) Get() base.Val {
 	return br.Sub.Get()
 }
 

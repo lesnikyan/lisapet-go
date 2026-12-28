@@ -33,7 +33,7 @@ func (op *OperAssign) SetRight(xp base.Expression) {
 	op.Right = xp
 }
 
-func (op *OperAssign) Get() *base.Val {
+func (op *OperAssign) Get() base.Val {
 	return base.NewVal(op.res) // make sense for last expression in the Block
 }
 
@@ -41,7 +41,7 @@ func (op *OperAssign) Do(cx base.Context) error {
 	// fmt.Printf("Op=Do %T, %v \n", op.Right, op.Right)
 	err2 := op.Right.Do(cx)
 	if err2 != nil {
-		fmt.Println("OpAssign.R error", err2)
+		// fmt.Println("OpAssign.R error", err2)
 		return err2
 	}
 	rval := GetExprVal(op.Right, cx)
@@ -52,7 +52,7 @@ func (op *OperAssign) Do(cx base.Context) error {
 	}
 	err1 := op.Left.Do(cx)
 	if err1 != nil {
-		fmt.Println("OpAssign.L error", err1)
+		// fmt.Println("OpAssign.L error", err1)
 		return err1
 	}
 	return AssignVal(cx, op.Left, rval)
@@ -66,13 +66,64 @@ func AssignVal(cx base.Context, lexpr base.Expression, rval any) error {
 	case *VarExpr:
 		// fmt.Printf("OpAsg=#00 VarExrp: %T %v \n", lexp, lexp)
 		varObj := GetVar(lexp, cx)
+		// varObj := lexp.GetVar()
+		// if varObj == nil {
+		// 	panic("trying to add value in undefined var " + lexp.GetName())
+		// }
 		if varObj.Const {
 			return fmt.Errorf("Can't reassign value to const name `%s`", varObj.Name)
 		}
 		leftObj = varObj
 	case *OperColon:
 		xres := lexp.Get()
-		if xres == nil {
+		if xres.Bad {
+			return errors.New("oper assign: no target by colon-expression")
+		}
+		leftObj = xres.V
+		// fmt.Printf("OpAsg=#1 OperColon: %T %v \n", leftObj, leftObj)
+	case *ColElemExpr:
+		leftObj = lexp.Get().V
+		// fmt.Printf("OpAsg=#0 ColEl Ex: (%T %v) Elm (%T, %v) \n", lexp, lexp, leftObj, leftObj)
+	case *OperDot:
+		leftObj = lexp.GetMember()
+	case *SequenceComma:
+		// a, b, c = expr
+		// expr: comma-sequence, list, tuple
+		targets := make([]*base.Var, len(lexp.Subs))
+		for i, ex := range lexp.Subs {
+			vex, ok := ex.(*VarExpr)
+			if !ok {
+				return errors.New("assign: multival, no var in left sequence")
+			}
+			vr := vex.GetOrNewVar(cx)
+			targets[i] = vr
+		}
+		leftObj = targets
+	default:
+		// fmt.Printf("!! oper assign err: incorrect expression in left: %T \n", lexp)
+		return fmt.Errorf("oper assign err: incorrect expression in left: %T", lexp)
+	}
+	return SetValTo(leftObj, rval)
+}
+
+func ReAssignVal(cx base.Context, lexpr base.Expression, rval any) error {
+	// fmt.Printf(" = AssignVal=#0: (%T %v) = (%T, %v) \n", lexpr, lexpr, rval, rval)
+	var leftObj any
+	switch lexp := lexpr.(type) {
+	case *VarExpr:
+		// fmt.Printf("OpAsg=#00 VarExrp: %T %v \n", lexp, lexp)
+		// varObj := GetVar(lexp, cx)
+		varObj := lexp.GetVar()
+		if varObj == nil {
+			panic("trying to add value in undefined var " + lexp.GetName())
+		}
+		if varObj.Const {
+			return fmt.Errorf("Can't reassign value to const name `%s`", varObj.Name)
+		}
+		leftObj = varObj
+	case *OperColon:
+		xres := lexp.Get()
+		if xres.Bad {
 			return errors.New("oper assign: no target by colon-expression")
 		}
 		leftObj = xres.V
@@ -162,7 +213,7 @@ func (op *OperBinAssign) SetRight(xp base.Expression) {
 	op.right = xp
 }
 
-func (op *OperBinAssign) Get() *base.Val {
+func (op *OperBinAssign) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -215,9 +266,11 @@ func (op *OperBinAssign) Do(cx base.Context) error {
 		return errors.New("sub oper of math-assign hasn't found")
 	}
 	res, err := ApplyOper(lvv, rvv, subOper)
+	// fmt.Printf("  :OperBinAssign.R `%s` %T, %v ;; er: %v \n", op.Oper.Sign, res, res, err)
 	if err != nil {
 		return err
 	}
-	AssignVal(cx, op.left, res)
+
+	ReAssignVal(cx, op.left, res)
 	return nil
 }

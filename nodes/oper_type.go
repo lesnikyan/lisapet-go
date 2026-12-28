@@ -115,9 +115,9 @@ func (mx *MixedTypeExpr) Do(cx base.Context) error {
 	return nil
 }
 
-func (mx *MixedTypeExpr) Get() *base.Val {
+func (mx *MixedTypeExpr) Get() base.Val {
 	if mx.res == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(mx.res)
 }
@@ -166,11 +166,11 @@ func MixedSubs(expr *OperBin, cx base.Context) (*base.MixedType, error) {
 		case *ValExpr:
 			// fmt.Printf(" -- # -- %T, %v\n", rvar, rvar.Val)
 			v := tupx.Get()
-			if v == nil {
+			if v.Bad {
 				return nil, fmt.Errorf("sub type: bad type val: %T ", tupx)
 			}
 			switch v.V.(type) {
-			case *obb.Null:
+			case obb.Null:
 				ntype := cx.GetType("null")
 				res[i] = ntype
 			default:

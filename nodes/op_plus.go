@@ -197,7 +197,7 @@ func binOperString(opid Opid, a string, b any) (any, bool) {
 				vals = src.Elems
 			case *ob.TupleVal:
 				vals = src.Elems
-			case *ob.Null:
+			case ob.Null:
 				vals = []any{"<null>"}
 			default:
 				vals = []any{b}
@@ -381,7 +381,7 @@ func binOperList(opid Opid, a *ob.ListVal, b any) (any, bool) {
 			}
 			// fmt.Printf("rem val: (%T, %v) \n", val, val)
 			val, err = a.Delete(id)
-			if val == nil {
+			if val.Bad {
 				return nil, false
 			}
 			return val.V, true

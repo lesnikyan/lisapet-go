@@ -10,7 +10,7 @@ import (
 type MatchNode struct {
 	ArgExp base.Expression
 	Cases  []*MatchCaseNode
-	PopUp  *base.PopUp
+	PopUp  base.PopUp
 
 	res any // if match is a last expr in block and returns value
 }
@@ -19,13 +19,13 @@ func (nd *MatchNode) IsParent() bool {
 	return true
 }
 
-func (bk *MatchNode) GetPopUp() *base.PopUp {
+func (bk *MatchNode) GetPopUp() base.PopUp {
 	return bk.PopUp
 }
 
-func (mt *MatchNode) Get() *base.Val {
+func (mt *MatchNode) Get() base.Val {
 	if mt.res == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(mt.res)
 }
@@ -48,6 +48,7 @@ func (mt *MatchNode) Do(cx base.Context) error {
 		return err
 	}
 	arg := GetExprVal(mt.ArgExp, nil)
+	mt.PopUp = base.NoPopup()
 
 	for i, cs := range mt.Cases {
 		inCx := cx.SubContext() // new sub context for each case
@@ -67,7 +68,7 @@ func (mt *MatchNode) Do(cx base.Context) error {
 			return err
 		}
 		pup := cs.Block.GetPopUp()
-		if pup != nil {
+		if !pup.No {
 			// return, etc
 			mt.PopUp = pup
 		}
@@ -85,16 +86,16 @@ func (mt *MatchNode) Do(cx base.Context) error {
 type MatchCaseNode struct {
 	Pattern MatchPattern
 	Block   *BlockExpr
-	PopUp   *base.PopUp
+	PopUp   base.PopUp
 
 	res any // if match returning result
 }
 
-func (mt *MatchCaseNode) Get() *base.Val {
+func (mt *MatchCaseNode) Get() base.Val {
 	if mt.res == nil {
-		return nil
+		return base.Val{Bad: true}
 	}
-	return base.NewVal(mt.res)
+	return base.Val{V: mt.res}
 }
 
 func (mt *MatchCaseNode) Add(exp base.Expression) {
@@ -110,7 +111,7 @@ func (nd *MatchCaseNode) IsParent() bool {
 	return true
 }
 
-func (bk *MatchCaseNode) GetPopUp() *base.PopUp {
+func (bk *MatchCaseNode) GetPopUp() base.PopUp {
 	return bk.PopUp
 }
 

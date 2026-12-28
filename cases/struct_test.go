@@ -390,6 +390,35 @@ func TestMethodsSimple(t *testing.T) {
 		r = s.nn
 		#
 		`, "r", Anis(22, 33, 55)},
+		// comment indent
+		{`
+		struct T1 a: int, b:int, c: string
+		#
+				#rr <- ~'{200 + j};{s}'
+		func t:T1 foo(x: string)
+			[x]
+		#
+		s1 = T1{a: 2, b:3, c: 'g'}
+		r = s1.foo('V')
+		#
+		`, "r", Anis("V")},
+		{`
+		struct T1 a: int, b:int
+		#
+		func t:T1 foo(x: int)
+			rr = []
+			for i <- [t.a..t.b]
+				s = 10 * i
+				# some comment
+				for j=0; j < i; j += 1
+					s += 1
+				rr <- s
+			rr
+		#
+		s1 = T1{a: 2, b:3}
+		r = s1.foo(38)
+		#
+		`, "r", Anis(22, 33)},
 		{`
 		struct T1 a: int, b:int, c: string
 		#
@@ -409,17 +438,21 @@ func TestMethodsSimple(t *testing.T) {
 		{`
 		struct T1 a: int, b:int, c: string
 		#
+		#rr <- ~'{200 + j};{s}'
+		db = []
 		func t:T1 foo(x: string)
+			len(db)
 			rr = []
 			for i <- [t.a..t.b]
 				s = x
+				#rr <- 100 + i
 				for j=0; j < i; j += 1
 					s += t.c
 				rr <- s
 			rr
 		#
-		s = T1{a: 2, b:4, c: 'g'}
-		r = s.foo('R')
+		s1 = T1{a: 2, b:4, c: 'g'}
+		r = s1.foo('R')
 		#
 		`, "r", Anis("Rgg", "Rggg", "Rgggg")},
 	}

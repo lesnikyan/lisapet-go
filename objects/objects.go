@@ -10,6 +10,10 @@ type Val interface {
 	GetVal() any
 }
 
+func BadVal() base.Val {
+	return base.Val{Bad: true}
+}
+
 /**
 * unpack variables, etc
  */
@@ -18,7 +22,7 @@ func GetVal(v any) any {
 	switch vv := v.(type) {
 	case *base.Var:
 		return vv.Val
-	case *base.Val:
+	case base.Val:
 		// fmt.Printf("GetVal#Val: %T, %v\n", vv.V, vv.V)
 		return vv.V
 	default:
@@ -31,11 +35,12 @@ func SetVarVal(target *base.Var, rval any) error {
 		typeOk, cval := PrepareVal(target.Type, rval)
 		if !typeOk {
 			// bad val
-			fmt.Printf("SetValTo#4 val conv error: L-var %v, L-vtype: %s, R-val: %T \n", target, target.Type.Name, rval)
+			// fmt.Printf("SetValTo#4 val conv error: L-var %v, L-vtype: %s, R-val: %T \n", target, target.Type.Name, rval)
 			return fmt.Errorf("oper assign: incorrect type of value in right operand ")
 		}
 		rval = cval
 	}
+	// fmt.Printf(" SetVarVal %v %v \n", target.Val, rval)
 	target.Val = rval
 	return nil
 }

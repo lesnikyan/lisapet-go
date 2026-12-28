@@ -27,12 +27,12 @@ type NFunc struct {
 	serv     bool                                   // mark if function is lang-servise like `@defined`
 	argCount int
 
-	resV *base.Val
+	resV base.Val
 }
 
 // Builtin function object
 func (fn *NFunc) Do(cx base.Context) error {
-	fn.resV = nil
+	fn.resV = BadVal()
 	// TODO: named args, vary arg list, multi-result
 	res, err := fn.fun(cx, fn.args)
 	if err != nil {
@@ -59,10 +59,10 @@ func (fn *NFunc) SetFunc(f func(base.Context, []any) (any, error)) {
 	fn.fun = f
 }
 
-func (fn *NFunc) Get() *base.Val {
-	if fn.resV == nil {
-		return nil
-	}
+func (fn *NFunc) Get() base.Val {
+	// if fn.resV == nil {
+	// 	return BadVal()
+	// }
 	return fn.resV
 }
 
@@ -148,7 +148,7 @@ type MFunc struct {
 	args  []any          // passed args
 	mvals map[string]any // passed named args
 
-	resV *base.Val
+	resV base.Val
 }
 
 func (fn *MFunc) Overloadable() bool {
@@ -156,7 +156,7 @@ func (fn *MFunc) Overloadable() bool {
 }
 
 func (fn *MFunc) Do(cx base.Context) error {
-	fn.resV = nil
+	fn.resV = BadVal()
 	// TODO: named args, vary arg list, multi-result
 	res, err := fn.fun(cx, fn.inst, fn.args)
 	if err != nil {
@@ -166,9 +166,9 @@ func (fn *MFunc) Do(cx base.Context) error {
 	return nil
 }
 
-func (fn *MFunc) Get() *base.Val {
-	if fn.resV == nil {
-		return nil
+func (fn *MFunc) Get() base.Val {
+	if fn.resV.Bad {
+		return BadVal()
 	}
 	return fn.resV
 }
@@ -212,7 +212,7 @@ type Composed struct {
 	// fun    func(base.Context, []any) (any, error) // func-apapter called in Do()
 	Funcs []base.FuncVal
 
-	resV *base.Val
+	resV base.Val
 }
 
 func (fn *Composed) Overloadable() bool {
@@ -221,7 +221,7 @@ func (fn *Composed) Overloadable() bool {
 
 // Builtin function object
 func (fn *Composed) Do(cx base.Context) error {
-	fn.resV = nil
+	fn.resV = BadVal()
 	args := fn.args
 	var res any
 	for i, f := range fn.Funcs {
@@ -233,7 +233,7 @@ func (fn *Composed) Do(cx base.Context) error {
 			return err
 		}
 		vv := f.Get()
-		if vv == nil {
+		if vv.Bad {
 			return fmt.Errorf("func %s in composed returned nil in %d iter", f.GetName(), i)
 		}
 		res = vv.V
@@ -252,10 +252,10 @@ func (fn *Composed) ArgCount() int {
 	return 1 // composed has 1 arg
 }
 
-func (fn *Composed) Get() *base.Val {
-	if fn.resV == nil {
-		return nil
-	}
+func (fn *Composed) Get() base.Val {
+	// if fn.resV.Bad {
+	// 	return BadVal()
+	// }
 	return fn.resV
 }
 
@@ -295,6 +295,7 @@ func (cr *Curried) Do(cx base.Context) error {
 	vals := make([]any, clen+1)
 	copy(vals, cr.vals)
 	vals[clen] = cr.curVal
+	cr.res = nil
 
 	// make the next level of carrying
 	if cr.Num > 1 {
@@ -311,15 +312,15 @@ func (cr *Curried) Do(cx base.Context) error {
 		return err
 	}
 	rval := cr.Main.Get()
-	if rval != nil {
+	if !rval.Bad {
 		cr.res = rval.V
 	}
 	return nil
 }
 
-func (cr *Curried) Get() *base.Val {
+func (cr *Curried) Get() base.Val {
 	if cr.res == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(cr.res)
 }

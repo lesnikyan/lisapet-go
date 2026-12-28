@@ -2,6 +2,7 @@ package nodes
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/lesnikyan/lisapet-go/base"
 	ob "github.com/lesnikyan/lisapet-go/objects"
@@ -34,7 +35,7 @@ func (op *LeftArrow) AsIter() {
 	op.IsIter = true
 }
 
-func (op *LeftArrow) Get() *base.Val {
+func (op *LeftArrow) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -120,6 +121,8 @@ func (op *LeftArrow) Do(cx base.Context) error {
 		return err
 	}
 	err = op.left.Do(cx)
+	// println("\n")
+	// fmt.Printf("LArrow.Do L: iter?%v Left: %T >> (%T, %v) \n", op.IsIter, op.left, op.left.Get(), op.left.Get())
 	if err != nil {
 		return err
 	}
@@ -181,10 +184,11 @@ func (it *IterAssign) Next() error {
 	// check val ciunt for multi source: for a, b, c <- nn, cc, vv
 	switch len(it.Target) {
 	case 0:
-		return errors.New("IterAssign: incorrect empty result of iter")
+		return fmt.Errorf("IterAssign: incorrect empty result of iter")
 	case 1:
 		// TODO: novar: for _ <- src
 		v := vals[1]
+		// fmt.Printf("iter.Next val=%v, target:(%T, %v) \n", v, it.Target, it.Target)
 		it.Target[0].Val = v
 	default:
 		if len(it.Target) != len(vals) {

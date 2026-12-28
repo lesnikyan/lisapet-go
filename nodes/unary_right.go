@@ -26,7 +26,7 @@ func (op *TripleDots) SetLeft(xp base.Expression) {
 
 func (op *TripleDots) SetRight(xp base.Expression) {}
 
-func (op *TripleDots) Get() *base.Val {
+func (op *TripleDots) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -71,7 +71,7 @@ func (op *TildArrow) SetLeft(xp base.Expression) {
 	op.Left = xp
 }
 
-func (op *TildArrow) Get() *base.Val {
+func (op *TildArrow) Get() base.Val {
 	return base.NewVal(op.res)
 }
 

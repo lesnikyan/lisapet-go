@@ -30,7 +30,7 @@ func (im *ImportExpr) Add(sub base.Expression) {
 	im.Add(sub)
 }
 
-func (im *ImportExpr) Get() *base.Val {
+func (im *ImportExpr) Get() base.Val {
 	panic("import can't produce result")
 }
 
@@ -73,7 +73,7 @@ func (im *ImportExpr) Do(cx base.Context) error {
 	// fmt.Printf("IMPORT.DO #1 `%s`\n", modName)
 	rcx := cx.GetRoot()
 	modElem := rcx.GetModule(modName)
-	if modElem == nil {
+	if modElem.No {
 		// such module wasn't not loaded
 		// try to load from file
 		err := LoadtModLoc(rcx, modName)
@@ -81,7 +81,7 @@ func (im *ImportExpr) Do(cx base.Context) error {
 			return errors.Join(fmt.Errorf("module load error, name:`%s` ", modName), err)
 		}
 		modElem = rcx.GetModule(modName)
-		if modElem == nil {
+		if modElem.No {
 			panic("on-fly import failed")
 		}
 		// return fmt.Errorf("module hasn't been loaded, name:`%s`", modName)
@@ -91,7 +91,7 @@ func (im *ImportExpr) Do(cx base.Context) error {
 	// return fmt.Errorf("import Do not implemented")
 }
 
-func (im *ImportExpr) Import(cx base.Context, modElem *base.ContextElem) error {
+func (im *ImportExpr) Import(cx base.Context, modElem base.ContextElem) error {
 	mod, ok := modElem.V.(*objects.ModuleNode)
 	if !ok {
 		return fmt.Errorf("found module not a module object")
@@ -124,7 +124,7 @@ func (im *ImportExpr) ImportNames(cx base.Context, mod *objects.ModuleNode) erro
 			continue
 		}
 		celem := mod.Context().GetLvlElem(sub.Name)
-		if celem == nil {
+		if celem.No {
 			// importing name not found
 			return fmt.Errorf("import subnames: name `%s` not found in module `%s`", sub.Name, mod.GetName())
 		}

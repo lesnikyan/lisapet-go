@@ -19,16 +19,16 @@ type ArgExp struct {
 	res any
 }
 
-func (ax *ArgExp) Get(cx base.Context) *base.Val {
+func (ax *ArgExp) Get(cx base.Context) base.Val {
 	// return ax.VExp.Get()
-	return nil
+	return BadVal()
 }
 
 type Function struct {
 	Name string
 
 	// defArgs map[string]*base.Var
-	defVals map[string]*base.Val
+	defVals map[string]base.Val
 	argVals []any
 	nmVals  map[string]any
 	dfnArgs []base.Expression
@@ -41,7 +41,7 @@ type Function struct {
 	defCtx base.Context
 
 	res    any
-	resVal *base.Val
+	resVal base.Val
 }
 
 func (fn *Function) SetArgVals(vals []any, nvals map[string]any) {
@@ -59,7 +59,7 @@ func (fn *Function) ArgTypes() []*base.Type {
 
 func (fn *Function) Do(cx base.Context) error {
 	fn.res = nil
-	fn.resVal = nil
+	fn.resVal = BadVal()
 
 	// fmt.Printf(" ---- ob.Fu.Do#1 <%s> \n", fn.Name)
 
@@ -71,12 +71,12 @@ func (fn *Function) Do(cx base.Context) error {
 		return err
 	}
 	res := fn.Block.Get()
-	// fmt.Printf(" ---- ob.Fu (%s).Do#4 (%T, %v) \n", fn.GetName(), res, res)
+	// fmt.Printf(" ---- ob.Fu (%s).Do#4 <Bad:%v> (%T, %v) \n", fn.GetName(), res.Bad, res.V, res.V)
 	fn.resVal = res
 	return nil
 }
 
-func (fn *Function) Get() *base.Val {
+func (fn *Function) Get() base.Val {
 	// return base.NewVal(fn.res)
 	return fn.resVal
 }
@@ -99,8 +99,8 @@ type FSubBlock interface {
 	AddArg(arg *ArgExp)
 	PrepareArgs(cx base.Context) error
 	Do(cx base.Context) error
-	Get() *base.Val
-	GetPopUp() *base.PopUp
+	Get() base.Val
+	GetPopUp() base.PopUp
 	ArgCount() int
 	ArgTypes() []*base.Type
 	IsOverr() bool
@@ -263,8 +263,8 @@ func (ov *OverFunc) Do(base.Context) error {
 	return fmt.Errorf("trying to call object of overloading")
 }
 
-func (ov *OverFunc) Get() *base.Val {
-	return nil
+func (ov *OverFunc) Get() base.Val {
+	return BadVal()
 }
 
 func (ov *OverFunc) GetName() string {

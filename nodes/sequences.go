@@ -45,7 +45,7 @@ func (op *OperColon) SetRight(xp base.Expression) {
 	op.Right = xp
 }
 
-func (op *OperColon) Get() *base.Val {
+func (op *OperColon) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -136,19 +136,19 @@ type SequenceComma struct {
 	// []any ?
 }
 
-func (cs *SequenceComma) Get() *base.Val {
+func (cs *SequenceComma) Get() base.Val {
 	vals := cs.GetVals()
 	return vals
 }
 
-func (cs *SequenceComma) GetVals() *base.Val {
+func (cs *SequenceComma) GetVals() base.Val {
 	// return array of vals, used as internal value for other expressions
 	vals := make([]any, len(cs.Subs))
 	for i, ex := range cs.Subs {
 		val := GetExprVal(ex, nil)
 		// var val any
 		if val == nil {
-			val = &objects.Null{}
+			val = objects.Null{}
 		}
 		vals[i] = val
 	}
@@ -185,8 +185,8 @@ type SequenceSemicolon struct {
 	res  any
 }
 
-func (cs *SequenceSemicolon) Get() *base.Val {
-	return base.NewVal(cs.res)
+func (cs *SequenceSemicolon) Get() base.Val {
+	return base.Val{V: cs.res}
 }
 
 /*
@@ -240,8 +240,8 @@ func (op *Dots2Expr) SetRight(xp base.Expression) {
 	op.Right = xp
 }
 
-func (op *Dots2Expr) Get() *base.Val {
-	return nil
+func (op *Dots2Expr) Get() base.Val {
+	return BadVal()
 }
 
 func (op *Dots2Expr) Do(cx base.Context) error {
@@ -292,12 +292,12 @@ func (sq *NumSeqExpr) Do(cx base.Context) error {
 			return errors.New("NumGen incorrect num of left arg ")
 		}
 		v1 := subs[0].Get()
-		if v1 == nil {
+		if v1.Bad {
 			return errors.New("NumGen incorrect 1-st agr of left ")
 		}
 		start = v1.V.(int64)
 		v2 := subs[1].Get()
-		if v2 == nil {
+		if v2.Bad {
 			return errors.New("NumGen incorrect 1-st agr of left ")
 		}
 		n2 := v2.V.(int64)
@@ -318,7 +318,7 @@ func (sq *NumSeqExpr) Do(cx base.Context) error {
 	return nil
 }
 
-func (sq *NumSeqExpr) Get() *base.Val {
+func (sq *NumSeqExpr) Get() base.Val {
 	return base.NewVal(sq.res)
 }
 

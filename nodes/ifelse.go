@@ -11,7 +11,7 @@ type IfNode struct {
 	preCond   *BlockExpr
 	BlockIf   *BlockExpr
 	BlockElse *ElseNode
-	PopUp     *base.PopUp
+	PopUp     base.PopUp
 	res       any
 	evalBlock *BlockExpr
 }
@@ -20,17 +20,17 @@ func (nd *IfNode) IsParent() bool {
 	return true
 }
 
-func (nd *IfNode) Get() *base.Val {
+func (nd *IfNode) Get() base.Val {
 	if nd.evalBlock == nil {
-		return nil
+		return base.Val{Bad: true}
 	}
-	return base.NewVal(GetExprVal(nd.evalBlock, nil))
+	return base.Val{V: GetExprVal(nd.evalBlock, nil)}
 }
 func (nd *IfNode) GetRes() *BlockExpr {
 	return nd.evalBlock
 }
 
-func (bk *IfNode) GetPopUp() *base.PopUp {
+func (bk *IfNode) GetPopUp() base.PopUp {
 	return bk.PopUp
 }
 
@@ -43,7 +43,7 @@ func (nd *IfNode) PreDo(cx base.Context) error {
 
 func (nd *IfNode) Do(cx base.Context) error {
 	nd.res = nil
-	nd.PopUp = nil
+	nd.PopUp = base.NoPopup()
 	// pre cond
 	err := nd.PreDo(cx)
 	if err != nil {
@@ -82,13 +82,13 @@ func (nd *IfNode) Do(cx base.Context) error {
 		return err
 	}
 	pup := evalBlock.GetPopUp()
-	if pup != nil {
+	if pup.Parent != base.NoNode {
 		// some aborting
 		nd.PopUp = pup
 	}
 	nd.evalBlock = evalBlock
 	res := evalBlock.Get()
-	if res != nil {
+	if !res.Bad {
 		nd.res = res.V
 	}
 	return nil
@@ -154,11 +154,11 @@ func (nd *ElseNode) SetSlide(ndif *IfNode) {
 	nd.Slided = true
 }
 
-func (nd *ElseNode) Get() *base.Val {
+func (nd *ElseNode) Get() base.Val {
 	return nd.Block.Get()
 }
 
-func (bk *ElseNode) GetPopUp() *base.PopUp {
+func (bk *ElseNode) GetPopUp() base.PopUp {
 	return bk.Block.GetPopUp()
 }
 

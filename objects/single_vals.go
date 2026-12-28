@@ -12,7 +12,7 @@ import (
 type Null struct {
 }
 
-var NullVal = &base.Val{V: &Null{}}
+var NullVal = base.Val{V: Null{}}
 
 // internal value, can be produced from EmptyExpr
 type EmptyVal struct {
@@ -93,13 +93,13 @@ type Glif rune
 
 type Bytes []byte
 
-func (bb Bytes) GetElem(i int64) (*base.Val, error) {
+func (bb Bytes) GetElem(i int64) (base.Val, error) {
 	index := int(i)
 	if index < 0 {
 		index = len(bb) + index
 	}
 	if index < 0 || index >= len(bb) {
-		return nil, fmt.Errorf("Bytes sequence with len= %d doesn't have element %d", len(bb), index)
+		return BadVal(), fmt.Errorf("Bytes sequence with len= %d doesn't have element %d", len(bb), index)
 	}
 	v := bb[int(index)]
 	return base.NewVal(v), nil

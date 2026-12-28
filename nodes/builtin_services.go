@@ -15,7 +15,7 @@ func servDefined(cx base.Context, args []any) (any, error) {
 		return nil, errors.New("func @defined: 1-st arg must be a string")
 	}
 	elem := cx.GetElem(vx.GetName())
-	if elem == nil {
+	if elem.No {
 		// not found
 		return false, nil
 	}

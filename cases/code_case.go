@@ -726,7 +726,7 @@ type UnclosedExpr struct {
 }
 
 func (q UnclosedExpr) Do(base.Context) error { return nil }
-func (q UnclosedExpr) Get() *base.Val        { return nil }
+func (q UnclosedExpr) Get() base.Val         { return base.BadVal() }
 
 func CaseBinOper(ee []*lang.Elem) (base.Expression, bool) {
 

@@ -231,8 +231,8 @@ func TreeBlock(clines []*lang.CLine) (*nodes.BlockExpr, error) {
 		return nil, errors.New("empty code to build tree")
 	}
 	firstIndent := -1
-	var nblock *BlockLink = &BlockLink{elem: top, indent: firstIndent - 1} // current parent block
-	parents := []*BlockLink{nblock}
+	var nblock *BlockLink // = &BlockLink{elem: top, indent: firstIndent - 1} // current parent block
+	parents := []*BlockLink{}
 	cind := firstIndent
 	var prevState *SplitState
 	var prevExpr *ExprLink
@@ -241,15 +241,20 @@ func TreeBlock(clines []*lang.CLine) (*nodes.BlockExpr, error) {
 		if cline == nil {
 			continue
 		}
+		// fmt.Printf("  ___  line: ind: %d: `%s` \n", cline.Indent, cline.Src)
 		if LineIsEmpty(cline.Elems) {
 			continue
 		}
 		if LineIsComment(cline.Elems) {
+			// fmt.Printf("#comment line: `%s` \n", cline.Src)
 			continue
 		}
 		if firstIndent == -1 {
 			// 1-st non-empty line
 			firstIndent = cline.Indent
+			cind = firstIndent
+			nblock = &BlockLink{elem: top, indent: firstIndent - 1}
+			parents = append(parents, nblock)
 		}
 		var ltree *LineTree
 		if prevState != nil {
@@ -266,7 +271,7 @@ func TreeBlock(clines []*lang.CLine) (*nodes.BlockExpr, error) {
 		// fmt.Println(">>>>", cline.Src, "Elems:", FPrintElems(cline.Elems))
 		// fmt.Println("Tree,Indent:", nblock.indent, cind, " back lvl:", cind <= nblock.indent, "pLen:", len(parents))
 		if cind <= nblock.indent {
-			// fmt.Println(" << back indent")
+			// fmt.Printf(" << back indent; parent: %T \n", nblock.elem)
 			// end of prev block
 			pfound := false
 			for i := len(parents) - 1; i >= 0; i-- {
@@ -285,7 +290,7 @@ func TreeBlock(clines []*lang.CLine) (*nodes.BlockExpr, error) {
 				}
 			}
 		}
-		// fmt.Println("  -- >", cline.Src, "bLen:", len(parents), fmt.Sprintf("nBlock: %T", nblock.elem), "indent:", cind, "L-inden:", cline.Indent)
+		// fmt.Println("  -- >", cline.Src, "parLen:", len(parents), fmt.Sprintf("nBlock: %T", nblock.elem), "indent:", cind, "L-inden:", cline.Indent)
 		if _, ok := nblock.elem.(*nodes.MatchNode); ok {
 			cline.Special = lang.SpecMatch
 		}

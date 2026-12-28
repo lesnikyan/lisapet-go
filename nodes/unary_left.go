@@ -25,7 +25,7 @@ func (op *UnaryLeft) SetLeft(xp base.Expression) {
 
 }
 
-func (op *UnaryLeft) Get() *base.Val {
+func (op *UnaryLeft) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -63,7 +63,7 @@ func (op *StrGen) SetLeft(xp base.Expression) {
 
 }
 
-func (op *StrGen) Get() *base.Val {
+func (op *StrGen) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -77,7 +77,7 @@ func (op *StrGen) Do(cx base.Context) error {
 	// var ok bool
 
 	sres := op.Sub.Get()
-	if sres == nil {
+	if sres.Bad {
 		return fmt.Errorf("string comprh: wrong result of sub expression")
 	}
 	rvv := sres.V
@@ -160,7 +160,7 @@ func (op *AtDel) SetLeft(xp base.Expression) {
 
 }
 
-func (op *AtDel) Get() *base.Val {
+func (op *AtDel) Get() base.Val {
 	return objects.NullVal
 }
 
@@ -228,7 +228,7 @@ func (op *BackSlash) SetLeft(xp base.Expression) {
 
 }
 
-func (op *BackSlash) Get() *base.Val {
+func (op *BackSlash) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -242,7 +242,7 @@ type TextNode struct {
 	Text string
 }
 
-func (tn *TextNode) Get() *base.Val {
+func (tn *TextNode) Get() base.Val {
 	return base.NewVal(tn.Text)
 }
 
@@ -259,7 +259,7 @@ type FormatElem struct {
 	res string
 }
 
-func (op *FormatElem) Get() *base.Val {
+func (op *FormatElem) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -275,7 +275,7 @@ type FStrNode struct {
 	res string
 }
 
-func (op *FStrNode) Get() *base.Val {
+func (op *FStrNode) Get() base.Val {
 	return base.NewVal(op.res)
 }
 

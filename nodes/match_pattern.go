@@ -20,7 +20,7 @@ type MatchPattern interface {
 	// should return bool
 	// set local vars
 	Do(base.Context) error
-	Get() *base.Val
+	Get() base.Val
 	// PutArg(arg any)
 	Match(cx base.Context, val any) (bool, error)
 }
@@ -42,8 +42,8 @@ type MCaseVal struct {
 func (mc *MCaseVal) Do(base.Context) error {
 	return nil
 }
-func (mc *MCaseVal) Get() *base.Val {
-	return nil
+func (mc *MCaseVal) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseVal) Match(cx base.Context, arg any) (bool, error) {
@@ -63,8 +63,8 @@ type MCaseUnder struct {
 func (mc *MCaseUnder) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseUnder) Get() *base.Val {
-	return nil
+func (mc *MCaseUnder) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseUnder) Match(cx base.Context, arg any) (bool, error) {
@@ -88,8 +88,8 @@ func (mc *MCaseType) Do(cx base.Context) error {
 	mc.TypeVal = vt
 	return nil
 }
-func (mc *MCaseType) Get() *base.Val {
-	return nil
+func (mc *MCaseType) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseType) Match(cx base.Context, arg any) (bool, error) {
@@ -127,8 +127,8 @@ type MCaseVar struct {
 func (mc *MCaseVar) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseVar) Get() *base.Val {
-	return nil
+func (mc *MCaseVar) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseVar) Match(cx base.Context, arg any) (bool, error) {
@@ -153,8 +153,8 @@ type MCaseStar struct {
 func (mc *MCaseStar) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseStar) Get() *base.Val {
-	return nil
+func (mc *MCaseStar) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseStar) Match(cx base.Context, arg any) (bool, error) {
@@ -170,8 +170,8 @@ type MCaseRegexp struct {
 func (mc *MCaseRegexp) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseRegexp) Get() *base.Val {
-	return nil
+func (mc *MCaseRegexp) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseRegexp) Match(cx base.Context, arg any) (bool, error) {
@@ -192,8 +192,8 @@ type MCaseQMark struct {
 func (mc *MCaseQMark) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseQMark) Get() *base.Val {
-	return nil
+func (mc *MCaseQMark) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseQMark) Match(cx base.Context, arg any) (bool, error) {
@@ -216,59 +216,6 @@ func mpMatchList(cx base.Context, vals []any, subs []MatchPattern) (bool, error)
 	sed := -1 // sid was iterated
 	ved := -1 // vid was iterated
 	vmax := vlen - 1
-
-	// doVal := func(sid int, mp MatchPattern) (bool, error) {
-	// 	vback := opts // vals for search valid value
-	// 	if varp > 0 {
-	// 		vback -= varp
-	// 	}
-	// 	curVal := -1
-	// 	fmt.Printf("    >> : opts: %d, varp: %d , vid:%d, sid: %d \n", opts, varp, vid, sid)
-	// 	finId := vid + vback + 1
-	// 	if finId > vlen {
-	// 		finId = vlen
-	// 	}
-	// 	// mp == nil if ending call
-	// 	if mp != nil {
-	// 		for ti, tv := range vals[vid:finId] {
-	// 			ok, err := mp.Match(cx, tv)
-	// 			// fmt.Printf("    #4: ti: %d (%d), tv:%v, mp: %v, ok:%v, err: %v \n", ti, ti+vid, tv, mp.Val, ok, err)
-	// 			if err != nil {
-	// 				return false, err
-	// 			}
-	// 			if ok {
-	// 				// found 1st valid value
-	// 				curVal = ti + vid
-	// 			}
-	// 		}
-	// 		if curVal == -1 {
-	// 			// valid value not found
-	// 			return false, nil
-	// 		}
-	// 	} else {
-	// 		if varp > vlen {
-	// 			return false, nil
-	// 		}
-	// 		curVal = vlen - varp
-	// 	}
-	// 	vid = curVal
-	// 	ved = vid
-	// 	if varp > 0 {
-	// 		// resolve accumulated vars, underscores
-	// 		if varp > 0 {
-	// 			tvid := curVal - varp
-	// 			fmt.Printf("    >> : curVal: %d, tvid: %d , vid:%d, sid: %d \n", curVal, tvid, vid, sid)
-	// 			for ti, tv := range vals[tvid:curVal] {
-	// 				tsp := subs[sid-varp+ti]
-	// 				tsp.Match(cx, tv)
-	// 				// tsid++
-	// 			}
-	// 			varp = 0
-	// 		}
-	// 	}
-	// 	opts = 0
-	// 	return true, nil
-	// }
 
 	for sid, sp := range subs {
 		// fmt.Printf(" --- LC: vid=%d, sid=%d, ptt: %T\n", vid, sid, sp)
@@ -435,8 +382,8 @@ type MCaseList struct {
 func (mc *MCaseList) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseList) Get() *base.Val {
-	return nil
+func (mc *MCaseList) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseList) Match(cx base.Context, arg any) (bool, error) {
@@ -468,8 +415,8 @@ type MCaseTuple struct {
 func (mc *MCaseTuple) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseTuple) Get() *base.Val {
-	return nil
+func (mc *MCaseTuple) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseTuple) Match(cx base.Context, arg any) (bool, error) {
@@ -499,8 +446,8 @@ type MCaseKeyVal struct {
 func (mc *MCaseKeyVal) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseKeyVal) Get() *base.Val {
-	return nil
+func (mc *MCaseKeyVal) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseKeyVal) Match(cx base.Context, arg any) (bool, error) {
@@ -521,8 +468,8 @@ type MCaseDict struct {
 func (mc *MCaseDict) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseDict) Get() *base.Val {
-	return nil
+func (mc *MCaseDict) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseDict) Match(cx base.Context, arg any) (bool, error) {
@@ -791,8 +738,8 @@ type MCaseStruct struct {
 func (mc *MCaseStruct) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseStruct) Get() *base.Val {
-	return nil
+func (mc *MCaseStruct) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseStruct) Match(cx base.Context, arg any) (bool, error) {
@@ -860,7 +807,7 @@ func (mc *MCaseStruct) Match(cx base.Context, arg any) (bool, error) {
 				}
 			}
 			fval := inst.Get(fname)
-			if fval == nil {
+			if fval.Bad {
 				return false, fmt.Errorf("struct doesnt have any value if field `%s`", fname)
 			}
 			res, err := fld.Val.Match(cx, fval.V)
@@ -890,8 +837,8 @@ type MCaseSome struct {
 func (mc *MCaseSome) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseSome) Get() *base.Val {
-	return nil
+func (mc *MCaseSome) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseSome) Match(cx base.Context, arg any) (bool, error) {
@@ -924,8 +871,8 @@ type MCaseAt struct {
 func (mc *MCaseAt) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseAt) Get() *base.Val {
-	return nil
+func (mc *MCaseAt) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseAt) Match(cx base.Context, arg any) (bool, error) {
@@ -958,8 +905,8 @@ type MCaseMulti struct {
 func (mc *MCaseMulti) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseMulti) Get() *base.Val {
-	return nil
+func (mc *MCaseMulti) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseMulti) Match(cx base.Context, arg any) (bool, error) {
@@ -989,8 +936,8 @@ type MCaseGuard struct {
 func (mc *MCaseGuard) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseGuard) Get() *base.Val {
-	return nil
+func (mc *MCaseGuard) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseGuard) Match(cx base.Context, arg any) (bool, error) {
@@ -1024,8 +971,8 @@ type MCaseEnum struct {
 func (mc *MCaseEnum) Do(cx base.Context) error {
 	return nil
 }
-func (mc *MCaseEnum) Get() *base.Val {
-	return nil
+func (mc *MCaseEnum) Get() base.Val {
+	return BadVal()
 }
 
 func (mc *MCaseEnum) Match(cx base.Context, arg any) (bool, error) {
@@ -1048,7 +995,7 @@ func (mc *MCaseEnum) Match(cx base.Context, arg any) (bool, error) {
 	name := namex.GetName()
 
 	v := enum.GetElem(name)
-	if v == nil {
+	if v.Bad {
 		return false, fmt.Errorf("match enum: no such elem in enum: `%s`", name)
 	}
 	vv := v.V

@@ -413,20 +413,34 @@ func SplitCode(code string) []*lang.CLine {
 
 	}
 	// prepare lines
+	// find first indent size
+	// TODO: do we need it here?
 	for _, ln := range lines {
 		if len(ln) == 0 {
 			continue
 		}
 		lnx := Runes(ln)
 		if strings.ContainsRune(_spaces, lnx[0]) {
+			// multiComm := false
 			for i, r := range lnx {
 				if !strings.ContainsRune(_spaces, r) {
+					if r == '#' {
+						// skip comment lines
+						if len(lnx) > i+1 && lnx[i+1] == '@' {
+							// multiline comment
+							// TODO: move indent check into line parser or upper splitter
+							// because multiline commnts or strings can break finding first indent
+						}
+						break
+					}
 					BaseIndent = i - 1
+					// fmt.Printf("BaseIndent: size=%d, inline: `%s` \n", BaseIndent, ln)
 				}
 			}
 		}
 		break
 	}
+	// fmt.Printf("BaseIndent=%d, \n", BaseIndent)
 	// parse lines
 	for i, line := range lines {
 		rline := Runes(line)
@@ -442,6 +456,7 @@ func SplitCode(code string) []*lang.CLine {
 			cutSize = ctx.indent
 		}
 		rline, size := cutIndent(rline, cutSize)
+		tsize := indSize
 		if size > 0 {
 			// indent detected
 			if indSize == 0 {
@@ -449,9 +464,13 @@ func SplitCode(code string) []*lang.CLine {
 				indSize = size
 			}
 			curInd = size / indSize
+			// fmt.Printf("$ $ $ pars inS: %d, size: %d \n", indSize, size)
 		}
 		lems := SplitLine(rline, ctx)
 		// fmt.Printf("pars.Line last: type: %s, tx: %s\n", Lt.TName(ctx.Ltype), string(ctx.prev))
+		if len(lems) == 0 || lems[0].Type == Lt.Comm {
+			indSize = tsize
+		}
 		switch ctx.Ltype {
 		case Lt.Mttext:
 			ctx.elems = append(ctx.elems, lems...)

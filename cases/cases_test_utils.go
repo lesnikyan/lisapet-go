@@ -146,8 +146,8 @@ func pres(src any) any {
 	return src
 }
 
-func Tnull() *obb.Null {
-	return &obb.Null{}
+func Tnull() obb.Null {
+	return obb.Null{}
 }
 
 func TrunkString(s string) string {
@@ -225,7 +225,7 @@ func MockedPrint(cx base.Context, args []any) (any, error) {
 
 func MockFunc(cx base.Context, name string, fun func(base.Context, []any) (any, error)) {
 	elem := cx.GetElem("print")
-	if elem == nil {
+	if elem.No {
 		panic(fmt.Sprintf("mock builtins: cannot find `%s` function ", name))
 	}
 	printFunc, ok := elem.V.(*nodes.NFunc)
@@ -272,7 +272,7 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 		// t.Log("tt#vr", vr)
 		if vr == nil {
 			vel := ctx.GetElem(tt.vname)
-			if vel == nil {
+			if vel.No {
 				assert.Fail(t2, "No expected Var or elem")
 				return
 			}
@@ -327,7 +327,7 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 			// fmt.Printf("tt#Glif  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
 			// pp := string(rune(vobj))
 			assert.Equal(t2, tt.res, rune(vobj))
-		case *obb.Null:
+		case obb.Null:
 			// fmt.Printf("tt#Null:  (%T, %v)  <Null> result \n", vr, vr)
 			assert.Equal(t2, tt.res, vobj)
 		case *obb.StructInst:
@@ -379,7 +379,7 @@ func RunTCodeWContext(t *testing.T, i int, tt *TTst, ctx *obb.Context) {
 		// t.Log("tt#vr", vr)
 		if vr == nil {
 			vel := ctx.GetElem(tt.vname)
-			if vel == nil {
+			if vel.No {
 				assert.Fail(t2, "No expected Var or elem")
 				return
 			}
@@ -434,7 +434,7 @@ func RunTCodeWContext(t *testing.T, i int, tt *TTst, ctx *obb.Context) {
 			// fmt.Printf("tt#Glif  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
 			// pp := string(rune(vobj))
 			assert.Equal(t2, tt.res, rune(vobj))
-		case *obb.Null:
+		case obb.Null:
 			// fmt.Printf("tt#Null:  (%T, %v)  <Null> result \n", vr, vr)
 			assert.Equal(t2, tt.res, vobj)
 		case *obb.StructInst:

@@ -1,23 +1,29 @@
 package nodes
 
 import (
+	"errors"
+	"fmt"
+
 	"github.com/lesnikyan/lisapet-go/base"
 )
+
+var _debId int = 0
 
 type BlockExpr struct {
 	subs     []base.Expression
 	res      any
 	parMark  bool
-	aborted  bool      // after: return, break
-	abortRes *base.Val // after return
-	PopUp    *base.PopUp
+	aborted  bool     // after: return, break
+	abortRes base.Val // after return
+	PopUp    base.PopUp
+	Id       int
 }
 
 func (bk *BlockExpr) IsParent() bool {
 	return bk.parMark
 }
 
-func (bk *BlockExpr) GetPopUp() *base.PopUp {
+func (bk *BlockExpr) GetPopUp() base.PopUp {
 	return bk.PopUp
 }
 
@@ -26,11 +32,12 @@ func (bk *BlockExpr) Add(sub base.Expression) {
 		// ignore // todo
 		return
 	}
+	// fmt.Printf("-- Bl[%d].Add#0: subs(%d) %T, %v\n", bk.Id, len(bk.subs), sub, sub)
 	bk.subs = append(bk.subs, sub)
 }
 
-func (bk *BlockExpr) Get() *base.Val {
-	return base.NewVal(bk.res)
+func (bk *BlockExpr) Get() base.Val {
+	return base.Val{V: bk.res}
 }
 
 func (bk *BlockExpr) First() base.Expression {
@@ -44,19 +51,20 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 	// var res any = nil
 	var last base.Expression
 	bk.res = nil
-	bk.PopUp = nil
+	bk.PopUp = base.NoPopup()
 	if len(bk.subs) == 0 {
 		return nil
 	}
 	hasRes := true // most expressions has result
 	var popUp base.NodeType = 0
+	// fmt.Printf("-- -- -- Bl[%d].Do#0 > cx[%d]\n", bk.Id, cx.(*objects.Context).Id)
 	for _, exp := range bk.subs {
-		// fmt.Printf("Bl.Do#0: %T, %v\n", exp, exp)
+		// fmt.Printf("-- Bl[%d].Do#0 [%d]: %T, %v\n", bk.Id, cx.(*objects.Context).Id, exp, exp)
 		bk.res = nil
 		err := exp.Do(cx)
 		if err != nil {
 			// fmt.Printf("Bl.Do#err1: %T, %v, %v\n", exp, exp, err)
-			return err
+			return errors.Join(fmt.Errorf("block loop: error in node %T", exp), err)
 		}
 		last = exp
 		stop := false
@@ -80,12 +88,12 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 		case *IfNode:
 			// fmt.Printf("Block.Do IfNode \n")
 			inPup := cur.GetPopUp()
-			if inPup != nil {
+			if !inPup.No {
 				bk.PopUp = inPup
 				return nil
 			} else {
 				r := cur.Get()
-				if r != nil {
+				if !r.Bad {
 					bk.res = r.V
 				}
 				continue
@@ -93,12 +101,12 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 		case *MatchNode:
 			// fmt.Printf("Block.Do MatchNode \n")
 			inPup := cur.GetPopUp()
-			if inPup != nil {
+			if !inPup.No {
 				bk.PopUp = inPup
 				return nil
 			} else {
 				r := cur.Get()
-				if r != nil {
+				if !r.Bad {
 					bk.res = r.V
 				}
 				continue
@@ -106,22 +114,26 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 		case *ForCondNode:
 			// fmt.Printf("Block.Loop node \n")
 			inPup := cur.GetPopUp()
-			if inPup != nil {
+			if !inPup.No {
 				bk.PopUp = inPup
+				// fmt.Printf("Block[%d].ForCondNode end block loop \n", bk.Id)
+				// panic("1")
 				return nil
 			}
 			hasRes = false
 		case *ForSourceNode:
 			// fmt.Printf("Block.Loop node \n")
 			inPup := cur.GetPopUp()
-			if inPup != nil {
+			if !inPup.No {
 				bk.PopUp = inPup
+				// fmt.Printf("Block[%d].ForSourceNode end block loop \n", bk.Id)
+				// panic("2")
 				return nil
 			}
 			hasRes = false
 		case *BlockExpr:
 			inPup := cur.GetPopUp()
-			if inPup != nil {
+			if !inPup.No {
 				bk.PopUp = inPup
 				return nil
 			}
@@ -145,13 +157,14 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 			break
 		}
 	}
+	// fmt.Printf(" -- -- -- end [%d]\n", bk.Id)
 	// if popup break: break, continue, return
-	if popUp > 0 {
-		var popRes *base.Val
+	if popUp != base.NoNode {
+		var popRes base.Val
 		if hasRes {
 			popRes = last.Get()
 		}
-		bk.PopUp = &base.PopUp{
+		bk.PopUp = base.PopUp{
 			Parent: popUp,
 			Res:    popRes,
 		}
@@ -199,7 +212,7 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 			// r := last.Get()
 			r := GetExprVal(rlast, nil)
 			if r == nil {
-				bk.res = base.NewVal(NullV())
+				r = base.NewVal(NullV())
 			}
 			bk.res = r
 		}
@@ -208,13 +221,15 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 }
 
 func NewEmptyBlock() *BlockExpr {
-	bk := &BlockExpr{}
+	_debId++
+	bk := &BlockExpr{Id: _debId}
 	bk.subs = []base.Expression{}
 	return bk
 }
 
 func NewBlock(subs []base.Expression) *BlockExpr {
-	bk := &BlockExpr{}
+	_debId++
+	bk := &BlockExpr{Id: _debId}
 	bk.subs = subs
 	return bk
 }

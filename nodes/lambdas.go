@@ -71,7 +71,7 @@ func (mb *LambdaExp) MakeDef() {
 	}
 }
 
-func (mb *LambdaExp) Get() *base.Val {
+func (mb *LambdaExp) Get() base.Val {
 	return mb.FDef.Get()
 }
 
@@ -105,7 +105,7 @@ func (op *DollarOper) SetRight(xp base.Expression) {
 	op.fCall.args = []base.Expression{op.Right}
 }
 
-func (op *DollarOper) Get() *base.Val {
+func (op *DollarOper) Get() base.Val {
 	return op.fCall.Get()
 }
 

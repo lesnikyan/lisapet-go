@@ -11,6 +11,6 @@ type TODOExpr struct {
 func (xp *TODOExpr) Do(base.Context) error {
 	return nil
 }
-func (xp *TODOExpr) Get() *base.Val {
+func (xp *TODOExpr) Get() base.Val {
 	return base.NewVal(xp.res)
 }

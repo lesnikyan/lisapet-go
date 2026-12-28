@@ -15,10 +15,10 @@ type FuncBlock struct {
 
 	dfnArgs []base.Expression
 	Args    []*obj.ArgExp
-	defVals map[string]*base.Val
+	defVals map[string]base.Val
 
 	overrd bool // is overloadable (mostly by args)
-	resVal *base.Val
+	resVal base.Val
 }
 
 func (fn *FuncBlock) AddArg(arg *obj.ArgExp) {
@@ -45,11 +45,11 @@ func (fn *FuncBlock) IsOverr() bool {
 // 3. default arg vals, 4. variative count
 // 5. ovreload by arg count, 6. overload by arg types
 
-func (fn *FuncBlock) Get() *base.Val {
+func (fn *FuncBlock) Get() base.Val {
 	return fn.resVal
 }
 
-func (fn *FuncBlock) GetPopUp() *base.PopUp {
+func (fn *FuncBlock) GetPopUp() base.PopUp {
 	return fn.Block.GetPopUp()
 }
 
@@ -111,7 +111,7 @@ func (fn *FuncBlock) InitArg(cx base.Context, ex base.Expression) (*obj.ArgExp, 
 			return nil, err
 		}
 		v := arx.Right.Get()
-		if v == nil {
+		if v.Bad {
 			return nil, errors.New("arg init: no value from default-val expression")
 		}
 		fn.defVals[name] = v
@@ -177,7 +177,7 @@ func (fn *FuncBlock) InitArg(cx base.Context, ex base.Expression) (*obj.ArgExp, 
 
 func (fn *FuncBlock) Init(cx base.Context) error {
 	// fmt.Printf(" Fu.Init  deArgLen==%d  \n", len(fn.dfnArgs))
-	fn.defVals = make(map[string]*base.Val)
+	fn.defVals = make(map[string]base.Val)
 	fn.overrd = true
 	nArgs := make([]*obj.ArgExp, len(fn.dfnArgs))
 	for i, ex := range fn.dfnArgs {
@@ -301,7 +301,7 @@ func (fn *FuncBlock) PrepareArgs(cx base.Context) error {
 
 func (fn *FuncBlock) Do(inCx base.Context) error {
 	// fn.res = nil
-	fn.resVal = nil
+	fn.resVal = BadVal()
 	// fmt.Printf(" ---- Fu.Do#1 \n")
 
 	// set args
@@ -319,7 +319,7 @@ func (fn *FuncBlock) Do(inCx base.Context) error {
 
 	// 2. result if return
 	pup := fn.Block.GetPopUp()
-	if pup != nil {
+	if !pup.No {
 		switch pup.Parent {
 		case base.NodeReturn:
 			// return val

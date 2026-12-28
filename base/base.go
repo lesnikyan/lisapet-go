@@ -17,16 +17,21 @@ type Named interface {
 }
 
 type Val struct {
-	V any
+	Bad bool
+	V   any
 }
 
-func NewVal(v any) *Val {
-	return &Val{V: v}
+func BadVal() Val {
+	return Val{Bad: true}
+}
+
+func NewVal(v any) Val {
+	return Val{V: v}
 }
 
 type Member interface {
 	GetName() string
-	Get() *Val
+	Get() Val
 	Set(any) error
 }
 
@@ -45,26 +50,27 @@ type Context interface {
 	AddTypeAlias(tp *Type, alias string)
 	GetType(name string) *Type
 	GetTypeById(id TypeId) *Type
-	GetElem(name string) *ContextElem
-	GetLvlElem(name string) *ContextElem
+	GetElem(name string) ContextElem
+	GetLvlElem(name string) ContextElem
 	DeleteElem(name string) error
 	SubContext() Context
 	GetRoot() Context
 	AddConst(name string, elem ConstName) error
 	ImportModule(module Module, alias string) error
 	AddModule(mod Module) error
-	GetModule(name string) *ContextElem
+	GetModule(name string) ContextElem
 	SetRootDir(path string)
 	GetRootDir() string
 }
 
 type ContextElem struct {
-	V any
+	No bool
+	V  any
 }
 
 type Expression interface {
 	Do(Context) error
-	Get() *Val
+	Get() Val
 	/*
 		Get() in cases:
 		- value
@@ -79,7 +85,7 @@ type SuperExpr interface {
 
 type Block interface {
 	Do(Context) error
-	Get() *Val
+	Get() Val
 	Add(sub Expression)
 	IsParent() bool
 	// First() Expression
@@ -87,7 +93,7 @@ type Block interface {
 
 type FuncVal interface {
 	Do(Context) error
-	Get() *Val
+	Get() Val
 	GetName() string
 	SetArgVals(vals []any, mvals map[string]any)
 	ArgCount() int
@@ -113,13 +119,13 @@ type SupExpr interface {
 
 type OperExpr interface {
 	Do(Context) error
-	Get() *Val
+	Get() Val
 	SetLeft(Expression)
 	SetRight(Expression)
 }
 
 type SequenceExpr interface {
-	Get() *Val
+	Get() Val
 	Do(ctx Context) error
 	Add(elem Expression)
 	SetSubs([]Expression)
@@ -127,7 +133,7 @@ type SequenceExpr interface {
 
 type ConstName interface {
 	HasElem(name string) bool
-	GetElem(name string) *Val
+	GetElem(name string) Val
 	GetName() string
 }
 

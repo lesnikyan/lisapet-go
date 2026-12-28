@@ -27,7 +27,7 @@ func GetExprTarget(v base.Expression, cx base.Context) any {
 
 	case *ColElemExpr:
 		colVal := vv.ColRes.Get()
-		if colVal == nil {
+		if colVal.Bad {
 			return nil
 		}
 		return colVal.V // *ColElem: obj[k]
@@ -37,13 +37,13 @@ func GetExprTarget(v base.Expression, cx base.Context) any {
 
 func GetExprVal(v base.Expression, cx base.Context) any {
 	// fmt.Printf("GetExprVal#0: %T, %v\n", v, v)
-	var eVal *base.Val
+	var eVal base.Val
 	switch vv := v.(type) {
 	case *VarExpr:
 		// vr := GetVar(vv, cx)
 		elem := vv.GetElem()
 		// fmt.Printf("GetExprVal#VarEx `%s`: %T, %v >> %T, %v \n", vv.GetName(), vv, vv, elem, elem)
-		if elem == nil {
+		if elem.No {
 			return nil
 		}
 		// fmt.Printf("GExVr#1 : %T, %v \n", elem.V, elem.V)
@@ -71,7 +71,7 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 		eVal = vv.ColRes.Get()
 	case *FuncCall:
 		eVal := vv.Get()
-		if eVal == nil {
+		if eVal.Bad {
 			// return with no value
 			return NullV()
 		}
@@ -83,7 +83,7 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 		return res
 	case *SequenceComma:
 		vals := vv.GetVals()
-		if vals == nil {
+		if vals.Bad {
 			return nil
 		}
 		return vals.V
@@ -105,11 +105,11 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 		// fmt.Printf("GetExprVal#  member: %T, %v\n", xmember, xmember)
 		switch member := xmember.(type) {
 		case *objects.StrMember:
-			var mval *base.Val
+			var mval base.Val
 			if member != nil {
 				mval = member.Get()
 			}
-			if mval == nil {
+			if mval.Bad {
 				// fmt.Printf("GetExprVal# no member value %v\n", mval)
 				return nil
 			}
@@ -133,37 +133,37 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 			}
 			mval := member.Get()
 			// fmt.Printf("GetExprVal# Dot Grup mem val: %T, %v\n", mval.V, mval.V)
-			if mval == nil {
+			if mval.Bad {
 				panic("grup member val: is nil")
 			}
 			return SubspaceMemVal(mval.V)
 		case *objects.EnumMember:
 			// fmt.Printf("GetExprVal# Dot Enum mem (%s): %T, %v\n", member.Name, member, member)
 			mval := member.Get()
-			if mval == nil {
+			if mval.Bad {
 				panic(fmt.Sprintf("enum member: no such element (%s) in enum %s ", member.Name, member.Enum.Name))
 			}
 			return mval.V
 		case *objects.ModuleMember:
 			memr := member.Get()
 			// fmt.Printf("GetExprVal# Dot. ModuleMember: %T:  %v ; %T:  %v\n", vv, vv, memr, memr)
-			if memr == nil {
+			if memr.Bad {
 				panic("module member: not existed ")
 			}
 			memv := SubspaceMemVal(memr.V)
 			return memv
 		default:
 			// fmt.Printf("GetExprVal# Dot. def: %T:  %v ; %T:  %v\n", vv, vv, member, member)
-			var mval *base.Val
+			var mval base.Val
 			if member == nil {
 				// fmt.Printf("GetExprVal# no member %v\n", member)
 				mres := vv.Get()
-				if mres == nil {
+				if mres.Bad {
 					return nil
 				}
 				mval = mres
 			}
-			if mval == nil {
+			if mval.Bad {
 				// fmt.Printf("GetExprVal# no member value %v\n", mval)
 				return nil
 			}
@@ -180,13 +180,13 @@ func GetExprVal(v base.Expression, cx base.Context) any {
 	default:
 		// fmt.Printf("GetExprVal#100: (%T) %T, %v\n", vv, vv.Get(), vv.Get())
 		exv := vv.Get()
-		if exv == nil {
+		if exv.Bad {
 			return nil
 		}
 		// fmt.Printf("GetExprVal#101: %T:  %v\n", exv.V, exv.V)
 		return exv.V
 	}
-	if eVal != nil {
+	if !eVal.Bad {
 		return eVal.V
 	}
 	return nil

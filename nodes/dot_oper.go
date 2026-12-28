@@ -21,17 +21,17 @@ func (op *OperDot) SetRight(xp base.Expression) {
 	op.right = xp
 }
 
-func (op *OperDot) Get() *base.Val {
+func (op *OperDot) Get() base.Val {
 	switch mb := op.res.(type) {
 	case *objects.StrMember:
 		// fmt.Printf(" <.> Get mb:(%T, %v) \n", mb, mb)
 		return mb.Get()
 	case *MFunc:
 		return base.NewVal(op.res)
-	case *base.Val:
+	case base.Val:
 		return mb
 	}
-	return nil
+	return BadVal()
 }
 
 // obj: struct, grup, enum, module
@@ -50,7 +50,7 @@ func (op *OperDot) GetMember() base.Member {
 	return nil
 }
 
-func (op *OperDot) Set(val *base.Val) error {
+func (op *OperDot) Set(val base.Val) error {
 	switch mb := op.res.(type) {
 	case *objects.StrMember:
 		return mb.Set(val)
@@ -116,7 +116,7 @@ func (op *OperDot) Do(cx base.Context) error {
 		// fmt.Printf("OperDot: member `%s` in struct not found \n", mname)
 		// return fmt.Errorf("OperDot: member `%s` in struct not found", mname)
 
-	case *objects.Null:
+	case objects.Null:
 		return fmt.Errorf("null value doesn't have any properties (trying get `%s`) ", mname)
 	case *objects.Enum:
 		mem := obj.GetMember(mname)

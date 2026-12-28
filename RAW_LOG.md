@@ -264,4 +264,5 @@ run module: testf.mod
 
 - --25 Added `todo` instruction, doing nothing like `pass` in python,  
 - --25 Added `todo` in lP-syntax highlight  
+- --28 Changed usage of small structs (Val, PopUp, Null) from pointer to value  
 
