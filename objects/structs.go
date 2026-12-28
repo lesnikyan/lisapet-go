@@ -206,7 +206,7 @@ type StructInst struct {
 	Vals map[string]any
 }
 
-func (st *StructInst) Get(name string) *base.Val {
+func (st *StructInst) Get(name string) base.Val {
 	// fmt.Printf(" st.Get n=`%s` (%T, %v) \n", name, st.Def, st.Def)
 	if !slices.Contains(st.Def.FNames, name) {
 		panic("No such field in struct")
@@ -314,7 +314,7 @@ func (mt *Method) GetName() string {
 	return mt.Func.GetName()
 }
 
-func (mt *Method) Get() *base.Val {
+func (mt *Method) Get() base.Val {
 	return mt.Func.Get()
 }
 
@@ -347,14 +347,14 @@ func (mb *StrMember) GetName() string {
 	return mb.Field
 }
 
-func (mb *StrMember) Get() *base.Val {
+func (mb *StrMember) Get() base.Val {
 	if mb.Field != "" {
 		return mb.Obj.Get(mb.Field)
 	}
 	if mb.Method != nil {
 		return base.NewVal(mb.Method)
 	}
-	return nil
+	return BadVal()
 }
 
 func (mb *StrMember) Set(val any) error {
@@ -366,27 +366,13 @@ func (mb *StrMember) Set(val any) error {
 
 // ====
 
-// func StrConstr(sdef *objects.StructDef, args []any) (*objects.StructInst, error) {
-// 	fields := sdef.GetFields()
-// 	if len(args) > len(fields) {
-// 		return nil, fmt.Errorf("struct: too many arguments for type %s", sdef.Name)
-// 	}
-// 	avv := map[string]any{}
-// 	for i, val := range args {
-// 		avv[fields[i].Name] = val
-// 	}
-// 	inst := sdef.NewInstance(avv)
-// 	// inst := &objects.StructInst{}
-// 	return inst, nil
-// }
-
 // magic function, default callable constructor
 type DefConstr struct {
 	Name string
 	sdef *StructDef
 	args []any // passed args
 
-	resV *base.Val
+	resV base.Val
 }
 
 func (fn *DefConstr) Overloadable() bool {
@@ -396,7 +382,7 @@ func (fn *DefConstr) Overloadable() bool {
 }
 
 func (fn *DefConstr) Do(cx base.Context) error {
-	fn.resV = nil
+	fn.resV = BadVal()
 	sdef := fn.sdef
 	fields := sdef.GetFields()
 	args := fn.args
@@ -425,10 +411,10 @@ func (fn *DefConstr) IsServ() bool {
 	return false
 }
 
-func (fn *DefConstr) Get() *base.Val {
-	if fn.resV == nil {
-		return nil
-	}
+func (fn *DefConstr) Get() base.Val {
+	// if fn.resV.Bad {
+	// 	return BadVal()
+	// }
 	return fn.resV
 }
 

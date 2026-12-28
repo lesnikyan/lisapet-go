@@ -225,7 +225,7 @@ func MockedPrint(cx base.Context, args []any) (any, error) {
 
 func MockFunc(cx base.Context, name string, fun func(base.Context, []any) (any, error)) {
 	elem := cx.GetElem("print")
-	if elem == nil {
+	if elem.No {
 		panic(fmt.Sprintf("mock builtins: cannot find `%s` function ", name))
 	}
 	printFunc, ok := elem.V.(*nodes.NFunc)
@@ -272,7 +272,7 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 		// t.Log("tt#vr", vr)
 		if vr == nil {
 			vel := ctx.GetElem(tt.vname)
-			if vel == nil {
+			if vel.No {
 				assert.Fail(t2, "No expected Var or elem")
 				return
 			}
@@ -379,7 +379,7 @@ func RunTCodeWContext(t *testing.T, i int, tt *TTst, ctx *obb.Context) {
 		// t.Log("tt#vr", vr)
 		if vr == nil {
 			vel := ctx.GetElem(tt.vname)
-			if vel == nil {
+			if vel.No {
 				assert.Fail(t2, "No expected Var or elem")
 				return
 			}

@@ -311,7 +311,7 @@ func SeqMap(cx base.Context, src []any, farg any) ([]any, error) {
 		}
 		fr := fn.Get()
 		var nr any
-		if fr == nil {
+		if fr.Bad {
 			nr = NullV()
 		} else {
 			nr = fr.V
@@ -368,7 +368,7 @@ func listFold(cx base.Context, inst any, args []any) (any, error) {
 		}
 		fr := foldf.Get()
 		var nr any
-		if fr == nil {
+		if fr.Bad {
 			nr = NullV()
 		} else {
 			nr = fr.V
@@ -449,7 +449,7 @@ func SeqFilter(cx base.Context, src []any, farg any) ([]any, error) {
 			return nil, errors.Join(errors.New("error .map "), err)
 		}
 		fr := fn.Get()
-		if fr == nil {
+		if fr.Bad {
 			return nil, errors.Join(errors.New("error: no result from func in .filter"), err)
 		}
 		nr, ok := fr.V.(bool)
@@ -548,7 +548,7 @@ func dictMap(cx base.Context, inst any, args []any) (any, error) {
 			return nil, errors.Join(errors.New("error .map "), err)
 		}
 		fr := fn.Get()
-		if fr != nil {
+		if !fr.Bad {
 			// fmt.Printf("dmap#fres: %T, %v\n", fr.V, fr.V)
 			vals, ok := fr.V.([]any)
 			if !ok {
@@ -586,7 +586,7 @@ func dictFilter(cx base.Context, inst any, args []any) (any, error) {
 			return nil, errors.Join(errors.New("error dict.filter "), err)
 		}
 		fr := fn.Get()
-		if fr == nil {
+		if fr.Bad {
 			return nil, errors.Join(errors.New("error: no result from func in dict.filter"), err)
 		}
 		nr, ok := fr.V.(bool)
@@ -627,7 +627,7 @@ func dictKMap(cx base.Context, inst any, args []any) (any, error) {
 			return nil, errors.Join(errors.New("error .kmap "), err)
 		}
 		fr := fn.Get()
-		if fr != nil {
+		if !fr.Bad {
 			// fmt.Printf("dkmap#fres: %T, %v\n", fr.V, fr.V)
 			rr[fr.V] = v
 		}
@@ -661,7 +661,7 @@ func dictVMap(cx base.Context, inst any, args []any) (any, error) {
 			return nil, errors.Join(errors.New("error .vmap "), err)
 		}
 		fr := fn.Get()
-		if fr != nil {
+		if !fr.Bad {
 			// fmt.Printf("vmap#fres: %T, %v\n", fr.V, fr.V)
 			rr[k] = fr.V
 		}
@@ -795,7 +795,7 @@ func bytesMap(cx base.Context, inst any, args []any) (any, error) {
 		}
 		fr := fn.Get()
 		var nr any
-		if fr == nil {
+		if fr.Bad {
 			nr = NullV()
 		} else {
 			nr = fr.V
@@ -857,7 +857,7 @@ func bytesFold(cx base.Context, inst any, args []any) (any, error) {
 		}
 		fr := foldf.Get()
 		var nr any
-		if fr == nil {
+		if fr.Bad {
 			nr = NullV()
 		} else {
 			nr = fr.V
@@ -1066,7 +1066,7 @@ func maybeCallFunc(cx base.Context, fnVal any, fargs []any) (any, error) {
 	}
 	fr := fn.Get()
 	var nr any
-	if fr == nil {
+	if fr.Bad {
 		nr = NullV()
 	} else {
 		nr = fr.V

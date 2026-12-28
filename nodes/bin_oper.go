@@ -14,7 +14,7 @@ import (
 type MockExpr struct {
 }
 
-func (cs *MockExpr) Get() *base.Val { return nil }
+func (cs *MockExpr) Get() base.Val { return base.BadVal() }
 
 func (cs *MockExpr) Do(ctx base.Context) error { return nil }
 
@@ -98,7 +98,7 @@ func (op *OperBin) SetRight(xp base.Expression) {
 	op.right = xp
 }
 
-func (op *OperBin) Get() *base.Val {
+func (op *OperBin) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -175,6 +175,7 @@ func ApplyOper(left any, right any, oper Opid) (any, error) {
 		// return binOperType(oper, val, right)
 	}
 	if !ok {
+		panic(fmt.Sprintf("Error in applying of bin oper: L(%T) <%s> R(%T) ", left, OperByIndex(oper), right))
 		return nil, fmt.Errorf("Error in applying of bin oper: L(%T) <%s> R(%T) ", left, OperByIndex(oper), right)
 	}
 	return res, nil
@@ -230,7 +231,7 @@ func (op *OperIn) SetRight(xp base.Expression) {
 	op.right = xp
 }
 
-func (op *OperIn) Get() *base.Val {
+func (op *OperIn) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -302,7 +303,7 @@ func (op *OperType) SetRight(xp base.Expression) {
 	op.right = xp
 }
 
-func (op *OperType) Get() *base.Val {
+func (op *OperType) Get() base.Val {
 	return base.NewVal(op.res)
 }
 
@@ -331,7 +332,7 @@ func ExprGetType(ex base.Expression, cx base.Context) (*base.Type, error) {
 		}
 		// fmt.Printf(" -- # -- %T, %v\n", rvar, rvar.Val)
 		v := rvar.Get()
-		if v == nil {
+		if v.Bad {
 			return nil, fmt.Errorf("get type error: bad type val: %T ", rvar)
 		}
 		switch v.V.(type) {
@@ -386,7 +387,7 @@ func (op *OperType) Do(cx base.Context) error {
 			return err
 		}
 		v := rexp.Get()
-		if v == nil {
+		if v.Bad {
 			return fmt.Errorf("Error in OperType: bad type val: %T ", rexp)
 		}
 		switch v.V.(type) {
@@ -463,32 +464,3 @@ func CheckTypeEqual[MT *base.Type | *base.MixedType](val any, expType MT) (bool,
 	}
 	return false, fmt.Errorf("Error in type check: sttrange case ")
 }
-
-// ====
-
-/*
-1. if cond /: eval
-2. for iter /: eval
-3. ptrn-match /: eval
-*/
-// type InlineControl struct {
-// 	left  base.Expression
-// 	right base.Expression
-
-// 	res any
-// }
-
-// func (op *InlineControl) SetLeft(xp base.Expression) {
-// 	op.left = xp
-// }
-// func (op *InlineControl) SetRight(xp base.Expression) {
-// 	op.right = xp
-// }
-
-// func (op *InlineControl) Get() *base.Val {
-// 	return base.NewVal(op.res)
-// }
-
-// func (op *InlineControl) Do(cx base.Context) error {
-// 	return nil
-// }

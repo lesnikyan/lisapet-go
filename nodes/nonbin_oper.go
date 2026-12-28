@@ -22,7 +22,7 @@ func (op *OperTern) SetRight(xp base.Expression) {
 	op.right = xp
 }
 
-func (op *OperTern) Get() *base.Val {
+func (op *OperTern) Get() base.Val {
 	return base.NewVal(op.res)
 }
 

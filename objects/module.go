@@ -37,7 +37,7 @@ func (md *ModuleNode) Add(sub base.Expression) {
 	md.Root.Add(sub)
 }
 
-func (md *ModuleNode) Get() *base.Val {
+func (md *ModuleNode) Get() base.Val {
 	panic("module can't produce result")
 }
 
@@ -48,7 +48,7 @@ func (md *ModuleNode) Set(any) error {
 func (md *ModuleNode) GetMember(name string) *ModuleMember {
 	elem := md.cx.GetLvlElem(name)
 	// fmt.Printf("Module<%s>.GetElem (%s): %T, %v\n", md.Name, name, elem, elem)
-	if elem == nil {
+	if elem.No {
 		return nil
 	}
 	// fmt.Printf("Module.GetElem res: %T, %v\n", elem.V, elem.V)
@@ -73,9 +73,9 @@ func (gm *ModuleMember) GetName() string {
 	return gm.Name
 }
 
-func (gm *ModuleMember) Get() *base.Val {
+func (gm *ModuleMember) Get() base.Val {
 	if gm.Target == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(gm.Target)
 }

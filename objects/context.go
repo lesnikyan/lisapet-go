@@ -6,8 +6,12 @@ import (
 	"github.com/lesnikyan/lisapet-go/base"
 )
 
-func NewCxElem(v any) *base.ContextElem {
-	return &base.ContextElem{V: v}
+func NewCxElem(v any) base.ContextElem {
+	return base.ContextElem{V: v}
+}
+
+func NoElem() base.ContextElem {
+	return base.ContextElem{No: true}
 }
 
 var _cxGuid = 100
@@ -215,7 +219,7 @@ func (cx *Context) GetFunc(name string) base.FuncVal {
 }
 
 // 1-level internal search
-func (curCx *Context) GetLvlElem(name string) *base.ContextElem {
+func (curCx *Context) GetLvlElem(name string) base.ContextElem {
 	var ok bool
 	vr, ok := curCx.vars[name]
 	if ok {
@@ -234,14 +238,20 @@ func (curCx *Context) GetLvlElem(name string) *base.ContextElem {
 	if ok {
 		return NewCxElem(fn)
 	}
-	return nil
+	return NoElem()
 }
 
-func (cx *Context) GetElem(name string) *base.ContextElem {
+func (cx *Context) GetElem(name string) base.ContextElem {
 	curCx := cx
 	c := 0
+	// ppx := 0
+	// if cx.parent != nil {
+	// 	ppx = cx.parent.Id
+	// }
+	// fmt.Printf("@@ cx.GetElem ==%d (%d)==   `%s`\n", cx.Id, ppx, name)
 	for curCx != nil {
-		// fmt.Printf("cx.GetEl#0 Id: %d, name: `%s`\n", cx.Id, name)
+		// fmt.Printf(" -- -- cx.GetEl#0 >> Id: %d, name: `%s`  vars: %s\n", curCx.Id, name, strings.Join(slices.Collect(maps.Keys(curCx.vars)), " | "))
+
 		// fmt.Printf("cx.GetEl#1 vars(%T, %v ) funcs(%T, %v )\n", cx.vars, len(cx.vars), cx.funcs, len(cx.funcs))
 		// aa, ak := curCx.vars[name]
 		// tt, tk := curCx.types[name]
@@ -284,7 +294,7 @@ func (cx *Context) GetElem(name string) *base.ContextElem {
 
 		curCx = curCx.parent
 	}
-	return nil
+	return NoElem()
 }
 
 func (cx *Context) DeleteElem(name string) error {
@@ -353,16 +363,16 @@ func (cx *Context) AddModule(mod base.Module) error {
 	return nil
 }
 
-func (cx *Context) GetModule(name string) *base.ContextElem {
+func (cx *Context) GetModule(name string) base.ContextElem {
 	// should be root context
 	// fmt.Printf("cx(%d) get module `%s` mod-num: %d\n", cx.Id, name, len(cx.modules))
 	if len(cx.modules) == 0 {
-		return nil
+		return NoElem()
 	}
 	if mod, ok := cx.modules[name]; ok {
 		return NewCxElem(mod)
 	}
-	return nil
+	return NoElem()
 }
 
 func (cx *Context) SetRootDir(path string) {

@@ -29,24 +29,24 @@ func (v *ListVal) Set(ikey int64, elem any) error {
 	v.Elems[int(key)] = elem
 	return nil
 }
-func (v *ListVal) GetElem(ikey int64) (*base.Val, error) {
+func (v *ListVal) GetElem(ikey int64) (base.Val, error) {
 	key := v.posid(int(ikey))
 	if int(key) >= len(v.Elems) {
-		return nil, fmt.Errorf("list: get elem: index %d out of range, len = %d ", key, len(v.Elems))
+		return BadVal(), fmt.Errorf("list: get elem: index %d out of range, len = %d ", key, len(v.Elems))
 		// return nil, ErrorBadKey
 	}
-	return &base.Val{V: v.Elems[key]}, nil
+	return base.Val{V: v.Elems[key]}, nil
 }
 
 func (v *ListVal) Add(elem any) {
 	v.Elems = append(v.Elems, elem)
 }
 
-func (v *ListVal) Delete(index int64) (*base.Val, error) {
+func (v *ListVal) Delete(index int64) (base.Val, error) {
 	key := v.posid(int(index))
 	elem, err := v.GetElem(index)
 	if err != nil {
-		return nil, err
+		return BadVal(), err
 	}
 	v.Elems = append(v.Elems[:key], v.Elems[key+1:]...)
 	return elem, nil
@@ -82,11 +82,11 @@ type TupleVal struct {
 	Elems []any
 }
 
-func (v *TupleVal) GetElem(key int64) (*base.Val, error) {
+func (v *TupleVal) GetElem(key int64) (base.Val, error) {
 	if key >= int64(len(v.Elems)) {
-		return nil, ErrorBadKey
+		return BadVal(), ErrorBadKey
 	}
-	return &base.Val{V: v.Elems[key]}, nil
+	return base.Val{V: v.Elems[key]}, nil
 }
 
 func (v *TupleVal) Add(elem any) {
@@ -110,17 +110,17 @@ type DictVal struct {
 	Vmap map[any]any
 }
 
-func (v *DictVal) GetElem(key any) (*base.Val, error) {
+func (v *DictVal) GetElem(key any) (base.Val, error) {
 	val, ok := v.Vmap[key]
 	if !ok {
-		return nil, ErrorBadKey
+		return base.BadVal(), ErrorBadKey
 	}
-	return &base.Val{V: val}, nil
+	return base.Val{V: val}, nil
 }
-func (v *DictVal) Delete(key any) (*base.Val, error) {
+func (v *DictVal) Delete(key any) (base.Val, error) {
 	elem, err := v.GetElem(key)
 	if err != nil {
-		return nil, err
+		return base.BadVal(), err
 	}
 	delete(v.Vmap, key)
 	return elem, nil
@@ -170,11 +170,11 @@ type Enum struct {
 	Vals map[string]int64
 }
 
-func (en *Enum) GetElem(name string) *base.Val {
+func (en *Enum) GetElem(name string) base.Val {
 	val, ok := en.Vals[name]
 	// fmt.Printf("Enum `%s` [%s] > %v, %v \n", en.Name, name, val, ok)
 	if !ok {
-		return nil
+		return base.BadVal()
 	}
 	return base.NewVal(val)
 }
@@ -190,7 +190,7 @@ func (en *Enum) GetName() string {
 
 func (en *Enum) GetMember(name string) *EnumMember {
 	val := en.GetElem(name)
-	if val == nil {
+	if val.Bad {
 		return nil
 	}
 	return &EnumMember{Name: name, Val: val}
@@ -202,16 +202,16 @@ type EnumMember struct {
 	Enum *Enum
 	Name string
 
-	Val *base.Val
+	Val base.Val
 }
 
 func (em *EnumMember) GetName() string {
 	return em.Name
 }
 
-func (em *EnumMember) Get() *base.Val {
-	if em.Val == nil {
-		return nil
+func (em *EnumMember) Get() base.Val {
+	if em.Val.Bad {
+		return BadVal()
 	}
 	return em.Val
 }

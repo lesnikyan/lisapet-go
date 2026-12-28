@@ -11,13 +11,21 @@ func NullV() *objects.Null {
 	return &objects.Null{}
 }
 
+func BadVal() base.Val {
+	return base.Val{Bad: true}
+}
+
+func NoElem() base.ContextElem {
+	return base.ContextElem{No: true}
+}
+
 // *** EMPTY
 
 type EmptyExpr struct {
 }
 
-func (op *EmptyExpr) Get() *base.Val {
-	return nil
+func (op *EmptyExpr) Get() base.Val {
+	return BadVal()
 }
 
 func (op *EmptyExpr) Do(cx base.Context) error {
@@ -33,7 +41,7 @@ func (vex *ValExpr) Do(cx base.Context) error {
 	// do nothing
 	return nil
 }
-func (vex *ValExpr) Get() *base.Val {
+func (vex *ValExpr) Get() base.Val {
 	v := vex.Val
 	switch val := v.(type) {
 	case string:
@@ -67,9 +75,9 @@ func (nf *NumField) Do(cx base.Context) error {
 	return nil
 }
 
-func (nf *NumField) Get() *base.Val {
+func (nf *NumField) Get() base.Val {
 	if nf.V == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(nf.V)
 }
@@ -82,7 +90,7 @@ type VarExpr struct {
 	TypeExp base.Expression
 	IsVar   bool
 	// StrictType bool
-	cxEl *base.ContextElem
+	cxEl base.ContextElem
 }
 
 func (ex *VarExpr) GetName() string {
@@ -95,7 +103,7 @@ func (ex *VarExpr) SetName(name string) {
 
 func (ex *VarExpr) AsType(cx base.Context) (*base.Type, error) {
 	et := cx.GetElem(ex.name)
-	if et == nil {
+	if et.No {
 		// type not found
 	}
 	ft, ok := et.V.(*base.Type)
@@ -109,15 +117,15 @@ func (ex *VarExpr) AsType(cx base.Context) (*base.Type, error) {
 func (ex *VarExpr) Do(cx base.Context) error {
 	ex.IsVar = false
 	ex.vr = nil
-	ex.cxEl = nil
-	var elem *base.ContextElem
+	ex.cxEl = NoElem()
+	var elem base.ContextElem
 	if ex.Local {
 		elem = cx.GetLvlElem(ex.name)
 	} else {
 		elem = cx.GetElem(ex.name)
 	}
-	// fmt.Printf("Var.Do#0 VarExrp(%s): %T %v %v \n", ex.name, elem, elem, elem == nil)
-	if elem == nil {
+	// fmt.Printf("Var.Do#0 Loc:%v VarExrp(%s): %T %v No:%v \n", ex.Local, ex.name, elem, elem, elem.No)
+	if elem.No {
 		return nil
 	}
 	switch vr := elem.V.(type) {
@@ -131,7 +139,8 @@ func (ex *VarExpr) Do(cx base.Context) error {
 				return errors.New("VarExp Do err 5")
 			}
 			tres := tex.Get()
-			if tres == nil {
+			// fmt.Printf("-- VarExp.Do#4 %T, Bad:%v  \n", tres.V, tres.Bad)
+			if tres.Bad {
 				return errors.New("VarExp Do err 6")
 			}
 			vtype, ok := tres.V.(*base.Type)
@@ -147,9 +156,9 @@ func (ex *VarExpr) Do(cx base.Context) error {
 	return nil
 }
 
-func (ex *VarExpr) Get() *base.Val {
+func (ex *VarExpr) Get() base.Val {
 	if ex.vr == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(ex.vr)
 }
@@ -168,7 +177,7 @@ func (ex *VarExpr) GetOrNewVar(cx base.Context) *base.Var {
 	return ex.vr
 }
 
-func (ex *VarExpr) GetElem() *base.ContextElem {
+func (ex *VarExpr) GetElem() base.ContextElem {
 	return ex.cxEl
 }
 

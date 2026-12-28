@@ -49,8 +49,8 @@ func (en *EnumDef) Do(cx base.Context) error {
 	return nil
 }
 
-func (en *EnumDef) Get() *base.Val {
-	return nil
+func (en *EnumDef) Get() base.Val {
+	return base.BadVal()
 }
 
 func (en *EnumDef) IsParent() bool {
@@ -74,8 +74,8 @@ type ConstNode struct {
 	Assign *OperAssign
 }
 
-func (cn *ConstNode) Get() *base.Val {
-	return nil
+func (cn *ConstNode) Get() base.Val {
+	return base.BadVal()
 }
 
 func (cn *ConstNode) Do(cx base.Context) error {
@@ -115,10 +115,10 @@ func (gg *Grup) HasElem(name string) bool {
 	return ok
 }
 
-func (gg *Grup) GetElem(name string) *base.Val {
+func (gg *Grup) GetElem(name string) base.Val {
 	r := gg.Context.GetLvlElem(name)
-	if r == nil {
-		return nil
+	if r.No {
+		return base.BadVal()
 	}
 	// fmt.Printf("Grup.GetElem %T, %v\n", r.V, r.V)
 	return base.NewVal(r.V)
@@ -126,7 +126,7 @@ func (gg *Grup) GetElem(name string) *base.Val {
 
 func (gg *Grup) GetMember(name string) *GrupMember {
 	elem := gg.GetElem(name)
-	if elem == nil {
+	if elem.Bad {
 		return nil
 	}
 	tmem := elem.V
@@ -154,9 +154,9 @@ func (gm *GrupMember) GetName() string {
 	return gm.Name
 }
 
-func (gm *GrupMember) Get() *base.Val {
+func (gm *GrupMember) Get() base.Val {
 	if gm.Target == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(gm.Target)
 }
@@ -185,8 +185,8 @@ type GrupDef struct {
 	// but not for struct, vars, consts or enum - they should be accessible by defined names.
 }
 
-func (gg *GrupDef) Get() *base.Val {
-	return nil
+func (gg *GrupDef) Get() base.Val {
+	return BadVal()
 }
 
 func (gg *GrupDef) IsParent() bool {

@@ -4,12 +4,11 @@ import (
 	"errors"
 
 	"github.com/lesnikyan/lisapet-go/base"
-	"github.com/lesnikyan/lisapet-go/objects"
 )
 
 type ForExpr interface {
 	IsParent() bool
-	Get() *base.Val
+	Get() base.Val
 	Do(cx base.Context) error
 	Add(sub base.Expression)
 
@@ -30,7 +29,7 @@ type ForCondNode struct {
 	CondEx base.Expression
 	PostEx base.Expression
 	Block  *BlockExpr
-	pup    *base.PopUp
+	pup    base.PopUp
 
 	SourceCollection any // list, dict, tuple, comprehension, generator, slice, etc
 	SourceGen        any
@@ -46,11 +45,11 @@ func (nd *ForCondNode) IsParent() bool {
 	return true
 }
 
-func (nd *ForCondNode) Get() *base.Val {
-	return nil
+func (nd *ForCondNode) Get() base.Val {
+	return base.BadVal()
 }
 
-func (bk *ForCondNode) GetPopUp() *base.PopUp {
+func (bk *ForCondNode) GetPopUp() base.PopUp {
 	return bk.pup
 }
 func (nd *ForCondNode) Init(cx base.Context) error {
@@ -64,34 +63,34 @@ func (nd *ForCondNode) Check(cx base.Context) (bool, error) {
 		return false, err
 	}
 	val := nd.CondEx.Get()
-	if val == nil {
+	if val.Bad {
 		return false, errors.New("No val of for-loop condition")
 	}
 	return (val.V).(bool), nil
 }
 
-func ForStop(bk *BlockExpr) (bool, *base.PopUp) {
+func ForStop(bk *BlockExpr) (bool, base.PopUp) {
 	pup := bk.GetPopUp()
-	if pup == nil {
-		return false, nil
+	if pup.No {
+		return false, base.NoPopup()
 	}
 	// TODO: return
 	switch pup.Parent {
 	case base.NodeBreak:
 		// fmt.Println("#For.Break")
-		return true, nil
+		return true, base.NoPopup()
 	case base.NodeContinue:
 		// fmt.Println("#For.Continue")
-		return false, nil
+		return false, base.NoPopup()
 	case base.NodeReturn:
 		// fmt.Println("#For.Return")
 		return true, pup
 	}
-	return false, nil
+	return false, base.NoPopup()
 }
 
 func (nd *ForCondNode) Loop(cx base.Context) error {
-	// TODO: implement in loop Block: return
+	nd.pup = base.NoPopup()
 	for {
 		// check condition
 		ok, err := nd.Check(cx)
@@ -102,13 +101,14 @@ func (nd *ForCondNode) Loop(cx base.Context) error {
 			break // correct finish
 		}
 		// Do block
-		err = nd.Block.Do(cx)
+		subCx := cx.SubContext()
+		err = nd.Block.Do(subCx)
 		if err != nil {
 			return err
 		}
 		stop, popUp := ForStop(nd.Block)
 		if stop {
-			if popUp != nil {
+			if !popUp.No {
 				switch popUp.Parent {
 				case base.NodeReturn:
 					nd.pup = popUp
@@ -128,12 +128,14 @@ func (nd *ForCondNode) Loop(cx base.Context) error {
 func (nd *ForCondNode) Do(cx base.Context) error {
 	// fmt.Println("# FOR")
 
-	inCx := objects.NewContext(cx)
+	inCx := cx.SubContext()
+	// cx.GetElem("?1")
+	// inCx.GetElem("?1")
 	// Init
 	nd.Init(inCx)
 
 	// Loop
-	err := nd.Loop((inCx))
+	err := nd.Loop(inCx)
 	return err
 }
 
@@ -163,7 +165,7 @@ type ForSourceNode struct {
 	// PostEx base.Expression
 	IterExpr *LeftArrow
 	Block    *BlockExpr
-	pup      *base.PopUp
+	pup      base.PopUp
 
 	// SourceCollection any // list, dict, tuple, comprehension, generator, slice, etc
 	// iter             SourceIter
@@ -176,11 +178,11 @@ func (nd *ForSourceNode) IsParent() bool {
 	return true
 }
 
-func (nd *ForSourceNode) Get() *base.Val {
-	return nil
+func (nd *ForSourceNode) Get() base.Val {
+	return BadVal()
 }
 
-func (bk *ForSourceNode) GetPopUp() *base.PopUp {
+func (bk *ForSourceNode) GetPopUp() base.PopUp {
 	return bk.pup
 }
 
@@ -195,7 +197,7 @@ func (nd *ForSourceNode) Init(cx base.Context) error {
 }
 
 func (nd *ForSourceNode) Loop(cx base.Context) error {
-	nd.pup = nil
+	nd.pup = base.NoPopup()
 	for {
 		if nd.assign.Finished() {
 			break // correct finich
@@ -219,7 +221,7 @@ func (nd *ForSourceNode) Loop(cx base.Context) error {
 		}
 		stop, popUp := ForStop(nd.Block)
 		if stop {
-			if popUp != nil {
+			if !popUp.No {
 				switch popUp.Parent {
 				case base.NodeReturn:
 					nd.pup = popUp
@@ -234,14 +236,17 @@ func (nd *ForSourceNode) Loop(cx base.Context) error {
 func (nd *ForSourceNode) Do(cx base.Context) error {
 	// fmt.Println("# FOR")
 
-	inCx := objects.NewContext(cx)
+	inCx := cx.SubContext()
+
+	// cx.GetElem("?2")
+	// inCx.GetElem("?2")
 	// Init
 	err := nd.Init(inCx)
 	if err != nil {
 		return err
 	}
 	// Loop
-	err = nd.Loop((inCx))
+	err = nd.Loop(inCx)
 	if err != nil {
 		return err
 	}

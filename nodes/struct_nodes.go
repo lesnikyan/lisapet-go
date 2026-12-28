@@ -30,9 +30,9 @@ func (cs *StructDefExpr) Add(sub base.Expression) {
 	cs.Subs = append(cs.Subs, sub)
 }
 
-func (se *StructDefExpr) Get() *base.Val {
+func (se *StructDefExpr) Get() base.Val {
 	if se.res == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(se.res)
 }
@@ -141,14 +141,6 @@ func (se *StructDefExpr) Do(cx base.Context) error {
 	return nil
 }
 
-// func MakeStrConstr(cx base.Context, sdef *objects.StructDef) {
-// 	fields := sdef.GetFields()
-// 	fmt.Printf("MakeConstr: %s \n", sdef.Name)
-// 	for i, fl := range fields {
-// 		fmt.Printf(" - StrCons.sdef# @%s  %d field: %s, type: %s \n", sdef.Name, i, fl.Name, fl.Type.Name)
-// 	}
-// }
-
 // StrName{a:2, b:5}
 type StructConstr struct {
 	// Name   string
@@ -169,9 +161,9 @@ func (cs *StructConstr) Add(sub base.Expression) {
 	}
 }
 
-func (se *StructConstr) Get() *base.Val {
+func (se *StructConstr) Get() base.Val {
 	if se.res == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(se.res)
 }

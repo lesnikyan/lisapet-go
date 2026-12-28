@@ -26,9 +26,9 @@ func (fd *FuncDef) First() base.Expression {
 	return fd.Block
 }
 
-func (fd *FuncDef) Get() *base.Val {
+func (fd *FuncDef) Get() base.Val {
 	if fd.res == nil {
-		return nil
+		return BadVal()
 	}
 	return base.NewVal(fd.res)
 }
@@ -86,7 +86,7 @@ func (md *MethodDef) IsParent() bool {
 	return true
 }
 
-func (md *MethodDef) Get() *base.Val {
+func (md *MethodDef) Get() base.Val {
 	return base.NewVal(md.res)
 }
 
@@ -149,10 +149,10 @@ type FuncCall struct {
 
 	fun    base.FuncVal
 	res    any
-	resVal *base.Val
+	resVal base.Val
 }
 
-func (fc *FuncCall) Get() *base.Val {
+func (fc *FuncCall) Get() base.Val {
 	return fc.resVal
 }
 
@@ -231,7 +231,7 @@ func (fc *FuncCall) DoArgs(cx base.Context) (*ArgSet, error) {
 			}
 			lval := nmExp.Right.Get()
 			// fmt.Printf("FunCall (Args3): r-exp:(%T, %v) lval: %v ?nil: %v \n", nmExp.Right, nmExp.Right, lval, lval == nil)
-			if lval == nil {
+			if lval.Bad {
 				return nil, errors.New("func call (Args): Named arg in func call without value")
 			}
 			argName := lvar.name
@@ -367,7 +367,7 @@ func (fc *FuncCall) Do(cx base.Context) error {
 
 	// fmt.Printf(" - FCall(%s).Do#4 br(%T : %v) \n", fc.fun.GetName(), r, r)
 	fc.resVal = r
-	if r == nil {
+	if r.Bad {
 		r = NoResult
 	}
 	// fc.resVal = r

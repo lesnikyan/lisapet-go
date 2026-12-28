@@ -25,7 +25,7 @@ func (cs *ListExpr) Add(sub base.Expression) {
 	cs.Subs = append(cs.Subs, sub)
 }
 
-func (cs *ListExpr) Get() *base.Val {
+func (cs *ListExpr) Get() base.Val {
 	return base.NewVal(cs.res)
 }
 
@@ -123,7 +123,7 @@ func (cs *TupleExpr) Add(sub base.Expression) {
 	cs.Subs = append(cs.Subs, sub)
 }
 
-func (cs *TupleExpr) Get() *base.Val {
+func (cs *TupleExpr) Get() base.Val {
 	return base.NewVal(cs.res)
 }
 
@@ -144,7 +144,7 @@ type ColElem struct {
 	KVal any // int64, string, etc
 }
 
-func (cc *ColElem) Get() *base.Val {
+func (cc *ColElem) Get() base.Val {
 	// fmt.Printf("ColElem Get (%T)\n", cc.Src)
 	switch src := cc.Src.(type) {
 	case *objects.ListVal:
@@ -155,7 +155,7 @@ func (cc *ColElem) Get() *base.Val {
 		}
 		res, err := src.GetElem(index)
 		if err != nil {
-			return nil
+			return base.BadVal()
 		}
 		return res
 
@@ -166,7 +166,7 @@ func (cc *ColElem) Get() *base.Val {
 		}
 		res, err := src.GetElem(index)
 		if err != nil {
-			return nil
+			return res
 		}
 		return res
 	case objects.Bytes:
@@ -194,11 +194,11 @@ func (cc *ColElem) Get() *base.Val {
 	case *objects.DictVal:
 		res, err := src.GetElem(cc.KVal)
 		if err != nil {
-			return nil
+			return base.BadVal()
 		}
 		return res
 	}
-	return nil
+	return base.BadVal()
 }
 
 func (cc *ColElem) Set(val any) error {
@@ -224,7 +224,7 @@ type ColElemExpr struct {
 	ColRes *ColElem
 }
 
-func (cc *ColElemExpr) Get() *base.Val {
+func (cc *ColElemExpr) Get() base.Val {
 	return base.NewVal(cc.ColRes)
 }
 
@@ -253,9 +253,9 @@ type ColSlice struct {
 	res any // ListVal, TupleVal, string; TODO: xBytes
 }
 
-func (cs *ColSlice) Get() *base.Val {
+func (cs *ColSlice) Get() base.Val {
 	if cs.res == nil {
-		return nil
+		return base.BadVal()
 	}
 	return base.NewVal(cs.res)
 }
@@ -349,7 +349,7 @@ type ColonPair struct {
 	res   base.Pair
 }
 
-func (cp *ColonPair) Get() *base.Val {
+func (cp *ColonPair) Get() base.Val {
 	return base.NewVal(cp.res)
 }
 
@@ -391,7 +391,7 @@ func (cs *DictExpr) Add(sub base.Expression) {
 	cs.Subs = append(cs.Subs, sub)
 }
 
-func (cs *DictExpr) Get() *base.Val {
+func (cs *DictExpr) Get() base.Val {
 	return base.NewVal(cs.res)
 }
 
@@ -439,7 +439,7 @@ type BytesExpr struct {
 	res objects.Bytes
 }
 
-func (bx *BytesExpr) Get() *base.Val {
+func (bx *BytesExpr) Get() base.Val {
 	return base.NewVal(bx.res)
 }
 
@@ -572,8 +572,8 @@ type ByteLine struct {
 func (t *ByteLine) Do(cx base.Context) error {
 	return nil
 }
-func (t *ByteLine) Get() *base.Val {
-	return nil
+func (t *ByteLine) Get() base.Val {
+	return base.BadVal()
 }
 
 func NewByteLine(elems []*lang.Elem) *ByteLine {

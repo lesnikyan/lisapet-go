@@ -11,8 +11,8 @@ func (br *BreakExp) Do(cx base.Context) error {
 	return nil
 }
 
-func (br *BreakExp) Get() *base.Val {
-	return nil
+func (br *BreakExp) Get() base.Val {
+	return base.Val{Bad: true}
 }
 
 // ===== CONTINUE
@@ -24,19 +24,19 @@ func (br *ContinueExp) Do(cx base.Context) error {
 	return nil
 }
 
-func (br *ContinueExp) Get() *base.Val {
-	return nil
+func (br *ContinueExp) Get() base.Val {
+	return base.Val{Bad: true}
 }
 
 // ==== RETURN
 
 type ReturnExp struct {
 	Sub base.Expression
-	res *base.Val
+	res base.Val
 }
 
 func (rr *ReturnExp) Do(cx base.Context) error {
-	rr.res = nil
+	rr.res = base.Val{Bad: true}
 	if rr.Sub == nil {
 		return nil
 	}
@@ -45,11 +45,12 @@ func (rr *ReturnExp) Do(cx base.Context) error {
 		return err
 	}
 	res := GetExprVal(rr.Sub, cx)
-	rr.res = base.NewVal(res)
+	rr.res.V = res
+	rr.res.Bad = false
 	return nil
 }
 
-func (rr *ReturnExp) Get() *base.Val {
+func (rr *ReturnExp) Get() base.Val {
 	return rr.res
 }
 
@@ -65,6 +66,6 @@ func (rr *Todo) Do(cx base.Context) error {
 	return nil
 }
 
-func (rr *Todo) Get() *base.Val {
-	return nil
+func (rr *Todo) Get() base.Val {
+	return base.Val{Bad: true}
 }

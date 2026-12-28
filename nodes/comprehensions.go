@@ -17,8 +17,8 @@ type GenLoop struct {
 	rex base.Expression
 }
 
-func (gn *GenLoop) Get() *base.Val {
-	return nil
+func (gn *GenLoop) Get() base.Val {
+	return base.BadVal()
 }
 
 func (gn *GenLoop) DoSub(cx base.Context, post base.Expression) error {
@@ -91,7 +91,7 @@ type GenResExpr struct {
 	res []any
 }
 
-func (gg *GenResExpr) Get() *base.Val {
+func (gg *GenResExpr) Get() base.Val {
 	return base.NewVal(gg.res)
 }
 
@@ -120,9 +120,9 @@ type ListComprh struct {
 	res *objects.ListVal
 }
 
-func (cm *ListComprh) Get() *base.Val {
+func (cm *ListComprh) Get() base.Val {
 	if cm.res == nil {
-		return nil
+		return base.BadVal()
 	}
 	return base.NewVal(cm.res)
 }
@@ -157,9 +157,9 @@ type BytesComprh struct {
 	res objects.Bytes
 }
 
-func (cm *BytesComprh) Get() *base.Val {
+func (cm *BytesComprh) Get() base.Val {
 	if cm.res == nil {
-		return nil
+		return base.BadVal()
 	}
 	return base.NewVal(cm.res)
 }
@@ -205,7 +205,7 @@ type GenResMap struct {
 	res map[any]any
 }
 
-func (gg *GenResMap) Get() *base.Val {
+func (gg *GenResMap) Get() base.Val {
 	return base.NewVal(gg.res)
 }
 
@@ -244,9 +244,9 @@ type DictComprh struct {
 	res *objects.DictVal
 }
 
-func (cm *DictComprh) Get() *base.Val {
+func (cm *DictComprh) Get() base.Val {
 	if cm.res == nil {
-		return nil
+		return base.BadVal()
 	}
 	return base.NewVal(cm.res)
 }
@@ -513,9 +513,9 @@ type SeqGenExpr struct {
 	res *SeqGenerator
 }
 
-func (gx *SeqGenExpr) Get() *base.Val {
+func (gx *SeqGenExpr) Get() base.Val {
 	if gx.res == nil {
-		return nil
+		return base.BadVal()
 	}
 	return base.NewVal(gx.res)
 }

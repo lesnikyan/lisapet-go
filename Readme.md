@@ -72,16 +72,19 @@ Info.
 
 - --25 Added `todo` instruction, doing nothing like `pass` in python,  
 - --25 Added `todo` in lP-syntax highlight  
+- try to use Val{} instead of &Val{} / NewVal(), do speed test  
 
 - Previous updates here -> [in raw _log](RAW_LOG.md)  
 
 
 
 #### next TODO:  
+- expr.res = NewVal(res1.Get().V) -> just val,  if res1 is Val
+- &Null{} to Null{}
+- resolve extra brackets in control structures: `for (j=0; j < i; j += 1)`  
 - do we need `todo` for block out of controls: definitions, block constructs, etc
-    any text after it will be ignored like a comment:  `todo [...any text ...]`  
+    TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
 - test -p with absolute path
-- try to use Val{} instead of &Val{} / NewVal(), do speed test  
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - complex numbers: (2.0 + 1.5i) | complex(2, 1.5)

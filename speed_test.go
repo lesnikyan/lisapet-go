@@ -114,8 +114,8 @@ func TestSpeedLoop1Million01(t *testing.T) {
 		r = 0 
 		nn = list(%d)
 		for i, n <- nn
-			#false
-			r = i
+			false
+			#r = i
 		`, n), "r", int64(1)}
 	// t01 := time.Now()
 	clines = parser.SplitCode(tt2.Src[1:])
@@ -194,5 +194,13 @@ func TestSpeedLoop1Million01(t *testing.T) {
 			LP3    : 0.40 : for-loop with no operators
 			go-appnd: 0.006 : x30 of LP comprehension
 			go-index: 0.001 : x200 %-)
+
+		after Val,PopUp-optimization:
+		Speed1 by 1000000-iters, LP [;;] run: 0.176667 sec
+		Speed1 by 1000000-iters, LP for run:  0.562905 sec -8% of time
+		Speed1 by 1000000-iters, LP for run:  0.386928 sec * with false
+		Speed2 by 1000000-iters go-appnd run: 0.009998 sec
+		Speed3 by 1000000-iters go-set  run:  0.001014 sec
+
 	*/
 }
