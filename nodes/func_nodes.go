@@ -138,7 +138,7 @@ func NewMethodDef(fun *FuncDef, inst *OperColon) *MethodDef {
 
 //==
 
-var NoResult = base.NewVal(&objects.Null{})
+var NoResult = base.NewVal(objects.Null{})
 
 // ==
 

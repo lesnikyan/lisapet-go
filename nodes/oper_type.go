@@ -170,7 +170,7 @@ func MixedSubs(expr *OperBin, cx base.Context) (*base.MixedType, error) {
 				return nil, fmt.Errorf("sub type: bad type val: %T ", tupx)
 			}
 			switch v.V.(type) {
-			case *obb.Null:
+			case obb.Null:
 				ntype := cx.GetType("null")
 				res[i] = ntype
 			default:

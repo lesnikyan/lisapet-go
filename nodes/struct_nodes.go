@@ -94,7 +94,7 @@ func (se *StructDefExpr) StrDefArgs(cx base.Context) ([]*objects.StructField, er
 		var defv any
 		// simple check, if Id in range of user-defined types
 		if ftype.Id > base.TypeStructBase {
-			defv = &objects.Null{}
+			defv = objects.Null{}
 		} else {
 			defv = base.DefaultVal(ftype.Id)
 		}

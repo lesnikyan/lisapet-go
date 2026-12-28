@@ -19,7 +19,7 @@ import (
 var _valLexms = []Lt.Lt{Lt.Num, Lt.Text, Lt.Word, Lt.Mttext}
 
 var _contsVals = map[string]any{
-	`null`:  &obb.Null{},
+	`null`:  obb.Null{},
 	`true`:  true,
 	`false`: false,
 	`none`:  obb.None(),

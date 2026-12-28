@@ -11,7 +11,7 @@ type TypeInfo struct {
 	Name string
 }
 
-type null = *Null
+type null = Null
 
 func NewTypeInf(name string, id base.TypeId) *TypeInfo {
 	return &TypeInfo{Name: name, Id: id}
@@ -31,7 +31,7 @@ func TypeByVal(val any) *TypeInfo {
 		return NewTypeInf("bool", base.TypeBool)
 	case string:
 		return NewTypeInf("string", base.TypeString)
-	case *Null:
+	case Null:
 		return NewTypeInf("null", base.TypeNull)
 	case *Maybe:
 		return NewTypeInf("maybe", base.TypeMaybe)
@@ -71,7 +71,7 @@ func TypeIdByVal(val any) base.TypeId {
 		return base.TypeString
 	case Bytes:
 		return base.TypeBytes
-	case *Null:
+	case Null:
 		return base.TypeNull
 	case *ListVal:
 		return base.TypeList
@@ -170,7 +170,7 @@ func IsParent(a *StructDef, b *StructDef) bool {
 
 func PrepareByType(expType *base.Type, val any) (bool, any) {
 	if expType.Id >= base.TypeStructBase {
-		if null, ok := val.(*Null); ok {
+		if null, ok := val.(Null); ok {
 			return true, null
 		}
 		if st, ok := val.(*StructInst); ok {

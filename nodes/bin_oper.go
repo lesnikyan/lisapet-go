@@ -190,7 +190,7 @@ func ElvisRes(left any, right any) any {
 		con = a != 0
 	case float64:
 		con = a != 0.0
-	case *ob.Null:
+	case ob.Null:
 		con = false
 	case *ob.StructInst:
 		con = true
@@ -336,7 +336,7 @@ func ExprGetType(ex base.Expression, cx base.Context) (*base.Type, error) {
 			return nil, fmt.Errorf("get type error: bad type val: %T ", rvar)
 		}
 		switch v.V.(type) {
-		case *obb.Null:
+		case obb.Null:
 			tp := cx.GetType("null")
 			if tp == nil {
 				return nil, fmt.Errorf("get type error: type `null` not found ")
@@ -391,7 +391,7 @@ func (op *OperType) Do(cx base.Context) error {
 			return fmt.Errorf("Error in OperType: bad type val: %T ", rexp)
 		}
 		switch v.V.(type) {
-		case *obb.Null:
+		case obb.Null:
 			rtype = cx.GetType("null")
 		}
 	// case *MixedTypeExpr:

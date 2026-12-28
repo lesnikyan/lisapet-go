@@ -146,8 +146,8 @@ func pres(src any) any {
 	return src
 }
 
-func Tnull() *obb.Null {
-	return &obb.Null{}
+func Tnull() obb.Null {
+	return obb.Null{}
 }
 
 func TrunkString(s string) string {
@@ -327,7 +327,7 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 			// fmt.Printf("tt#Glif  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
 			// pp := string(rune(vobj))
 			assert.Equal(t2, tt.res, rune(vobj))
-		case *obb.Null:
+		case obb.Null:
 			// fmt.Printf("tt#Null:  (%T, %v)  <Null> result \n", vr, vr)
 			assert.Equal(t2, tt.res, vobj)
 		case *obb.StructInst:
@@ -434,7 +434,7 @@ func RunTCodeWContext(t *testing.T, i int, tt *TTst, ctx *obb.Context) {
 			// fmt.Printf("tt#Glif  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
 			// pp := string(rune(vobj))
 			assert.Equal(t2, tt.res, rune(vobj))
-		case *obb.Null:
+		case obb.Null:
 			// fmt.Printf("tt#Null:  (%T, %v)  <Null> result \n", vr, vr)
 			assert.Equal(t2, tt.res, vobj)
 		case *obb.StructInst:

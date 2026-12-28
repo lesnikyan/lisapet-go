@@ -148,7 +148,7 @@ func (cs *SequenceComma) GetVals() base.Val {
 		val := GetExprVal(ex, nil)
 		// var val any
 		if val == nil {
-			val = &objects.Null{}
+			val = objects.Null{}
 		}
 		vals[i] = val
 	}

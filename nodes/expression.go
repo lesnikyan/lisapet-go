@@ -7,8 +7,8 @@ import (
 	"github.com/lesnikyan/lisapet-go/objects"
 )
 
-func NullV() *objects.Null {
-	return &objects.Null{}
+func NullV() objects.Null {
+	return objects.Null{}
 }
 
 func BadVal() base.Val {

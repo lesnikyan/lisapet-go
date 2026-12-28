@@ -36,7 +36,7 @@ func constr_string(cx base.Context, args []any) (any, error) {
 	case objects.Bytes:
 		return string(a), nil
 
-	case *objects.Null:
+	case objects.Null:
 		return "null", nil
 
 	case bool:
@@ -112,7 +112,7 @@ func constr_int(cx base.Context, args []any) (any, error) {
 			s = int64(1)
 		}
 		return s, nil
-	case *objects.Null:
+	case objects.Null:
 		return int64(0), nil
 	case string:
 		base := 10
@@ -152,7 +152,7 @@ func constr_float(cx base.Context, args []any) (any, error) {
 			s = float64(1)
 		}
 		return s, nil
-	case *objects.Null:
+	case objects.Null:
 		return float64(0), nil
 	case string:
 		return strconv.ParseFloat(a, 64)
@@ -179,7 +179,7 @@ func constr_bool(cx base.Context, args []any) (any, error) {
 		return a != 0, nil
 	case bool:
 		return a, nil
-	case *objects.Null:
+	case objects.Null:
 		return false, nil
 	case string:
 		return strconv.ParseBool(a)

@@ -70,17 +70,13 @@ Info.
 
 #### Last updates.  
 
-- --25 Added `todo` instruction, doing nothing like `pass` in python,  
-- --25 Added `todo` in lP-syntax highlight  
-- try to use Val{} instead of &Val{} / NewVal(), do speed test  
+- --28 Changed usage of small structs (Val, PopUp, Null) from pointer to value  
 
 - Previous updates here -> [in raw _log](RAW_LOG.md)  
 
 
 
 #### next TODO:  
-- expr.res = NewVal(res1.Get().V) -> just val,  if res1 is Val
-- &Null{} to Null{}
 - resolve extra brackets in control structures: `for (j=0; j < i; j += 1)`  
 - do we need `todo` for block out of controls: definitions, block constructs, etc
     TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  

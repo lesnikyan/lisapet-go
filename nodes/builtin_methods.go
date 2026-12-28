@@ -1161,7 +1161,7 @@ func maybeFilter(cx base.Context, inst any, args []any) (any, error) {
 			return mb, nil
 		}
 		return objects.None(), nil
-	case *objects.Null:
+	case objects.Null:
 		return objects.None(), nil
 	}
 	return nil, fmt.Errorf("maybe.filter passed function should return bool, but returned: %T", res)

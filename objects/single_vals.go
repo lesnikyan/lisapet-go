@@ -12,7 +12,7 @@ import (
 type Null struct {
 }
 
-var NullVal = base.Val{V: &Null{}}
+var NullVal = base.Val{V: Null{}}
 
 // internal value, can be produced from EmptyExpr
 type EmptyVal struct {
