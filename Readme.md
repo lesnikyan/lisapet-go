@@ -77,9 +77,7 @@ Info.
 
 
 #### next TODO:  
-- resolve extra brackets in control structures: `for (j=0; j < i; j += 1)`  
-- do we need `todo` for block out of controls: definitions, block constructs, etc
-    TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
+    check left-crop of code lines (BaseIndent in parser).  
 - test -p with absolute path
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
@@ -96,22 +94,10 @@ Info.
     hotkey commands: F5 run, F2 store to file, F12 exit. 
 
 
-#### postponed:  
-- regexp operators [ split: `/~`-  thinking]  ??   
-- glif by x-code, u-code: `g'x41'`, `g'u03b3'` ??   
-- f-string  // skip for now.   
-    - type : g
-    - = 
-    - _ ,
-
-
-#### TODO: test of errors:
-- reassign const  
-- redeclaration of struct, enum, grup  
-- redeclaration of builtin func, type  
-
-
 #### BUGS:  
+- resolve extra brackets in control structures: `for (j=0; j < i; j += 1)`  
+- resolve case with indent in multiline comment in beginning of code, it possible to break indents of next lines.     
+// TODO resolve case if file path have more dots: ./a/b.et ; ../../a/b.et
 - math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.    
 -  `::` after `(` in m-pattr: (::int,) ; some(::int)   
     tmp solution: use space `( ::type)`  
@@ -124,6 +110,28 @@ Info.
     3) remove `(:`, make `(:` from sequence `(`, `:`  
     4) highlighting in commented lines still are defined as an LP syntax, should not  
     5) HL of method definition: instance variable colored as func name, function rule should be corrected.  
+
+
+
+### Questions:  
+- do we need `todo` for block out of controls: definitions, block constructs, etc  
+    TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
+- regexp operators [ split: `/~`-  thinking]  ??   
+- glif by x-code, u-code: `g'x41'`, `g'u03b3'` ??   
+
+
+#### postponed:  
+- f-string  // skip for now.   
+    - TODO resolve escaped {{}}
+    - type : g
+    - = 
+    - _ ,
+
+
+#### TODO: test of errors:
+- reassign const  
+- redeclaration of struct, enum, grup  
+- redeclaration of builtin func, type  
 
 
 TO think:  

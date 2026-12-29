@@ -5,7 +5,6 @@ import (
 )
 
 /*
-TODO:
 ok 1. func def
 ok 2. func call
 ok 3. func args

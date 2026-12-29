@@ -7,7 +7,6 @@ import (
 )
 
 /*
-TODO:
 ok 1. slice: nn[a : b]
 ok 5. Block in block: list:dict,tuple; dict: dict,list...
 constructors:

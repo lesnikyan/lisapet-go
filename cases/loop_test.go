@@ -6,7 +6,6 @@ import (
 )
 
 /*
-TODO:
 ok 3. for i=0; i<5; i +=1
 ok 1. create list: nn = [1,2,3]
 ok 2.1 read list v = nn[0]
