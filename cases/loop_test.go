@@ -25,6 +25,45 @@ ok 8. num list: [1..5], [1, 3 .. 7]
 ok 9. multi-source: for a, b, c <- aa, bb, cc
 */
 
+func TestLoopBrackets(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{`
+		r = []
+		for (i=0; i < 5; i += 1)
+			r <- i
+		`, "r", Anis(0, 1, 2, 3, 4)},
+		{`
+		r = []
+		for ((i=0; i < 4; i += 1))
+			r <- i
+		`, "r", Anis(0, 1, 2, 3)},
+		{`
+		r = []
+		for (((((i=0; i < 3; i += 1)))))
+			r <- i
+		`, "r", Anis(0, 1, 2)},
+		{`
+		r = []
+		nn = [1,2,3,4,5]
+		for (x <- nn)
+			r <- x
+		`, "r", Anis(1, 2, 3, 4, 5)},
+		{`
+		r = []
+		nn = [1,2,3,4]
+		for (((((x <- nn)))))
+			r <- x
+		`, "r", Anis(1, 2, 3, 4)},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func TestLoopMultisource(t *testing.T) {
 	tdata := []struct {
 		src   string

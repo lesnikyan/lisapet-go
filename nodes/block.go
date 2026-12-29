@@ -10,7 +10,7 @@ import (
 var _debId int = 0
 
 type BlockExpr struct {
-	subs     []base.Expression
+	Subs     []base.Expression
 	res      any
 	parMark  bool
 	aborted  bool     // after: return, break
@@ -33,7 +33,7 @@ func (bk *BlockExpr) Add(sub base.Expression) {
 		return
 	}
 	// fmt.Printf("-- Bl[%d].Add#0: subs(%d) %T, %v\n", bk.Id, len(bk.subs), sub, sub)
-	bk.subs = append(bk.subs, sub)
+	bk.Subs = append(bk.Subs, sub)
 }
 
 func (bk *BlockExpr) Get() base.Val {
@@ -41,8 +41,8 @@ func (bk *BlockExpr) Get() base.Val {
 }
 
 func (bk *BlockExpr) First() base.Expression {
-	if len(bk.subs) > 0 {
-		return bk.subs[0]
+	if len(bk.Subs) > 0 {
+		return bk.Subs[0]
 	}
 	return nil
 }
@@ -52,13 +52,13 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 	var last base.Expression
 	bk.res = nil
 	bk.PopUp = base.NoPopup()
-	if len(bk.subs) == 0 {
+	if len(bk.Subs) == 0 {
 		return nil
 	}
 	hasRes := true // most expressions has result
 	var popUp base.NodeType = 0
 	// fmt.Printf("-- -- -- Bl[%d].Do#0 > cx[%d]\n", bk.Id, cx.(*objects.Context).Id)
-	for _, exp := range bk.subs {
+	for _, exp := range bk.Subs {
 		// fmt.Printf("-- Bl[%d].Do#0 [%d]: %T, %v\n", bk.Id, cx.(*objects.Context).Id, exp, exp)
 		bk.res = nil
 		err := exp.Do(cx)
@@ -177,7 +177,7 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 	// for i, eex := range bk.subs {
 	// 	fmt.Printf(" >> %d, %T  \n", i, eex)
 	// }
-	last = bk.subs[len(bk.subs)-1]
+	last = bk.Subs[len(bk.Subs)-1]
 	// fmt.Printf("Bl.Do#11 last: %T, %v\n", last, last)
 	// fmt.Printf("Bl.Do#12: bk-res= %T, %v \n", bk.res, bk.res)
 
@@ -223,13 +223,13 @@ func (bk *BlockExpr) Do(cx base.Context) error {
 func NewEmptyBlock() *BlockExpr {
 	_debId++
 	bk := &BlockExpr{Id: _debId}
-	bk.subs = []base.Expression{}
+	bk.Subs = []base.Expression{}
 	return bk
 }
 
 func NewBlock(subs []base.Expression) *BlockExpr {
 	_debId++
 	bk := &BlockExpr{Id: _debId}
-	bk.subs = subs
+	bk.Subs = subs
 	return bk
 }

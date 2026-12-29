@@ -92,10 +92,11 @@ Info.
     store index of start lexem.  
     vertical moving of cursor  (redraw whole editing place)  
     hotkey commands: F5 run, F2 store to file, F12 exit. 
+- --29 Resolved extra brackets in control structures: 
+    `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
 
 
 #### BUGS:  
-- resolve extra brackets in control structures: `for (j=0; j < i; j += 1)`  
 - resolve case with indent in multiline comment in beginning of code, it possible to break indents of next lines.     
 // TODO resolve case if file path have more dots: ./a/b.et ; ../../a/b.et
 - math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.    

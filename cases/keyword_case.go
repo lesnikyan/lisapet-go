@@ -517,13 +517,22 @@ func KWordExp(elems []*lang.Elem, prevTree *LineTree) (*SplitState, error) {
 			return nil, mockErr
 		}
 		var exp nodes.ForExpr
+		for {
+			subBr, ok := subExp.(*nodes.Brackets)
+			if !ok {
+				break
+			}
+			subExp = subBr.Sub
+		}
 		switch subFor := subExp.(type) {
 		case *nodes.SequenceSemicolon:
 			exp = nodes.NewForCond(subFor)
+		case *nodes.BlockExpr:
+			exp = nodes.NewForCondSubs(subFor.Subs)
 		case *nodes.LeftArrow:
 			exp = nodes.NewForSource(subFor)
 		default:
-			err = errors.New("bad sub-expr for `for` expression")
+			err = fmt.Errorf("`for` loop error: bad sub expression `%T`", subExp)
 			return nil, err
 		}
 		return &SplitState{Expr: exp, Done: true}, err
