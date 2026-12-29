@@ -265,4 +265,6 @@ run module: testf.mod
 - --25 Added `todo` instruction, doing nothing like `pass` in python,  
 - --25 Added `todo` in lP-syntax highlight  
 - --28 Changed usage of small structs (Val, PopUp, Null) from pointer to value  
-
+- --29 Resolved extra brackets in control structures: 
+    `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
+- --- Resolved case with indent in multiline comment in beginning of code, it could break indents of next lines.     

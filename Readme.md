@@ -68,17 +68,20 @@ Info.
 #### Usage in code.  
 - See `main.go` and lot of unit tests in `/cases` dir.  
 
-#### Last updates.  
+#### Updates.  
+**Previous updates** here -> [RAW_LOG.md](RAW_LOG.md)  
 
+**Last updates:**  
 - --28 Changed usage of small structs (Val, PopUp, Null) from pointer to value  
-
-- Previous updates here -> [in raw _log](RAW_LOG.md)  
+- --29 Resolved extra brackets in control structures: 
+    `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
+- --- Resolved case with indent in multiline comment in beginning of code, it could break indents of next lines.     
 
 
 
 #### next TODO:  
-    check left-crop of code lines (BaseIndent in parser).  
-- test -p with absolute path
+- test -p with absolute path  
+- resolve case if file path have more dots: ./a/b.et ; ../../a/b.et  
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - complex numbers: (2.0 + 1.5i) | complex(2, 1.5)
@@ -92,13 +95,9 @@ Info.
     store index of start lexem.  
     vertical moving of cursor  (redraw whole editing place)  
     hotkey commands: F5 run, F2 store to file, F12 exit. 
-- --29 Resolved extra brackets in control structures: 
-    `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
 
 
 #### BUGS:  
-- resolve case with indent in multiline comment in beginning of code, it possible to break indents of next lines.     
-// TODO resolve case if file path have more dots: ./a/b.et ; ../../a/b.et
 - math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.    
 -  `::` after `(` in m-pattr: (::int,) ; some(::int)   
     tmp solution: use space `( ::type)`  
@@ -115,6 +114,7 @@ Info.
 
 
 ### Questions:  
+- change multiline comments from `#@  @#` to `### ###` ?  
 - do we need `todo` for block out of controls: definitions, block constructs, etc  
     TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
 - regexp operators [ split: `/~`-  thinking]  ??   
@@ -122,6 +122,7 @@ Info.
 
 
 #### postponed:  
+- check left-crop of code lines (BaseIndent in parser).  
 - f-string  // skip for now.   
     - TODO resolve escaped {{}}
     - type : g
