@@ -76,6 +76,7 @@ Info.
 - --29 Resolved extra brackets in control structures: 
     `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
 - --- Resolved case with indent in multiline comment in beginning of code, it could break indents of next lines.     
+- --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
 
 
 
@@ -98,7 +99,6 @@ Info.
 
 
 #### BUGS:  
-- math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.    
 -  `::` after `(` in m-pattr: (::int,) ; some(::int)   
     tmp solution: use space `( ::type)`  
     thought sof solutions:  
@@ -108,8 +108,8 @@ Info.
     2) add intermid operator-sequences, then split on real operators:  
         '(::' >> '(' '::' /// `:::` >> ':', '::'  
     3) remove `(:`, make `(:` from sequence `(`, `:`  
-    4) highlighting in commented lines still are defined as an LP syntax, should not  
-    5) HL of method definition: instance variable colored as func name, function rule should be corrected.  
+- highlighting in commented lines still are defined as an LP syntax, should not  
+- HL of method definition: instance variable colored as func name, function rule should be corrected.  
 
 
 

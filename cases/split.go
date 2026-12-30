@@ -276,7 +276,7 @@ func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 	}
 	// if prevTree.ExprContext == base.TypeEnum {
 	// }
-	curPart := []int{} // indexes of elements
+	// curPart := []int{} // indexes of elements
 	var slashLambda bool = false
 
 	var solidEnd = strings.Split(") ] } ... ~>", " ")
@@ -289,6 +289,7 @@ func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 			continue
 		}
 		// log.Println("split:", Lt.TName(etp), " tx:", tx)
+		// log.Println(" >>>>>> ", tx)
 		// log.Println("cb0:", closeBr)
 		// log.Println("split:", i, tx, "operT:", Lt.Oper, "curT:", etp)
 		if etp == Lt.Comm {
@@ -310,7 +311,7 @@ func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 		// 	etp = Lt.Oper
 		// }
 
-		curPart = append(curPart, i)
+		// curPart = append(curPart, i)
 		if etp != Lt.Oper {
 			// log.Println("AddRElem:", el.Text, Lt.TName(el.Type))
 			isFstr := cNode.oper == "~" && (el.Type == Lt.Text || el.Type == Lt.Mttext)
@@ -333,6 +334,21 @@ func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 			cNode.AddRElem(el)
 			continue
 		}
+		// fix float without decimal part
+		if cNode.oper == "." {
+			// log.Println(" . .dot:", Lt.TName(etp), " tx:", tx)
+			// here lexem should be an oper, not number or word
+			if len(cNode.leftElems) == 1 && cNode.leftElems[0].Type == Lt.Num {
+				// if left of dot is number
+				if len(cNode.rightElems) == 0 {
+					// no right part of float
+					// log.Println(" . .dot3:", Lt.TName(etp), " tx:", tx)
+					cNode.AddRElem(&lang.Elem{Type: Lt.Num, Text: "0"})
+					// cNode.rightElems = []*lang.Elem{{Type: Lt.Num, Text: "0"}}
+				}
+			}
+		}
+
 		// log.Println("--- next --- :", el.Text, Lt.TName(el.Type))
 		// Closing bracket
 		// TODO: \ arg -> lambda, `->` as a closing oper of `\\`-opened arg-subnode
@@ -515,7 +531,8 @@ func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 		// L-unary section
 		afterOper := prev != nil && (prev.Type == Lt.Oper && !prevCloseBr)
 		beginExpr := prev == nil
-		if afterOper || beginExpr {
+		// check and skip if dot-oper on left
+		if (afterOper || beginExpr) && cNode.oper != "." {
 			// log.Println("try unary", tx)
 			if len(tx) == 1 && slices.Contains(unary, tx) {
 				// unary oper after another oper
@@ -556,7 +573,7 @@ func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 
 		// Bin Oper section
 		// log.Println("$2 pri", tx, curpri, lowest[1], curpri <= lowest[1])
-		// log.Println("$2 pri", tx, curpri, cNode.oper, cNode.prior, "less?:", cNode.prior > curpri)
+		// log.Println("$2 pri", tx, curpri, "##", cNode.oper, cNode.prior, "less?:", cNode.prior > curpri)
 		others = append(others, [2]int{i, curpri})
 		// hwere we reach the binary operator
 		// prev sequence should be a left operand

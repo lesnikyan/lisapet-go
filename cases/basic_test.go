@@ -389,6 +389,33 @@ func TestCaseUnclosedBrackets(t *testing.T) {
 	}
 }
 
+func TestMathIssues(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{`
+		r = 200. + 10.5
+		`, "r", float64(210.5)},
+		{`
+		r = 300.4 + 10.
+		`, "r", float64(310.4)},
+		{`
+		r = 300. - 10.2
+		`, "r", float64(289.8)},
+		{`
+		r = 300. - 10.
+		`, "r", float64(290)},
+		{`
+		r = 300. + 10.
+		`, "r", float64(310)},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func TestCommentsIndent(t *testing.T) {
 	tdata := []struct {
 		src   string
