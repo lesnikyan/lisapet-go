@@ -38,14 +38,14 @@ var extNum = "boxabcdef1234567890"
 
 var opers = strings.Split(
 	`; , ... $$ .. ** ++ -- += -= *= /= %=  && || == != <= >= << >>`+
-		` => ?> !?> -> <- !- := ?: /: !: :? :> :: =~ ?~ /~ ~> ^/ @! (:`+
+		` => ?> !?> -> <- !- := ?: /: !: :? :> :: =~ ?~ /~ ~> ^/ @!`+
 		` < > = + - * / | \\ { } [ ] . , : ? ~ ! % ^ & * $ ( ) @`,
 	` `)
 
 // Not a real opers, but mix of opers and their sub-parts (from left)
 var opers2 = strings.Split(
 	`; , ... $$ .. ** ++ -- += -= *= /= %=  && || == != <= >= << >>`+
-		` => ?> !? !?> -> <- !- := ?: /: !: :? :> :: =~ ?~ /~ ~> ^/ @! (:`+
+		` => ?> !? !?> -> <- !- := ?: /: !: :? :> :: =~ ?~ /~ ~> ^/ @!`+
 		` < > = + - * / | \\ { } [ ] . , : ? ~ ! % ^ & * $ ( ) @`,
 	` `)
 
@@ -93,7 +93,7 @@ func elemType(c rune, prev Lt.Lt) Lt.Lt {
 	case Lt.Comm:
 		return Lt.Comm
 	case Lt.Mtcomm:
-		return Lt.Comm
+		return Lt.Mtcomm
 	case Lt.Esc:
 		return Lt.Text
 	case Lt.Num:
@@ -183,6 +183,11 @@ func finCond(cur []rune, next rune, curType Lt.Lt, prevType Lt.Lt) bool {
 
 	switch prevType {
 	case Lt.Comm:
+		return false
+	case Lt.Mtcomm:
+		if cur[len(cur)-1] == '@' && next == '#' {
+			return true
+		}
 		return false
 	case Lt.Word:
 		return curType != Lt.Word
@@ -275,8 +280,16 @@ func SplitLine(runes []rune, ctx *SplitContext) []*lang.Elem {
 
 		switch ctype {
 		case Lt.Comm:
-			cur = append(cur, c)
-			continue
+			if len(cur) == 1 {
+				// char after #
+				if c == '@' {
+					// multiline comment started
+					ctype = Lt.Mtcomm
+				}
+			} else {
+				cur = append(cur, c)
+				continue
+			}
 		}
 
 		curStr := ctype == Lt.Text || ctype == Lt.Mttext // prev is text
@@ -354,15 +367,20 @@ func SplitLine(runes []rune, ctx *SplitContext) []*lang.Elem {
 			case Lt.Quot:
 				// last qoute in string
 				cur = append(cur, c)
+			case Lt.Mtcomm:
+				// # after @
+				cur = append(cur, c)
+				ntype = Lt.None
 			}
 			text := nPart(cur)
 			elem := &lang.Elem{Text: text, Type: ctype}
 			res = append(res, elem)
 			cur = []rune{}
-			if !curStr {
+			if !curStr && xtype != Lt.Mtcomm {
 				cur = append(cur, c)
 			}
 			ctype = ntype
+			// fmt.Printf("-- fin#2 |%s|, |%s| \n", Lt.TName(ctype), Lt.TName(ntype))
 			continue
 		} else {
 			switch xtype {
@@ -381,6 +399,9 @@ func SplitLine(runes []rune, ctx *SplitContext) []*lang.Elem {
 	}
 	if len(cur) > 0 {
 		if ctype == Lt.Mttext {
+			ctx.prev = cur
+			ctx.Ltype = ctype
+		} else if ctype == Lt.Mtcomm {
 			ctx.prev = cur
 			ctx.Ltype = ctype
 		} else {
@@ -448,9 +469,8 @@ func SplitCode(code string) []*lang.CLine {
 			rline = rline[BaseIndent:]
 		}
 		curInd := 0
-		// if strings.ContainsRune(_spaces, rline[0]) {}
 		cutSize := len(rline)
-		if ctx.Ltype == Lt.Mttext {
+		if ctx.Ltype == Lt.Mttext || ctx.Ltype == Lt.Mtcomm {
 			// continuation of multiline text
 			curInd = ctx.indent
 			cutSize = ctx.indent
@@ -464,9 +484,10 @@ func SplitCode(code string) []*lang.CLine {
 				indSize = size
 			}
 			curInd = size / indSize
-			// fmt.Printf("$ $ $ pars inS: %d, size: %d \n", indSize, size)
 		}
+		// fmt.Printf("$ $ $ pars inS: %d, size: %d cx: %s \n", indSize, size, Lt.TName(ctx.Ltype))
 		lems := SplitLine(rline, ctx)
+		// fmt.Printf("pars.Line last: type: %s, tx: %s\n", Lt.TName(ctx.Ltype), string(ctx.prev))
 		// fmt.Printf("pars.Line last: type: %s, tx: %s\n", Lt.TName(ctx.Ltype), string(ctx.prev))
 		if len(lems) == 0 || lems[0].Type == Lt.Comm {
 			indSize = tsize
@@ -474,6 +495,11 @@ func SplitCode(code string) []*lang.CLine {
 		switch ctx.Ltype {
 		case Lt.Mttext:
 			ctx.elems = append(ctx.elems, lems...)
+			ctx.prev = append(ctx.prev, endLine)
+			ctx.indent = curInd
+			continue
+		case Lt.Mtcomm:
+			// fmt.Printf("$ postLes, Mtcomm")
 			ctx.prev = append(ctx.prev, endLine)
 			ctx.indent = curInd
 			continue

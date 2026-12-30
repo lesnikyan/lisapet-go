@@ -68,19 +68,22 @@ Info.
 #### Usage in code.  
 - See `main.go` and lot of unit tests in `/cases` dir.  
 
-#### Last updates.  
+#### Updates.  
+**Previous updates** here -> [RAW_LOG.md](RAW_LOG.md)  
 
+**Last updates:**  
 - --28 Changed usage of small structs (Val, PopUp, Null) from pointer to value  
-
-- Previous updates here -> [in raw _log](RAW_LOG.md)  
+- --29 Resolved extra brackets in control structures: 
+    `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
+- --- Resolved case with indent in multiline comment in beginning of code, it could break indents of next lines.     
+- --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
+- --- Fixed `::` after `(` in m-pattr: (::int,) ; some(::int)   
 
 
 
 #### next TODO:  
-- resolve extra brackets in control structures: `for (j=0; j < i; j += 1)`  
-- do we need `todo` for block out of controls: definitions, block constructs, etc
-    TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
-- test -p with absolute path
+- test -p with absolute path  
+- resolve case if file path have more dots: ./a/b.et ; ../../a/b.et  
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
 - Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
 - complex numbers: (2.0 + 1.5i) | complex(2, 1.5)
@@ -96,10 +99,24 @@ Info.
     hotkey commands: F5 run, F2 store to file, F12 exit. 
 
 
-#### postponed:  
+#### BUGS:  
+- highlighting in commented lines still are defined as an LP syntax, should not  
+- HL of method definition: instance variable colored as func name, function rule should be corrected.  
+
+
+
+### Questions:  
+- change multiline comments from `#@  @#` to `### ###` ?  
+- do we need `todo` for block out of controls: definitions, block constructs, etc  
+    TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
 - regexp operators [ split: `/~`-  thinking]  ??   
 - glif by x-code, u-code: `g'x41'`, `g'u03b3'` ??   
+
+
+#### postponed:  
+- check left-crop of code lines (BaseIndent in parser).  
 - f-string  // skip for now.   
+    - TODO resolve escaped {{}}
     - type : g
     - = 
     - _ ,
@@ -109,21 +126,6 @@ Info.
 - reassign const  
 - redeclaration of struct, enum, grup  
 - redeclaration of builtin func, type  
-
-
-#### BUGS:  
-- math plus: `r <- 200. + 3.2` // dot after 200 breaks expression.    
--  `::` after `(` in m-pattr: (::int,) ; some(::int)   
-    tmp solution: use space `( ::type)`  
-    thought sof solutions:  
-    1) in parser: append all operator chars into one block, after reach of end of operators - split from right.  
-        '(::' >> '(' '::', `:::` >> ':', '::' ;; ',...,' >> ',' '...' ',' ;; ',)|(::' >> ',' ')' '|' '(', '::'
-        '=(:-' >> '=' '(:' '-'  
-    2) add intermid operator-sequences, then split on real operators:  
-        '(::' >> '(' '::' /// `:::` >> ':', '::'  
-    3) remove `(:`, make `(:` from sequence `(`, `:`  
-    4) highlighting in commented lines still are defined as an LP syntax, should not  
-    5) HL of method definition: instance variable colored as func name, function rule should be corrected.  
 
 
 TO think:  

@@ -206,7 +206,7 @@ func LineIsComment(elems []*lang.Elem) bool {
 		if el.Type == Lt.Space {
 			continue
 		}
-		if el.Type == Lt.Comm || el.Type == Lt.Mtcomm {
+		if el.Type == Lt.Comm {
 			return true
 		}
 		return false
@@ -249,6 +249,11 @@ func TreeBlock(clines []*lang.CLine) (*nodes.BlockExpr, error) {
 			// fmt.Printf("#comment line: `%s` \n", cline.Src)
 			continue
 		}
+		if len(cline.Elems) == 1 && cline.Elems[0].Type == Lt.Mtcomm {
+			// full line in multi-comment
+			continue
+		}
+
 		if firstIndent == -1 {
 			// 1-st non-empty line
 			firstIndent = cline.Indent

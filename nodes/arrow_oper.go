@@ -49,6 +49,9 @@ func (op *LeftArrow) DoAppend(cx base.Context) error {
 	lvv := GetExprVal(op.left, cx)
 	rvv := GetExprVal(op.right, cx)
 	// fmt.Printf("LAr.DoAppend#0 (%T, %v), (%T, %v) \n", lvv, lvv, rvv, rvv)
+	if rvv == nil {
+		return fmt.Errorf("arrow-append error: no such variable or value in current context")
+	}
 	switch targ := lvv.(type) {
 	case *ob.ListVal:
 		// append to List
@@ -134,22 +137,6 @@ func (op *LeftArrow) Do(cx base.Context) error {
 		return op.DoAppend(cx)
 	}
 }
-
-// type NumGenIter struct {
-// 	Src *ob.NumSeqGen
-// }
-
-// func (it *NumGenIter) Init() {
-// 	it.Src.Init()
-// }
-
-// func (it *NumGenIter) Finished() bool {
-// 	return it.Src.Finished()
-// }
-
-// func (it *NumGenIter) Next() (base.Pair, error) {
-// 	return it.Src.Next()
-// }
 
 // ===
 

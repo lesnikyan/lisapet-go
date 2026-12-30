@@ -143,14 +143,26 @@ func (nd *ForCondNode) Add(sub base.Expression) {
 	nd.Block.Add(sub)
 }
 
-func NewForCond(subEx *SequenceSemicolon) *ForCondNode {
-	if len(subEx.Subs) != 3 {
+func NewForCondSubs(subs []base.Expression) *ForCondNode {
+	if len(subs) != 3 {
 		// bad case. check and resolve: (for ; true ; )
+		panic("`for`-llop with condition should have 2 sub expressins")
 	}
-	init := subEx.Subs[0]
-	cond := subEx.Subs[1]
-	post := subEx.Subs[2]
+	init := subs[0]
+	cond := subs[1]
+	post := subs[2]
 	return &ForCondNode{InitEx: init, CondEx: cond, PostEx: post, Block: NewEmptyBlock()}
+}
+
+func NewForCond(subEx *SequenceSemicolon) *ForCondNode {
+	return NewForCondSubs(subEx.Subs)
+	// if len(subEx.Subs) != 3 {
+	// 	// bad case. check and resolve: (for ; true ; )
+	// }
+	// init := subEx.Subs[0]
+	// cond := subEx.Subs[1]
+	// post := subEx.Subs[2]
+	// return &ForCondNode{InitEx: init, CondEx: cond, PostEx: post, Block: NewEmptyBlock()}
 }
 
 func NewWhile(cond base.Expression) *ForCondNode {

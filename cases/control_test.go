@@ -9,6 +9,50 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestIfBrackets(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		{`
+		r = []
+		for n <- [1 .. 6]
+			if (n % 2 == 0)
+				r <- n
+		`, "r", Anis(2, 4, 6)},
+		{`
+		r = []
+		for n <- [1 .. 8]
+			if ((((n % 2 == 0))))
+				r <- n
+		`, "r", Anis(2, 4, 6, 8)},
+		{`
+		r = []
+		for n <- [1 .. 8]
+			if (n % 2 == 0)
+				r <- n
+			else if (n % 3 == 0)
+				r <- n * 10
+		`, "r", Anis(2, 30, 4, 6, 8)},
+		{`
+		r = []
+		for n <- [1 .. 6]
+			if (rem = n % 2; rem == 0)
+				r <- n
+		`, "r", Anis(2, 4, 6)},
+		{`
+		r = []
+		for n <- [1 .. 9]
+			if (((((rem = n % 2; rem == 0)))))
+				r <- n
+		`, "r", Anis(2, 4, 6, 8)},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func TestTodo(t *testing.T) {
 	tdata := []struct {
 		src   string
