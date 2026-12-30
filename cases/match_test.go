@@ -5,6 +5,36 @@ import (
 	"testing"
 )
 
+// (: ; <- ;) genereator
+// (:: type) match case
+func TestBrecketColon(t *testing.T) {
+	tdata := []struct {
+		src   string
+		vname string
+		res   any
+	}{
+		// generator
+		{`
+		r = []
+		g = (: x ; x <- [1..3])
+		for n <- g
+			r <- n
+		`, "r", Anis(1, 2, 3)},
+		// type-pattern
+		{`
+		r = []
+		g = [3,4,'s']
+		for n <- g
+			match n
+				(::int)
+					r <- n
+		`, "r", Anis(3, 4)},
+	}
+	for i, tt := range tdata {
+		RunTCodeVarExp(t, i, tt)
+	}
+}
+
 func TestMatchEnum(t *testing.T) {
 	tdata := []struct {
 		src   string

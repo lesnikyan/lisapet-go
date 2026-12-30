@@ -236,6 +236,10 @@ func notEmptyLeft(node *OperNode) bool {
 	return node.leftNode != nil || len(node.leftElems) > 0
 }
 
+func emptyRight(node *OperNode) bool {
+	return node.rightNode == nil && len(node.rightElems) == 0
+}
+
 func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 	opris := priors2 // here all opers, except unary
 	brC := 0         // brackets depth
@@ -347,6 +351,13 @@ func Line2tree(elems []*lang.Elem, prevTree *LineTree) (*LineTree, error) {
 					// cNode.rightElems = []*lang.Elem{{Type: Lt.Num, Text: "0"}}
 				}
 			}
+		}
+
+		if cNode.oper == "(" && emptyRight(cNode) && tx == ":" {
+			cNode.oper = "(:"
+			prior := getPrior(opris, tx)
+			cNode.prior = prior
+			continue
 		}
 
 		// log.Println("--- next --- :", el.Text, Lt.TName(el.Type))

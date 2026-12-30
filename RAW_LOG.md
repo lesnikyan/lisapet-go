@@ -269,4 +269,6 @@ run module: testf.mod
     `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
 - --- Resolved case with indent in multiline comment in beginning of code, it could break indents of next lines.  
 - --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
+- --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
+- --- Fixed `::` after `(` in m-pattr: (::int,) ; some(::int)   
 
