@@ -33,10 +33,23 @@ func GetCode(op *Options) (string, error) {
 		return op.Code, nil
 	}
 	file := op.File
+	// fmt.Printf("file#1: `%s`\n", file)
 	// fix file path
+	if len(op.RunDir) > 0 {
+		file = filepath.Join(op.RunDir, file)
+	}
+	// fmt.Printf("file#2: `%s`\n", file)
+	_, err := os.Stat(file)
+	// fmt.Printf("file path err: %T \n %v \n", err, err)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", fmt.Errorf("file `%s` is unreachable", file)
+	} else if err != nil {
+		return "", errors.Join(fmt.Errorf("stat error of file `%s` ", file), err)
+	}
 	scont, err := FileContent(file)
 	if err != nil {
-		return "", err
+		return "", errors.Join(fmt.Errorf("file read err: file (%s)", file), err)
+		// return "", err
 	}
 	// println("code#5: ", scont)
 	return scont, nil
@@ -101,6 +114,7 @@ type Options struct {
 	Prefix     string // --pref ">>>"
 	Help       bool   // -h --help
 	NoCode     bool
+	RunDir     string
 }
 
 var cliWriter io.Writer
@@ -296,6 +310,7 @@ func DataFromCode(code string) (map[string]any, error) {
 		return nil, err
 	}
 	cx := obb.NewContext(nil)
+	cases.PreloadContext(cx)
 	err = SingleRun(block, cx)
 	if err != nil {
 		return nil, err
@@ -464,7 +479,7 @@ func DataFromJson(jsrc string) (map[string]any, error) {
 }
 
 func SingleRun(block *nodes.BlockExpr, ctx base.Context) error {
-	cases.PreloadContext(ctx)
+	// cases.PreloadContext(ctx)
 	terr := block.Do(ctx)
 	if terr != nil {
 		return terr
@@ -506,13 +521,14 @@ func PrintLine(s string) (any, error) {
 	return nil, nil
 }
 
-var absPath = regexp.MustCompile(`^(?:[A-Z]://)|(/).*`)
+var absPath = regexp.MustCompile(`^(?:[A-Z]\:\\)|(/).*`)
 
 // var relativePath = rgexp.MustCompile(`^[^/].*`)
 
 func RunPath(runDir, optPath string) string {
 	// relative path
 	if !absPath.MatchString(optPath) {
+		// println("no absolute", optPath)
 		rp := strings.TrimRight(runDir, "\\/")
 		op := strings.Trim(optPath, "\\/")
 		return filepath.Join(rp, op)
