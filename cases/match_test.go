@@ -29,6 +29,28 @@ func TestBrecketColon(t *testing.T) {
 				(::int)
 					r <- n
 		`, "r", Anis(3, 4)},
+		// some(::)
+		{`
+		r = []
+		g = [3, some(4), some('ss')]
+		for n <- g
+			match n
+				some(::int)
+					r <- n.get()
+				some(::string)
+					r <- ~':{n.get()}'
+		`, "r", Anis(4, ":ss")},
+		// (::,)
+		{`
+		r = []
+		g = [3, (5,), ('qq',)]
+		for n <- g
+			match n
+				(::int,)
+					r <- n[0]
+				(::string,)
+					r <- ~':{n[0]}'
+		`, "r", Anis(5, ":qq")},
 	}
 	for i, tt := range tdata {
 		RunTCodeVarExp(t, i, tt)

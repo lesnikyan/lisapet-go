@@ -68,11 +68,14 @@ Info.
 #### Usage in code.  
 - See `main.go` and lot of unit tests in `/cases` dir.  
 
+### Project status:  
+#### General:  
+In dev. Very close to final.    
+
 #### Updates.  
 **Previous updates** here -> [RAW_LOG.md](RAW_LOG.md)  
 
 **Last updates:**  
-- --28 Changed usage of small structs (Val, PopUp, Null) from pointer to value  
 - --29 Resolved extra brackets in control structures: 
     `for(;;)`, `for(n<-nn)`, `if(cond)`, `if(expr; cond)`  
 - --- Resolved case with indent in multiline comment in beginning of code, it could break indents of next lines.     
@@ -81,14 +84,18 @@ Info.
 
 
 
-#### next TODO:  
+#### Next TODO:  
 - test -p with absolute path  
 - resolve case if file path have more dots: ./a/b.et ; ../../a/b.et  
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
-- Error handling: LP stack trace, syntax errors, runtime errors (zero div, undef vars, etc)   
+- Error handling: 
+    LP stack trace, 
+    syntax errors, 
+    runtime errors (zero div, undef vars/funcs/types, type mismatch: func, assign, bin-oper, etc)   
 - complex numbers: (2.0 + 1.5i) | complex(2, 1.5)
 - Long arithmetics (longer than int64) like `1111111111222222222233333333334444444444555555555 / 1.0002`  
 
+#### Extra features:  
 - simple colsole editor:  
     go run . -w (--write)
     new line by Enter   
@@ -102,15 +109,6 @@ Info.
 #### BUGS:  
 - highlighting in commented lines still are defined as an LP syntax, should not  
 - HL of method definition: instance variable colored as func name, function rule should be corrected.  
-
-
-
-### Questions:  
-- change multiline comments from `#@  @#` to `### ###` ?  
-- do we need `todo` for block out of controls: definitions, block constructs, etc  
-    TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
-- regexp operators [ split: `/~`-  thinking]  ??   
-- glif by x-code, u-code: `g'x41'`, `g'u03b3'` ??   
 
 
 #### postponed:  
@@ -128,41 +126,29 @@ Info.
 - redeclaration of builtin func, type  
 
 
-TO think:  
+#### Questions:  
+- change multiline comments from `#@  @#` to `### ###` ?  
+- do we need `todo` for block out of controls: definitions, block constructs, etc  
+    TODO? any text after it will be ignored like a comment:  `todo [...any text ...]`  
+- regexp operators [ split: `/~`-  thinking]  ??   
+- glif by x-code, u-code: `g'x41'`, `g'u03b3'` ??   
+
+
+#### To think:  
 - serialize context for next usage  
 - serialize tree for next run  
 - serialize running tree with pre-computed context, for next run from stopped point  
 (own binary format (sounds bad), json, protobuf (maybe both))  
-extra options:  
-console editor with highlighting  
-js-editor with highlighting  
-WASM runner of go-iterpreter for browser    
-new project: Samokat
-    shortened LP with its own VM
-    less syntax base.
-    VM-like engine instead of executable tree
-    or hibrid with VM and tree of instruction / context
+- simple code editor:  
+  - console editor with highlighting  
+  - js-editor with highlighting  
+  - WASM runner of go-iterpreter for browser    
+
+new project: Samokat  
+    shortened LP with execution on VM  
+    less syntax base.  
+    VM-like engine instead of executable tree  
+    or hibrid with VM and tree of instruction / context  
     solution: make LP-tree, convert tree to byte-codes, execute in VM  
-  
-DONE, now just a syntax sugar: `~""` not sure we need real `~` operator for apply it on any string value.  
-DONE: think about refactor from covered list comprehention to special code object 'string comprehension'  
-
-
-Naming fun )))    
-dev names:   
-    FoxCat: functional-object executable contextual algorithmic tree  
-    Ofelia: object-functional embedded language interpreter of algorithm  
-    folxt: functional-object language of executable tree  
-    foxet: functional-object executable tree  
-    foxcot: functional-object executable and contextual tree  
-    foxen: functional-object executable nodes  
-    folixen: functional-object language interpreter of executable nodes  
-    foxilt: functional-object extensible interpreter of lexical tree   
-    ofelies: object-function embedded language interpreter of executable struct  
-    fails: functional algorithmic interpreter language script  :)))  
-    iet : interpreter of executable tree
-    eiet : embeddable interpreter of executable tree
-    eist : embeddable interpreter of syntax tree
-    eiest : embeddable interpreter of executable syntax tree
 
 
