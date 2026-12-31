@@ -175,7 +175,9 @@ next - by dates...
 - --17 Added cost keyword:  `const x = 12`  
 - --19 Added **string-comprehension**: `~[string|glif ; var <- iter ; cond]`  
     result of 1-st segment of comprehension expr should be one of: `string`, `glif`, `byte`, `int`  
-    now it works like join elements of list comprehension result  
+    now it works like join elements of list comprehension result      
+- --- DONE, now just a syntax sugar: `~""` not sure we need real `~` operator for apply it on any string value.  
+    DONE: think about refactor from covered list comprehention to special code object 'string comprehension'  
 - --21 Added **byte-comprehension**: `0x[byte|int ; iter ; cond ]`  
     result of 1-st segment of comprehension expr sould be one of: `byte`, `int`, `glif`  
 - --23 Added subspace of code blocks **grup** : `grup Names`   
@@ -271,4 +273,26 @@ run module: testf.mod
 - --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
 - --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
 - --- Fixed `::` after `(` in m-pattr: (::int,) ; some(::int)   
+
+
+
+--------------------------------------------------------------
+
+
+Naming fun )))    
+dev names:   
+    FoxCat: functional-object executable contextual algorithmic tree  
+    Ofelia: object-functional embedded language interpreter of algorithm  
+    folxt: functional-object language of executable tree  
+    foxet: functional-object executable tree  
+    foxcot: functional-object executable and contextual tree  
+    foxen: functional-object executable nodes  
+    folixen: functional-object language interpreter of executable nodes  
+    foxilt: functional-object extensible interpreter of lexical tree   
+    ofelies: object-function embedded language interpreter of executable struct  
+    fails: functional algorithmic interpreter language script  :)))  
+    iet : interpreter of executable tree
+    eiet : embeddable interpreter of executable tree
+    eist : embeddable interpreter of syntax tree
+    eiest : embeddable interpreter of executable syntax tree
 
