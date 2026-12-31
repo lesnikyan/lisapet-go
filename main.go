@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,6 +14,12 @@ import (
 	obb "github.com/lesnikyan/lisapet-go/objects"
 	par "github.com/lesnikyan/lisapet-go/parser"
 )
+
+var testCtx base.Context
+
+func MainSetTestContext(cx base.Context) {
+	testCtx = cx
+}
 
 func main() {
 	args := os.Args
@@ -64,9 +71,17 @@ func HandleError(erpref string, err error) {
 }
 
 func CliRun(options *Options) error {
+	runDir := mainGetDirPath()
+	// fmt.Printf(" rdir#1: %s \n", runDir)
+	if len(options.PathRoot) > 0 {
+		runDir = RunPath(runDir, options.PathRoot)
+	}
+	options.RunDir = runDir
+	// fmt.Printf(" rdir#2: %s \n", runDir)
 	code, err := GetCode(options)
 	if err != nil {
-		return fmt.Errorf("get code error: %s", err.Error())
+		return errors.Join(fmt.Errorf("get code error:"), err)
+		// return fmt.Errorf("get code error: %s", err.Error())
 	}
 	var vardata map[string]any
 	if options.DataSource != "" {
@@ -97,16 +112,13 @@ func CliRun(options *Options) error {
 	if err != nil {
 		return fmt.Errorf("parsing error: %s", err.Error())
 	}
-	rootCx := obb.NewRootContext(nil)
-	runDir := mainGetDirPath()
-	// fmt.Printf(" rdir#1: %s \n", runDir)
-	if len(options.PathRoot) > 0 {
-		runDir = RunPath(runDir, options.PathRoot)
+	rootCx := testCtx
+	if rootCx == nil {
+		rootCx = obb.NewRootContext(nil)
+		cases.PreloadContext(rootCx)
 	}
-	// fmt.Printf(" rdir#2: %s \n", runDir)
 	rootCx.SetRootDir(runDir)
 	nodes.SetTreeBuilder(cases.BuildTree)
-	cases.PreloadContext(rootCx)
 	// nodes.ModT01(runDir)
 
 	// preload imports

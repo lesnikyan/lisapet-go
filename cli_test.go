@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/lesnikyan/lisapet-go/cases"
+	obb "github.com/lesnikyan/lisapet-go/objects"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -73,10 +74,13 @@ func splitCoomand(src string) []string {
 	return res
 }
 
-func CliTestRun(t *testing.T, i int, argstr string, exp string) {
+func CliTestRun(t *testing.T, i int, argstr string, exp string, expOut string) {
 	t.Run(fmt.Sprintf("CliTest, %d) %s >>", i, cases.TrunkString(argstr)), func(t2 *testing.T) {
 		args := splitCoomand(argstr)
 		// println(strings.Join(args, " ## "))
+		rcx := obb.NewRootContext(nil)
+		cases.TestPreload(rcx)
+		MainSetTestContext(rcx)
 		var buf bytes.Buffer
 		wr := bufio.NewWriter(&buf)
 		cliWriter = wr
@@ -84,7 +88,38 @@ func CliTestRun(t *testing.T, i int, argstr string, exp string) {
 		wr.Flush()
 		res := buf.String()
 		assert.Equal(t, exp, res)
+		if len(expOut) > 0 {
+			printOut := cases.GetTestResult(t, rcx, "#print-result")
+			assert.Equal(t, expOut, printOut)
+		}
 	})
+}
+
+func TestCliRunPath(t *testing.T) {
+	data := []struct {
+		cmd string
+		exp string
+		out string
+	}{
+		{
+			`run  -p "testf" t1.et`,
+			"",
+			"\"LP out string 1\"\n",
+		},
+		{
+			`run  -p "testf" t1.et -r res`,
+			">> 132\n",
+			"\"LP out string 1\"\n",
+		},
+		{
+			`run  -p "testf" t1.et`,
+			"",
+			"\"LP out string 1\"\n",
+		},
+	}
+	for i, d := range data {
+		CliTestRun(t, i, d.cmd, d.exp, d.out)
+	}
 }
 
 func TestCliRunImports(t *testing.T) {
@@ -98,7 +133,7 @@ func TestCliRunImports(t *testing.T) {
 		},
 	}
 	for i, d := range data {
-		CliTestRun(t, i, d.cmd, d.exp)
+		CliTestRun(t, i, d.cmd, d.exp, "")
 	}
 }
 
@@ -163,6 +198,6 @@ func TestCliRun(t *testing.T) {
 		},
 	}
 	for i, d := range data {
-		CliTestRun(t, i, d.cmd, d.exp)
+		CliTestRun(t, i, d.cmd, d.exp, "")
 	}
 }

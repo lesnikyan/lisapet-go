@@ -81,12 +81,12 @@ In dev. Very close to final.
 - --- Resolved case with indent in multiline comment in beginning of code, it could break indents of next lines.     
 - --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
 - --- Fixed `::` after `(` in m-pattr: (::int,) ; some(::int)   
+- --31 Fix -p with absolute path  
+- --31 Fix case if file path have more dots: ./a/b.et ; ../../a/b.et  
 
 
 
 #### Next TODO:  
-- test -p with absolute path  
-- resolve case if file path have more dots: ./a/b.et ; ../../a/b.et  
 - command of parallel execution **run** and **channels** `channelA <- 123` ;  `x <- channelB`   
 - Error handling: 
     LP stack trace, 

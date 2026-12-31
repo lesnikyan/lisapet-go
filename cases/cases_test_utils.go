@@ -13,6 +13,7 @@ import (
 )
 
 func PreloadContext(cx base.Context) {
+	// fmt.Printf("== preload cx: %d\n", cx.(*obb.Context).Id)
 	nodes.PreloadTypes(cx)
 	nodes.PreloadConstr(cx)
 	nodes.PreloadFuncs(cx)
@@ -210,6 +211,7 @@ func MockedPrint(cx base.Context, args []any) (any, error) {
 	vname := "#print-result"
 	xroot := cx.GetRoot()
 	vr := xroot.GetVar(vname)
+	// fmt.Printf("mock-print: cx(%d) var: `%s` \n", cx.(*obb.Context).Id, vname)
 	if vr == nil {
 		vr = &base.Var{Name: vname, Val: ""}
 		xroot.AddVar(vr)
@@ -254,12 +256,30 @@ func LoadTestCode(code string) (*nodes.BlockExpr, error) {
 	return block, nil
 }
 
+func GetTestResult(t *testing.T, ctx base.Context, vname string) any {
+	// fmt.Printf("get-res: cx(%d) var: `%s`\n ", ctx.(*obb.Context).Id, vname)
+	vr := ctx.GetVar(vname)
+	var val any
+	if vr == nil {
+		vel := ctx.GetElem(vname)
+		if vel.No {
+			assert.Failf(t, "No expected Var or elem", "var name: `%s`", vname)
+			return nil
+		}
+		val = vel.V
+		// fmt.Printf(" TT#0: %T %v\n", val, val)
+	} else {
+		val = vr.Val
+	}
+	return val
+}
+
 func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 	t.Run(fmt.Sprintf("Test, %d) %s >>", i, TrunkString(tt.src)), func(t2 *testing.T) {
 		rcx := obb.NewRootContext(nil)
+		TestPreload(rcx)
 		ctx := obb.NewContext(rcx)
 		block, err := LoadTestCode(tt.src[1:])
-		TestPreload(rcx)
 		assert.Nil(t, err)
 		// t.Log("--- --- --- Do ...")
 		terr := block.Do(ctx)
@@ -267,20 +287,21 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 			assert.Fail(t2, terr.Error())
 			return
 		}
-		var val any
-		vr := ctx.GetVar(tt.vname)
-		// t.Log("tt#vr", vr)
-		if vr == nil {
-			vel := ctx.GetElem(tt.vname)
-			if vel.No {
-				assert.Fail(t2, "No expected Var or elem")
-				return
-			}
-			val = vel.V
-			// fmt.Printf(" TT#0: %T %v\n", val, val)
-		} else {
-			val = vr.Val
-		}
+		// var val any
+		// vr := ctx.GetVar(tt.vname)
+		// // t.Log("tt#vr", vr)
+		// if vr == nil {
+		// 	vel := ctx.GetElem(tt.vname)
+		// 	if vel.No {
+		// 		assert.Fail(t2, "No expected Var or elem")
+		// 		return
+		// 	}
+		// 	val = vel.V
+		// 	// fmt.Printf(" TT#0: %T %v\n", val, val)
+		// } else {
+		// 	val = vr.Val
+		// }
+		val := GetTestResult(t, ctx, tt.vname)
 		// fmt.Printf("tt#Var#1  vr(%T, %v)  val(%T, %v) \n", vr, vr, val, val)
 		switch vobj := val.(type) {
 		case *obb.Function:
@@ -354,6 +375,7 @@ func RunTCodeVarExp(t *testing.T, i int, tt TTst) {
 			res := pres(vobj)
 			assert.Equal(t2, tt.res, res)
 		default:
+			vr := ctx.GetVar(tt.vname)
 			fmt.Printf("tt#default:  (%T, %v)  (%T, %v) \n", vr, vr, vobj, vobj)
 			assert.Fail(t2, "unknown test result")
 		}

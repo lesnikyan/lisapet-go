@@ -273,6 +273,8 @@ run module: testf.mod
 - --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
 - --30 Fix math unary-like  action(+-) after float without decimap part: `r <- 200. + 3.2`    
 - --- Fixed `::` after `(` in m-pattr: (::int,) ; some(::int)   
+- --31 Fix -p with absolute path  
+- --31 Fix case if file path have more dots: ./a/b.et ; ../../a/b.et  
 
 
 

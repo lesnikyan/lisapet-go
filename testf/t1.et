@@ -1,1 +1,2 @@
 print('LP out string 1')
+res = 132
